@@ -1,0 +1,24 @@
+ FORVI   2 worktrees · 1 errors · 0 warnings · 0 unverified · complete · scanned
+┌ Worktrees ───────────────────────────────────────────────────────────────────┐
+│Worktree          Branch         Ports     Database      Compose      State   │
+│app               app            3000      localhost:543 -            ERROR   │
+│app.auth          app.auth       3001      localhost:543 -            ERROR   │
+└───────┌ Help ────────────────────────────────────────────────────────┐───────┘
+┌ Findin│↑/↓ or k/j   move selection                                   │───────┐
+│> ERROR│Tab          switch between worktrees and findings            │       │
+│  INFO │/            filter findings (Enter keeps, Esc clears)        │       │
+│  INFO │r            refresh now (auto-refresh every 5 s)             │       │
+│       │?            toggle this help                                 │       │
+│       │q, Ctrl-C    quit                                             │       │
+│       │                                                              │       │
+│       │States: OK active · IDLE nothing running · WARN/ERROR         │       │
+│       │findings · STALE missing/prunable · EXCLUDED no checks        │       │
+└───────│                                                              │───────┘
+ Details│                                                              │────────
+Expected│                                                              │
+Observed└──────────────────────────────────────────────────────────────┘
+Evidence: DATABASE_URL in .env:2 (app)
+Evidence: DATABASE_URL in .env:2 (app.auth)
+Confidence: Confirmed · Action: point each worktree's database URL at its own
+database before starting the app
+ ↑↓/jk navigate   Tab switch pane   / filter   r refresh   ? help   q quit

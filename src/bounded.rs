@@ -22,9 +22,14 @@ struct State {
     abandoned: bool,
 }
 
-/// Run `f` on a new thread. Returns `None` if it did not finish (or panicked)
-/// before `deadline`.
-pub fn run<T, F>(deadline: Instant, f: F) -> Option<T>
+/// Handle to work started with [`spawn`].
+pub struct Pending<T> {
+    rx: Option<mpsc::Receiver<T>>,
+    state: Arc<Mutex<State>>,
+}
+
+/// Start `f` on a new detached thread.
+pub fn spawn<T, F>(f: F) -> Pending<T>
 where
     T: Send + 'static,
     F: FnOnce() -> T + Send + 'static,
@@ -44,25 +49,43 @@ where
             drop(st);
             let _ = tx.send(value);
         });
-    if spawned.is_err() {
-        return None;
+    Pending {
+        rx: spawned.is_ok().then_some(rx),
+        state,
     }
-    let remaining = deadline.saturating_duration_since(Instant::now());
-    match rx.recv_timeout(remaining) {
-        Ok(v) => Some(v),
-        Err(mpsc::RecvTimeoutError::Disconnected) => None,
-        Err(mpsc::RecvTimeoutError::Timeout) => {
-            let mut st = state.lock().unwrap_or_else(|e| e.into_inner());
-            if st.done {
-                drop(st);
-                // Finished between the timeout and the lock: take the result.
-                return rx.recv().ok();
+}
+
+impl<T> Pending<T> {
+    /// Wait until `deadline`. Returns `None` if the work did not finish (or
+    /// panicked) in time; late work is abandoned and counted.
+    pub fn wait(self, deadline: Instant) -> Option<T> {
+        let rx = self.rx?;
+        let remaining = deadline.saturating_duration_since(Instant::now());
+        match rx.recv_timeout(remaining) {
+            Ok(v) => Some(v),
+            Err(mpsc::RecvTimeoutError::Disconnected) => None,
+            Err(mpsc::RecvTimeoutError::Timeout) => {
+                let mut st = self.state.lock().unwrap_or_else(|e| e.into_inner());
+                if st.done {
+                    drop(st);
+                    // Finished between the timeout and the lock.
+                    return rx.recv().ok();
+                }
+                st.abandoned = true;
+                ABANDONED.fetch_add(1, Ordering::SeqCst);
+                None
             }
-            st.abandoned = true;
-            ABANDONED.fetch_add(1, Ordering::SeqCst);
-            None
         }
     }
+}
+
+/// Run `f` on a detached thread and wait until `deadline`.
+pub fn run<T, F>(deadline: Instant, f: F) -> Option<T>
+where
+    T: Send + 'static,
+    F: FnOnce() -> T + Send + 'static,
+{
+    spawn(f).wait(deadline)
 }
 
 #[cfg(test)]

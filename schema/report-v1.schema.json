@@ -1,0 +1,1105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Report",
+  "type": "object",
+  "properties": {
+    "coverage": {
+      "$ref": "#/$defs/Coverage"
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Finding"
+      }
+    },
+    "generated_at": {
+      "description": "Unix seconds. Volatile: excluded from determinism guarantees.",
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "resources": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Resource"
+      }
+    },
+    "schema_version": {
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "status": {
+      "$ref": "#/$defs/Status"
+    },
+    "strict": {
+      "type": "boolean"
+    },
+    "summary": {
+      "$ref": "#/$defs/Summary"
+    },
+    "worktrees": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/WorktreeRow"
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "status",
+    "generated_at",
+    "strict",
+    "summary",
+    "coverage",
+    "worktrees",
+    "resources",
+    "findings"
+  ],
+  "$defs": {
+    "Code": {
+      "description": "Stable rule codes (PRD §6).",
+      "type": "string",
+      "enum": [
+        "PORT_DUPLICATE",
+        "PORT_CONFIG_MISMATCH",
+        "PORT_WRONG_OWNER",
+        "DB_DUPLICATE",
+        "DB_CROSS_WORKTREE",
+        "DB_TARGET_MISMATCH",
+        "COMPOSE_DUPLICATE",
+        "COMPOSE_PROJECT_MISMATCH",
+        "WORKTREE_STALE",
+        "PORT_OWNER_UNKNOWN",
+        "PORT_OWNER_SUSPECTED",
+        "COMPOSE_OWNER_UNKNOWN",
+        "COMPOSE_OWNER_SUSPECTED",
+        "ORPHAN_CONTAINER",
+        "ORPHAN_SUSPECTED",
+        "ORPHAN_PROCESS",
+        "ENV_FILE_SHARED",
+        "CONFIG_VALUE_UNVERIFIED",
+        "COLLECTOR_UNAVAILABLE",
+        "PORT_IDLE",
+        "WORKTREE_LOCKED",
+        "SHARED_RESOURCE"
+      ]
+    },
+    "CollectorStatus": {
+      "type": "object",
+      "properties": {
+        "notes": {
+          "description": "Fixed, secret-free explanations.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "state": {
+          "$ref": "#/$defs/CoverageState"
+        }
+      },
+      "required": [
+        "state",
+        "required",
+        "notes"
+      ]
+    },
+    "Confidence": {
+      "type": "string",
+      "enum": [
+        "confirmed",
+        "inferred",
+        "unknown"
+      ]
+    },
+    "Coverage": {
+      "type": "object",
+      "properties": {
+        "config": {
+          "$ref": "#/$defs/CollectorStatus"
+        },
+        "docker": {
+          "$ref": "#/$defs/CollectorStatus"
+        },
+        "env": {
+          "$ref": "#/$defs/CollectorStatus"
+        },
+        "git": {
+          "$ref": "#/$defs/CollectorStatus"
+        },
+        "ports": {
+          "$ref": "#/$defs/CollectorStatus"
+        }
+      },
+      "required": [
+        "git",
+        "config",
+        "env",
+        "ports",
+        "docker"
+      ]
+    },
+    "CoverageState": {
+      "type": "string",
+      "enum": [
+        "complete",
+        "partial",
+        "unavailable",
+        "not_applicable"
+      ]
+    },
+    "DiskState": {
+      "description": "State of a worktree directory on disk.",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "type": "string",
+              "const": "present"
+            }
+          },
+          "required": [
+            "state"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "type": "string",
+              "const": "missing"
+            }
+          },
+          "required": [
+            "state"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "error": {
+              "$ref": "#/$defs/ErrKind"
+            },
+            "state": {
+              "type": "string",
+              "const": "inaccessible"
+            }
+          },
+          "required": [
+            "state",
+            "error"
+          ]
+        }
+      ]
+    },
+    "EnvFileState": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "type": "string",
+              "const": "absent"
+            }
+          },
+          "required": [
+            "state"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/FileId"
+            },
+            "state": {
+              "type": "string",
+              "const": "read"
+            }
+          },
+          "required": [
+            "state",
+            "id"
+          ]
+        },
+        {
+          "description": "Resolves outside the worktree; never read.",
+          "type": "object",
+          "properties": {
+            "id": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/FileId"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "state": {
+              "type": "string",
+              "const": "outside"
+            }
+          },
+          "required": [
+            "state"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "reason": {
+              "$ref": "#/$defs/Unverifiable"
+            },
+            "state": {
+              "type": "string",
+              "const": "rejected"
+            }
+          },
+          "required": [
+            "state",
+            "reason"
+          ]
+        }
+      ]
+    },
+    "ErrKind": {
+      "description": "Coarse, secret-free classification of an I/O failure.",
+      "type": "string",
+      "enum": [
+        "not_found",
+        "permission_denied",
+        "timeout",
+        "too_large",
+        "other"
+      ]
+    },
+    "Evidence": {
+      "description": "Structured evidence attached to a finding.",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "field": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string",
+              "const": "pin"
+            },
+            "worktree": {
+              "$ref": "#/$defs/WorktreeId"
+            }
+          },
+          "required": [
+            "type",
+            "worktree",
+            "field"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "source": {
+              "$ref": "#/$defs/Source"
+            },
+            "type": {
+              "type": "string",
+              "const": "env_value"
+            },
+            "worktree": {
+              "$ref": "#/$defs/WorktreeId"
+            }
+          },
+          "required": [
+            "type",
+            "worktree",
+            "source"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "addr": {
+              "type": "string"
+            },
+            "binder": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Proc"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "family": {
+              "$ref": "#/$defs/Family"
+            },
+            "port": {
+              "type": "integer",
+              "format": "uint16",
+              "maximum": 65535,
+              "minimum": 0
+            },
+            "type": {
+              "type": "string",
+              "const": "listener"
+            }
+          },
+          "required": [
+            "type",
+            "family",
+            "addr",
+            "port"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "confirmed": {
+              "type": "boolean"
+            },
+            "process": {
+              "$ref": "#/$defs/Proc"
+            },
+            "type": {
+              "type": "string",
+              "const": "holder"
+            }
+          },
+          "required": [
+            "type",
+            "process",
+            "confirmed"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "container": {
+              "type": "string"
+            },
+            "project": {
+              "type": "string"
+            },
+            "running": {
+              "type": "boolean"
+            },
+            "type": {
+              "type": "string",
+              "const": "compose"
+            },
+            "working_dir": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/PathObs"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "type",
+            "container",
+            "project",
+            "running"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string"
+            },
+            "state": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string",
+              "const": "git"
+            }
+          },
+          "required": [
+            "type",
+            "path",
+            "state"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "file": {
+              "type": "string"
+            },
+            "state": {
+              "$ref": "#/$defs/EnvFileState"
+            },
+            "type": {
+              "type": "string",
+              "const": "env_file"
+            },
+            "worktree": {
+              "$ref": "#/$defs/WorktreeId"
+            }
+          },
+          "required": [
+            "type",
+            "worktree",
+            "file",
+            "state"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string"
+            },
+            "reason": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string",
+              "const": "association"
+            }
+          },
+          "required": [
+            "type",
+            "path",
+            "reason"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "notes": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "state": {
+              "$ref": "#/$defs/CoverageState"
+            },
+            "type": {
+              "type": "string",
+              "const": "collector"
+            }
+          },
+          "required": [
+            "type",
+            "name",
+            "state",
+            "notes"
+          ]
+        }
+      ]
+    },
+    "Family": {
+      "type": "string",
+      "enum": [
+        "tcp4",
+        "tcp6",
+        "tcp46"
+      ]
+    },
+    "FileId": {
+      "description": "Identity of one env file, used to detect sharing across worktrees.",
+      "type": "object",
+      "properties": {
+        "dev": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "ino": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "dev",
+        "ino"
+      ]
+    },
+    "Finding": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "$ref": "#/$defs/Code"
+        },
+        "confidence": {
+          "$ref": "#/$defs/Confidence"
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Evidence"
+          }
+        },
+        "expected": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Val"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "observed": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Val"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "resource": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ResourceId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "severity": {
+          "$ref": "#/$defs/Severity"
+        },
+        "suggestion": {
+          "type": "string"
+        },
+        "worktree_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/WorktreeId"
+          }
+        }
+      },
+      "required": [
+        "code",
+        "severity",
+        "confidence",
+        "worktree_ids",
+        "evidence",
+        "suggestion"
+      ]
+    },
+    "PathObs": {
+      "description": "Classification of a path observed at runtime (process cwd, Compose\nworking directory). Deleted paths are never canonicalised through their\nancestors, so they can never be attributed to a live ancestor worktree.",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string"
+            },
+            "state": {
+              "type": "string",
+              "const": "live"
+            }
+          },
+          "required": [
+            "state",
+            "path"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string"
+            },
+            "state": {
+              "type": "string",
+              "const": "deleted"
+            }
+          },
+          "required": [
+            "state",
+            "path"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "path": {
+              "$ref": "#/$defs/ErrKind"
+            },
+            "state": {
+              "type": "string",
+              "const": "inaccessible"
+            }
+          },
+          "required": [
+            "state",
+            "path"
+          ]
+        }
+      ]
+    },
+    "PortValue": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "port": {
+          "type": "integer",
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0
+        },
+        "source": {
+          "description": "`pin` or `env`.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "port",
+        "source"
+      ]
+    },
+    "Proc": {
+      "type": "object",
+      "properties": {
+        "cwd": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PathObs"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "pid": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "status": {
+          "$ref": "#/$defs/ProcStatus"
+        }
+      },
+      "required": [
+        "pid",
+        "status"
+      ]
+    },
+    "ProcStatus": {
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "alive"
+          ]
+        },
+        {
+          "description": "The process no longer exists.",
+          "type": "string",
+          "const": "exited"
+        },
+        {
+          "description": "The PID now belongs to a process started after the observation.",
+          "type": "string",
+          "const": "reused"
+        },
+        {
+          "description": "The process belongs to another user.",
+          "type": "string",
+          "const": "denied"
+        },
+        {
+          "description": "The process could not be queried.",
+          "type": "string",
+          "const": "unknown"
+        }
+      ]
+    },
+    "Resource": {
+      "type": "object",
+      "properties": {
+        "confidence": {
+          "$ref": "#/$defs/Confidence"
+        },
+        "detail": {
+          "description": "Short human description (sanitised at render time).",
+          "type": "string"
+        },
+        "id": {
+          "$ref": "#/$defs/ResourceId"
+        },
+        "owner": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/WorktreeId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "state": {
+          "$ref": "#/$defs/ResourceState"
+        }
+      },
+      "required": [
+        "id",
+        "state",
+        "confidence",
+        "detail"
+      ]
+    },
+    "ResourceId": {
+      "type": "string",
+      "pattern": "^[a-z]+:.+$"
+    },
+    "ResourceState": {
+      "type": "string",
+      "enum": [
+        "owned",
+        "conflicting",
+        "unknown",
+        "shared",
+        "idle",
+        "orphaned",
+        "unverified"
+      ]
+    },
+    "Severity": {
+      "type": "string",
+      "enum": [
+        "info",
+        "warning",
+        "error"
+      ]
+    },
+    "Source": {
+      "description": "Where an observed value came from.",
+      "type": "object",
+      "properties": {
+        "file": {
+          "description": "Env file name relative to the worktree, e.g. `.env`.",
+          "type": "string"
+        },
+        "key": {
+          "type": "string"
+        },
+        "line": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "file",
+        "line",
+        "key"
+      ]
+    },
+    "Status": {
+      "type": "string",
+      "enum": [
+        "pass",
+        "fail",
+        "incomplete",
+        "error"
+      ]
+    },
+    "Summary": {
+      "type": "object",
+      "properties": {
+        "errors": {
+          "type": "integer",
+          "format": "uint",
+          "minimum": 0
+        },
+        "infos": {
+          "type": "integer",
+          "format": "uint",
+          "minimum": 0
+        },
+        "unverified": {
+          "description": "Number of `CONFIG_VALUE_UNVERIFIED` findings.",
+          "type": "integer",
+          "format": "uint",
+          "minimum": 0
+        },
+        "warnings": {
+          "type": "integer",
+          "format": "uint",
+          "minimum": 0
+        },
+        "worktrees": {
+          "type": "integer",
+          "format": "uint",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "worktrees",
+        "errors",
+        "warnings",
+        "infos",
+        "unverified"
+      ]
+    },
+    "Unverifiable": {
+      "description": "Why a value could not be verified. Never carries input text.",
+      "type": "string",
+      "enum": [
+        "interpolation",
+        "unterminated_quote",
+        "malformed_value",
+        "invalid_port",
+        "unsupported_scheme",
+        "socket_host",
+        "multi_host",
+        "non_loopback_host",
+        "missing_database",
+        "ambiguous_userinfo",
+        "fragment",
+        "encoded_host",
+        "query_override",
+        "invalid_encoding",
+        "invalid_name",
+        "file_too_large",
+        "not_regular_file",
+        "outside_worktree",
+        "unreadable"
+      ]
+    },
+    "Val": {
+      "description": "Expected or observed value of a finding.",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "port"
+            },
+            "port": {
+              "type": "integer",
+              "format": "uint16",
+              "maximum": 65535,
+              "minimum": 0
+            }
+          },
+          "required": [
+            "kind",
+            "port"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "database"
+            },
+            "name": {
+              "type": "string"
+            },
+            "port": {
+              "type": "integer",
+              "format": "uint16",
+              "maximum": 65535,
+              "minimum": 0
+            }
+          },
+          "required": [
+            "kind",
+            "port",
+            "name"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "compose_project"
+            },
+            "name": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "name"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "owner"
+            },
+            "worktree": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/WorktreeId"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "unverified"
+            },
+            "reason": {
+              "$ref": "#/$defs/Unverifiable"
+            }
+          },
+          "required": [
+            "kind",
+            "reason"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "text"
+            },
+            "text": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "text"
+          ]
+        }
+      ]
+    },
+    "WorktreeId": {
+      "description": "Display identity of a worktree: its canonical path relative to the parent\nof the primary worktree (for example `app`, `app.auth`,\n`app/.claude/worktrees/x`), or the absolute path when that is impossible.",
+      "type": "string"
+    },
+    "WorktreeRow": {
+      "type": "object",
+      "properties": {
+        "active": {
+          "type": "boolean"
+        },
+        "branch": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "compose_project": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "database": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "detached": {
+          "type": "boolean"
+        },
+        "disk": {
+          "$ref": "#/$defs/DiskState"
+        },
+        "excluded": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "head": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "id": {
+          "$ref": "#/$defs/WorktreeId"
+        },
+        "locked": {
+          "type": "boolean"
+        },
+        "path": {
+          "type": "string"
+        },
+        "ports": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PortValue"
+          }
+        },
+        "primary": {
+          "type": "boolean"
+        },
+        "prunable": {
+          "type": "boolean"
+        },
+        "worst": {
+          "description": "Worst severity among findings naming this worktree.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Severity"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "path",
+        "primary",
+        "detached",
+        "locked",
+        "prunable",
+        "disk",
+        "active",
+        "ports"
+      ]
+    }
+  }
+}

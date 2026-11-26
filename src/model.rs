@@ -288,6 +288,8 @@ pub enum ProcStatus {
     Reused,
     /// The process belongs to another user.
     Denied,
+    /// The process could not be queried.
+    Unknown,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
@@ -490,7 +492,7 @@ codes! {
 
 impl fmt::Display for Code {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str(self.as_str())
+        f.pad(self.as_str())
     }
 }
 

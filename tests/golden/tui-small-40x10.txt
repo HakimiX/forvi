@@ -1,0 +1,10 @@
+ FORVI   2 worktrees · 1 errors · 0 warn
+┌ Worktrees ───────────────────────────┐
+┌ Findings [1 errors / 0 warnings] ────┐
+│> ERROR DB_CROSS_WORKTREE        app, │
+│  INFO  PORT_IDLE                app  │
+└──────────────────────────────────────┘
+ Details ───────────────────────────────
+Expected: a database not used by another
+worktree
+ ↑↓/jk navigate   Tab switch pane   / fi
