@@ -243,3 +243,48 @@ pub fn error(e: &FatalError) -> String {
     }
     s
 }
+
+#[cfg(test)]
+mod tests {
+    use crate::test_support::report;
+
+    pub fn golden(name: &str, actual: &str) {
+        let path = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(name);
+        if std::env::var_os("FORVI_BLESS").is_some() {
+            std::fs::write(&path, actual).unwrap();
+        }
+        let expected = std::fs::read_to_string(&path).unwrap_or_default();
+        assert!(
+            expected == actual,
+            "{name} differs; rerun with FORVI_BLESS=1\n{actual}"
+        );
+    }
+
+    #[test]
+    fn golden_text_reports() {
+        golden(
+            "tests/golden/text-clean.txt",
+            &super::report(&report(false), false),
+        );
+        golden(
+            "tests/golden/text-db-cross.txt",
+            &super::report(&report(true), false),
+        );
+        assert!(
+            super::report(&report(true), true).contains("\x1b[31;1m"),
+            "colour on request"
+        );
+    }
+
+    #[test]
+    fn golden_json_reports_are_the_published_examples() {
+        golden(
+            "schema/examples/clean.json",
+            &(crate::output::json::report(&report(false)) + "\n"),
+        );
+        golden(
+            "schema/examples/db-cross-worktree.json",
+            &(crate::output::json::report(&report(true)) + "\n"),
+        );
+    }
+}

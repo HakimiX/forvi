@@ -1,0 +1,209 @@
+{
+  "schema_version": 1,
+  "status": "fail",
+  "generated_at": 0,
+  "strict": false,
+  "summary": {
+    "worktrees": 2,
+    "errors": 1,
+    "warnings": 0,
+    "infos": 2,
+    "unverified": 0
+  },
+  "coverage": {
+    "git": {
+      "state": "complete",
+      "required": true,
+      "notes": []
+    },
+    "config": {
+      "state": "complete",
+      "required": true,
+      "notes": []
+    },
+    "env": {
+      "state": "complete",
+      "required": true,
+      "notes": []
+    },
+    "ports": {
+      "state": "complete",
+      "required": true,
+      "notes": []
+    },
+    "docker": {
+      "state": "complete",
+      "required": true,
+      "notes": []
+    }
+  },
+  "worktrees": [
+    {
+      "id": "app",
+      "path": "/w/app",
+      "primary": true,
+      "branch": "app",
+      "head": "abc",
+      "detached": false,
+      "locked": false,
+      "prunable": false,
+      "disk": {
+        "state": "present"
+      },
+      "excluded": null,
+      "active": false,
+      "ports": [
+        {
+          "name": "web",
+          "port": 3000,
+          "source": "env"
+        }
+      ],
+      "database": "localhost:5432/main",
+      "compose_project": null,
+      "worst": "error"
+    },
+    {
+      "id": "app.auth",
+      "path": "/w/app.auth",
+      "primary": false,
+      "branch": "app.auth",
+      "head": "abc",
+      "detached": false,
+      "locked": false,
+      "prunable": false,
+      "disk": {
+        "state": "present"
+      },
+      "excluded": null,
+      "active": false,
+      "ports": [
+        {
+          "name": "web",
+          "port": 3001,
+          "source": "env"
+        }
+      ],
+      "database": "localhost:5432/main",
+      "compose_project": null,
+      "worst": "error"
+    }
+  ],
+  "resources": [
+    {
+      "id": "port:3000",
+      "state": "idle",
+      "owner": "app",
+      "confidence": "inferred",
+      "detail": "web (3000)"
+    },
+    {
+      "id": "port:3001",
+      "state": "idle",
+      "owner": "app.auth",
+      "confidence": "inferred",
+      "detail": "web (3001)"
+    },
+    {
+      "id": "db:local:5432/main",
+      "state": "conflicting",
+      "owner": null,
+      "confidence": "confirmed",
+      "detail": "localhost:5432/main"
+    }
+  ],
+  "findings": [
+    {
+      "code": "DB_CROSS_WORKTREE",
+      "severity": "error",
+      "confidence": "confirmed",
+      "worktree_ids": [
+        "app",
+        "app.auth"
+      ],
+      "resource": "db:local:5432/main",
+      "expected": {
+        "kind": "text",
+        "text": "a database not used by another worktree"
+      },
+      "observed": {
+        "kind": "database",
+        "port": 5432,
+        "name": "main"
+      },
+      "evidence": [
+        {
+          "type": "env_value",
+          "worktree": "app",
+          "source": {
+            "file": ".env",
+            "line": 2,
+            "key": "DATABASE_URL"
+          }
+        },
+        {
+          "type": "env_value",
+          "worktree": "app.auth",
+          "source": {
+            "file": ".env",
+            "line": 2,
+            "key": "DATABASE_URL"
+          }
+        }
+      ],
+      "suggestion": "point each worktree's database URL at its own database before starting the app"
+    },
+    {
+      "code": "PORT_IDLE",
+      "severity": "info",
+      "confidence": "confirmed",
+      "worktree_ids": [
+        "app"
+      ],
+      "resource": "port:3000",
+      "expected": {
+        "kind": "port",
+        "port": 3000
+      },
+      "observed": null,
+      "evidence": [
+        {
+          "type": "env_value",
+          "worktree": "app",
+          "source": {
+            "file": ".env",
+            "line": 1,
+            "key": "PORT"
+          }
+        }
+      ],
+      "suggestion": "nothing is listening; this is expected while the app is stopped"
+    },
+    {
+      "code": "PORT_IDLE",
+      "severity": "info",
+      "confidence": "confirmed",
+      "worktree_ids": [
+        "app.auth"
+      ],
+      "resource": "port:3001",
+      "expected": {
+        "kind": "port",
+        "port": 3001
+      },
+      "observed": null,
+      "evidence": [
+        {
+          "type": "env_value",
+          "worktree": "app.auth",
+          "source": {
+            "file": ".env",
+            "line": 1,
+            "key": "PORT"
+          }
+        }
+      ],
+      "suggestion": "nothing is listening; this is expected while the app is stopped"
+    }
+  ]
+}

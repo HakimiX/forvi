@@ -17,3 +17,6 @@ pub mod scan;
 pub mod snapshot;
 mod sys;
 pub mod tui;
+
+#[cfg(test)]
+mod test_support;

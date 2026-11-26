@@ -5,7 +5,7 @@
 ## 1. Principles
 
 - **Pure first.** Parsers, resolution, attribution, rules, report and TUI state are pure, and most behaviour is tested without the OS. The OS layer is thin and covered by integration tests against real, disposable resources.
-- **One seam.** `trait Probe` is the only injection point. `FakeProbe` replays recorded outputs, errors, timeouts and races; no mocking frameworks are used.
+- **One seam.** `trait Probe` is the only injection point. Tests implement it directly (for example, a probe whose netstat call hangs past the deadline); no mocking frameworks are used.
 - **Hermetic by default.**
   - `cargo test` never touches the user's repositories, services, containers or env files.
   - The Docker and E2E suites are opt-in (`FORVI_IT_DOCKER=1`, `FORVI_E2E=1`).
@@ -17,15 +17,15 @@
 
 | Layer | Location | Default CI | Tooling |
 | --- | --- | --- | --- |
-| Unit | `#[cfg(test)]` in each module | yes | std |
-| Property | `tests/prop.rs` | yes, 1,000 cases (10,000 before release) | `proptest` |
-| Golden | `tests/golden.rs`, `tests/golden/` | yes | plain files; `FORVI_BLESS=1` rewrites them |
+| Unit and scenario | `#[cfg(test)]` modules; rule scenarios in `src/rules/tests.rs` | yes | std |
+| Property | `tests/prop.rs` | yes, 1,000 cases (`PROPTEST_CASES=10000` before release) | `proptest` |
+| Golden | `tests/golden/` (text, TUI) and `schema/examples/` (JSON) | yes | plain files; `FORVI_BLESS=1` rewrites them |
 | Schema | unit test in `output/json.rs` | yes | `schemars` (dev-only) regenerates and compares `schema/report-v1.schema.json` |
-| Integration (Git, env, ports, exec, CLI) | `tests/it_*.rs` | yes (macOS) | `tempfile`, real `git`, real listeners |
-| Integration (Docker) | `tests/it_docker.rs` | opt-in | Docker Desktop, disposable Compose projects |
-| E2E demonstration | `tests/e2e_demo.rs` | opt-in, release gate | PRD §11 |
-| Live netstat contract | `tests/it_ports.rs::netstat_contract` | yes, on every macOS runner | real `/usr/sbin/netstat` |
-| Performance | `benches/rules.rs` (`harness = false`), `scripts/bench.sh` | rules bench reported, not gated | std timing, `hyperfine`, `/usr/bin/time -l` |
+| Deadline | unit tests in `scan.rs` (a probe that blocks past the deadline) | yes | std |
+| Integration (Git, env, ports, CLI, X3, X5, `PATH` hijack) | `tests/it.rs` | yes (macOS) | `tempfile`, real `git`, `nc -lk`, `perl` |
+| Integration (Docker) | `tests/it_docker.rs` | opt-in (`FORVI_IT_DOCKER=1`) | Docker Desktop, `forvi-it-<pid>-*` projects |
+| E2E demonstration | `tests/e2e_demo.rs` | opt-in (`FORVI_E2E=1`), release gate | PRD §11 |
+| Performance | `benches/rules.rs` (`harness = false`), `scripts/bench.sh` | rules bench reported, not gated | std timing, hyperfine or Perl, `/usr/bin/time -l` |
 
 **Golden files instead of `insta`.** A 20-line comparison helper with a bless variable avoids a dependency, so `insta` is not used.
 
@@ -87,7 +87,7 @@
 | `it_env` | Symlinks, a hardlink across two worktrees, a FIFO, an oversized file | Expected `Unverifiable` reasons and identities; a FIFO never blocks the scan |
 | `it_ports` | `/usr/bin/nc -l` and Python-free std listeners started with `current_dir` in each worktree; the bind pairs from E5; **X3** (`git worktree remove --force` while the listener runs); **X5** (the binder forks and exits; the child keeps the socket) | Every listener found. Deepest-root attribution. X3 → `ORPHAN_PROCESS`, never owned by the primary. X5 → the holder is confirmed through lsof and its owner resolved. |
 | `it_exec` | `sleep`, a grandchild holding a pipe, `yes`, a fake `git` placed in a repository-internal `PATH` entry | Timing bounds within ±100 ms; no leftover processes; the fake is never executed |
-| `it_deadline` | An env file that is a FIFO with no writer (open blocks), with a 500 ms deadline | The scan returns `env: unavailable(Timeout)`, exit 3, in under 1 s |
+| Deadline (`scan.rs` tests) | A probe whose netstat call blocks for 30 s, ignoring its deadline, with an 800 ms scan deadline. (A FIFO env file is rejected by the regular-file check before any blocking `open`, so it cannot exercise the deadline.) | The scan returns `ports: unavailable` and `incomplete` in under 1.5 s; the abandoned counter is non-zero |
 | `it_cli` | The built binary (`CARGO_BIN_EXE_forvi`) against an `it_git`-style fixture | Exit codes 0, 1, 2 and 3. `forvi` without a TTY runs doctor. `forvi tui` without a TTY fails. `init`. stdout is JSON-only. No ANSI when not a TTY. |
 | `it_docker` (opt-in) | Prefixed Compose projects: running and exited services; published `127.0.0.1` and wildcard ports; a plain `docker run` container; **two projects from one worktree (H3)**; a container started from a since-deleted nested worktree | Canonical labels. Single resource per published port. Exited stack is not an error. H3 raises no error. Orphan detected. Unrelated containers ignored. `DOCKER_HOST=tcp://…` → unavailable. `DOCKER_HOST=unix:///nonexistent` → engine stopped (complete). |
 
@@ -119,7 +119,7 @@ Results are recorded in `docs/benchmarks.md` with hardware, OS, tool versions an
 | Peak RSS | `/usr/bin/time -l` on the Docker workload | ≤ 40 MiB |
 | Binary | `stat -f %z` on the stripped arm64 binary | ≤ 12 MiB |
 | Subprocesses | `Probe` call counter | git 1, netstat 1, docker ≤ 1, lsof ≤ 1 |
-| Deadline | `it_deadline` and the `FakeProbe` hang | Partial results ≤ deadline + 200 ms |
+| Deadline | `scan.rs` deadline tests (blocked netstat probe) | Partial results returned ≤ deadline + 0.7 s (asserted) |
 
 ## 9. Quality gates
 

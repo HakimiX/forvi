@@ -1,0 +1,33 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  macos-arm64:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.99.0"
+      - run: cargo test --locked
+      - run: cargo build --release --locked --target aarch64-apple-darwin
+      - name: Package
+        run: |
+          set -euo pipefail
+          name="forvi-${GITHUB_REF_NAME}-aarch64-apple-darwin"
+          mkdir "$name"
+          cp target/aarch64-apple-darwin/release/forvi LICENSE README.md "$name/"
+          tar czf "$name.tar.gz" "$name"
+          shasum -a 256 "$name.tar.gz" > "$name.tar.gz.sha256"
+      - uses: softprops/action-gh-release@v2
+        with:
+          draft: true
+          files: |
+            forvi-*.tar.gz
+            forvi-*.tar.gz.sha256

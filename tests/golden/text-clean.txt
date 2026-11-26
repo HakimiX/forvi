@@ -1,0 +1,6 @@
+Forvi | 2 worktrees | 0 errors | 0 warnings | 0 unverified | complete
+
+INFO   PORT_IDLE            app  port:3000
+INFO   PORT_IDLE            app.auth  port:3001
+
+Coverage: git complete · config complete · env complete · ports complete · docker complete
