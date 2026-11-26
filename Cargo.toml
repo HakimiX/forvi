@@ -6,6 +6,7 @@ rust-version = "1.88"
 license = "MIT"
 description = "Verify isolation between Git worktrees: ports, databases and Docker Compose stacks"
 readme = "README.md"
+repository = "https://github.com/HakimiX/forvi"
 keywords = ["git", "worktree", "docker", "ports", "agents"]
 categories = ["command-line-utilities", "development-tools"]
 

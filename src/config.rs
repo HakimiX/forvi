@@ -592,7 +592,7 @@ pub fn expand_pattern(pattern: &str, primary: Option<&str>) -> Option<String> {
     }
 }
 
-pub const INIT_TEMPLATE: &str = r#"# Forvi configuration — https://github.com/forvi/forvi
+pub const INIT_TEMPLATE: &str = r#"# Forvi configuration — https://github.com/HakimiX/forvi
 # One file for the whole repository. Values come from each worktree's own
 # env files; creating a worktree never requires editing this file.
 version = 1
