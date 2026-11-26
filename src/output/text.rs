@@ -3,9 +3,7 @@
 use std::fmt::Write;
 
 use super::sanitize::line;
-use crate::model::{
-    CoverageState, Evidence, Finding, Holders, PathObs, Proc, ProcStatus, Severity,
-};
+use crate::model::{CoverageState, Evidence, Finding, PathObs, Proc, ProcStatus, Severity};
 use crate::report::Report;
 use crate::scan::FatalError;
 
@@ -218,15 +216,6 @@ pub fn evidence(ev: &Evidence) -> String {
     }
 }
 
-pub fn holders_label(h: &Holders) -> String {
-    match h {
-        Holders::NotChecked => "holders not checked".into(),
-        Holders::Confirmed(p) if p.is_empty() => "no holder of the current user".into(),
-        Holders::Confirmed(p) => p.iter().map(proc_label).collect::<Vec<_>>().join(", "),
-        Holders::CheckFailed(k) => format!("holder check failed ({k:?})"),
-    }
-}
-
 pub fn error(e: &FatalError) -> String {
     let mut s = format!("forvi: {}", line(&e.to_string(), 400));
     if let crate::scan::FatalError::Config(crate::config::ConfigError::Invalid { path, issues }) = e
@@ -235,7 +224,7 @@ pub fn error(e: &FatalError) -> String {
             let _ = write!(
                 s,
                 "\n  {}:{}:{}: {}",
-                path.display(),
+                line(&path.to_string_lossy(), 400),
                 i.line,
                 i.column,
                 line(&i.message, 300)
@@ -243,7 +232,7 @@ pub fn error(e: &FatalError) -> String {
         }
     }
     if let Some(g) = e.guidance() {
-        let _ = write!(s, "\n{g}");
+        let _ = write!(s, "\n{}", line(&g, 600));
     }
     s
 }

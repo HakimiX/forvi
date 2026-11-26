@@ -265,8 +265,19 @@ fn convert<T>(
 /// Open one env file safely. Files resolving outside `root` are never read.
 fn open(root: &Path, name: &str) -> (EnvFileState, Option<String>) {
     let path = root.join(name);
-    if std::fs::symlink_metadata(&path).is_err() {
-        return (EnvFileState::Absent, None);
+    match std::fs::symlink_metadata(&path) {
+        Ok(_) => {}
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
+            return (EnvFileState::Absent, None);
+        }
+        Err(_) => {
+            return (
+                EnvFileState::Rejected {
+                    reason: Unverifiable::Unreadable,
+                },
+                None,
+            );
+        }
     }
     let Ok(real) = std::fs::canonicalize(&path) else {
         // A dangling symlink resolves nowhere we may read.
@@ -561,6 +572,25 @@ mod tests {
             env.files[0].state,
             EnvFileState::Rejected {
                 reason: Unverifiable::FileTooLarge
+            }
+        );
+    }
+
+    #[test]
+    fn unreadable_file_is_not_absent() {
+        use std::os::unix::fs::PermissionsExt;
+        let d = tempfile::tempdir().unwrap();
+        let locked = d.path().join("locked");
+        fs::create_dir(&locked).unwrap();
+        fs::write(locked.join(".env"), "PORT=3000\n").unwrap();
+        fs::write(d.path().join(".env"), "PORT=3000\n").unwrap();
+        fs::set_permissions(&locked, fs::Permissions::from_mode(0o000)).unwrap();
+        let env = collect(d.path(), &[".env".into(), "locked/.env".into()], &wanted());
+        fs::set_permissions(&locked, fs::Permissions::from_mode(0o755)).unwrap();
+        assert_eq!(
+            env.files[1].state,
+            EnvFileState::Rejected {
+                reason: Unverifiable::Unreadable
             }
         );
     }

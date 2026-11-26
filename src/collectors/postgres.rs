@@ -113,6 +113,9 @@ fn percent_decode(s: &str) -> Option<String> {
     while i < bytes.len() {
         if bytes[i] == b'%' {
             let hex = bytes.get(i + 1..i + 3)?;
+            if !hex.iter().all(u8::is_ascii_hexdigit) {
+                return None;
+            }
             let v = u8::from_str_radix(std::str::from_utf8(hex).ok()?, 16).ok()?;
             out.push(v);
             i += 3;
@@ -215,6 +218,7 @@ mod tests {
         assert_eq!(parse("postgres://localhost/%ff"), Err(U::InvalidEncoding));
         assert_eq!(parse("postgres://localhost/a%00"), Err(U::InvalidEncoding));
         assert_eq!(parse("postgres://localhost/a%2"), Err(U::InvalidEncoding));
+        assert_eq!(parse("postgres://localhost/a%+f"), Err(U::InvalidEncoding));
     }
 
     #[test]

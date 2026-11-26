@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::sync::mpsc;
 use std::thread;
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 use crate::model::ErrKind;
 
@@ -152,12 +152,24 @@ pub fn run(cmd: &Cmd, deadline: Instant) -> Result<Output, ExecError> {
             }
         }
     }
-    let status = child
-        .wait()
-        .map_err(|e| ExecError::Spawn(ErrKind::from_io(&e)))?;
     if overflow {
+        let _ = child.kill();
+        let _ = child.wait();
         return Err(ExecError::OutputTooLarge);
     }
+    // The child may close its pipes and keep running; never wait past the deadline.
+    let status = loop {
+        match child.try_wait() {
+            Ok(Some(status)) => break status,
+            Ok(None) if Instant::now() < deadline => thread::sleep(Duration::from_millis(2)),
+            Ok(None) => {
+                let _ = child.kill();
+                let _ = child.wait();
+                return Err(ExecError::Timeout);
+            }
+            Err(e) => return Err(ExecError::Spawn(ErrKind::from_io(&e))),
+        }
+    };
     let [stdout, stderr] = bufs;
     Ok(Output {
         status: status.code(),
@@ -280,6 +292,17 @@ mod tests {
     fn output_cap_is_an_error() {
         let r = run(&Cmd::new("/usr/bin/yes"), soon(5000));
         assert_eq!(r, Err(ExecError::OutputTooLarge));
+    }
+
+    #[test]
+    fn child_that_closes_its_pipes_still_times_out() {
+        let started = Instant::now();
+        let r = run(
+            &Cmd::new("/bin/sh").args(["-c", "exec >&- 2>&-; /bin/sleep 10"]),
+            soon(300),
+        );
+        assert_eq!(r, Err(ExecError::Timeout));
+        assert!(started.elapsed() < std::time::Duration::from_secs(3));
     }
 
     #[test]

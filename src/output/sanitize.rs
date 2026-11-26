@@ -11,18 +11,22 @@ pub fn line(s: &str, max: usize) -> String {
     let mut out = String::with_capacity(s.len().min(max));
     let mut count = 0;
     for c in s.chars() {
-        let piece = if c.is_control() || BIDI.contains(&c) {
-            format!("\\u{{{:x}}}", c as u32)
+        if c.is_control() || BIDI.contains(&c) {
+            let piece = format!("\\u{{{:x}}}", c as u32);
+            if count + piece.len() > max {
+                out.push('…');
+                return out;
+            }
+            count += piece.len();
+            out.push_str(&piece);
         } else {
-            c.to_string()
-        };
-        let len = piece.chars().count();
-        if count + len > max {
-            out.push('…');
-            return out;
+            if count + 1 > max {
+                out.push('…');
+                return out;
+            }
+            count += 1;
+            out.push(c);
         }
-        count += len;
-        out.push_str(&piece);
     }
     out
 }

@@ -168,3 +168,17 @@ fn golden_layouts() {
     golden("tui-refreshing-80x24.txt", &render(&app, 80, 24));
     golden("tui-small-40x10.txt", &render(&app, 40, 10));
 }
+
+#[test]
+fn findings_sharing_code_worktree_and_resource_have_distinct_keys() {
+    use crate::model::{Confidence, Finding, Val};
+    let mut a = Finding::new(Code::WorktreeStale, Confidence::Confirmed);
+    let mut b = a.clone();
+    a.observed = Some(Val::Text {
+        text: "pin path /a is not a registered worktree".into(),
+    });
+    b.observed = Some(Val::Text {
+        text: "pin path /b is not a registered worktree".into(),
+    });
+    assert_ne!(a.key(), b.key());
+}

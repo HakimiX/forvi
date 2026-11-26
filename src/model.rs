@@ -646,10 +646,13 @@ impl Finding {
         }
     }
 
-    /// Stable key used for TUI selection and suppression.
+    /// Stable key used for TUI selection and as the final sort tie-breaker.
+    /// It covers the observed value and evidence, so findings that share a
+    /// code, worktree and resource (several unverified keys in one worktree,
+    /// several stale pins) stay distinct.
     pub fn key(&self) -> String {
         format!(
-            "{}|{}|{}",
+            "{}|{}|{}|{}",
             self.code,
             self.worktree_ids
                 .first()
@@ -658,7 +661,8 @@ impl Finding {
             self.resource
                 .as_ref()
                 .map(ToString::to_string)
-                .unwrap_or_default()
+                .unwrap_or_default(),
+            serde_json::to_string(&(&self.observed, &self.evidence)).unwrap_or_default()
         )
     }
 }

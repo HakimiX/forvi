@@ -136,19 +136,22 @@ fn init(cli: &Cli) -> i32 {
         Ok(()) => {
             println!(
                 "Wrote {}. Uncomment the resources your worktrees use, then run `forvi doctor`.",
-                target.display()
+                output::sanitize::line(&target.to_string_lossy(), 400)
             );
             0
         }
         Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {
             eprintln!(
                 "forvi: {} already exists; refusing to overwrite it",
-                target.display()
+                output::sanitize::line(&target.to_string_lossy(), 400)
             );
             2
         }
         Err(e) => {
-            eprintln!("forvi: cannot write {}: {e}", target.display());
+            eprintln!(
+                "forvi: cannot write {}: {e}",
+                output::sanitize::line(&target.to_string_lossy(), 400)
+            );
             2
         }
     }
