@@ -34,12 +34,17 @@ jobs:
 
   msrv:
     runs-on: macos-latest
+    env:
+      # rust-toolchain.toml pins the development toolchain; override it here.
+      RUSTUP_TOOLCHAIN: "1.88"
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@master
         with:
           toolchain: "1.88"
+      - run: cargo --version
       - run: cargo build --locked --all-targets
+      - run: cargo test --locked --lib
 
   linux-pure:
     runs-on: ubuntu-latest
@@ -49,7 +54,7 @@ jobs:
         with:
           toolchain: "1.99.0"
       # OS collectors report "unsupported OS" here; pure modules are tested.
-      - run: cargo test --locked --lib -- --skip sys:: --skip exec:: --skip env::tests::hardlinks --skip scan::
+      - run: "cargo test --locked --lib -- --skip sys:: --skip exec:: --skip env::tests::hardlinks --skip scan::"
 
   deny:
     runs-on: ubuntu-latest

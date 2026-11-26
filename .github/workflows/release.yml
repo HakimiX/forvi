@@ -5,29 +5,43 @@ on:
     tags: ["v*"]
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   macos-arm64:
     runs-on: macos-latest
+    permissions:
+      contents: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@master
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master
         with:
           toolchain: "1.99.0"
+          targets: aarch64-apple-darwin
+      - name: Check the tag matches the crate version
+        run: |
+          set -euo pipefail
+          version="$(cargo metadata --no-deps --format-version 1 --locked | python3 -c 'import json,sys; print(json.load(sys.stdin)["packages"][0]["version"])')"
+          test "${GITHUB_REF_NAME}" = "v${version}" || { echo "tag ${GITHUB_REF_NAME} does not match Cargo.toml version ${version}"; exit 1; }
       - run: cargo test --locked
       - run: cargo build --release --locked --target aarch64-apple-darwin
-      - name: Package
+      - name: Package and verify
         run: |
           set -euo pipefail
           name="forvi-${GITHUB_REF_NAME}-aarch64-apple-darwin"
+          bin="target/aarch64-apple-darwin/release/forvi"
+          file "$bin" | grep -q 'arm64'
+          "$bin" --version
           mkdir "$name"
-          cp target/aarch64-apple-darwin/release/forvi LICENSE README.md "$name/"
+          cp "$bin" LICENSE README.md "$name/"
           tar czf "$name.tar.gz" "$name"
           shasum -a 256 "$name.tar.gz" > "$name.tar.gz.sha256"
-      - uses: softprops/action-gh-release@v2
+          shasum -a 256 -c "$name.tar.gz.sha256"
+      - uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
           draft: true
+          prerelease: ${{ contains(github.ref_name, '-') }}
+          fail_on_unmatched_files: true
           files: |
             forvi-*.tar.gz
             forvi-*.tar.gz.sha256
