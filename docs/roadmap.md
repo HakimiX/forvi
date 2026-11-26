@@ -1,6 +1,6 @@
 # Forvi — Roadmap
 
-**Status:** Phases 1–4 complete; Phase 5 partially complete (see tracker) · Design: [`architecture.md`](architecture.md) · Test criteria: [`testing.md`](testing.md)
+**Status:** Phases 1–4 complete; Phase 5 locally complete, awaiting external verification (see tracker) · Design: [`architecture.md`](architecture.md) · Test criteria: [`testing.md`](testing.md)
 
 Each phase ends with working code, passing quality gates (testing §9) and focused local commits. Scope is PRD v1.1; nothing beyond it is pulled forward.
 
@@ -35,7 +35,7 @@ Size: S ≤ ½ day · M ≈ 1 day · L ≈ 2 days. Acceptance criteria refer to 
 | ID | Task | Dep | Size | Accept | Status |
 | --- | --- | --- | --- | --- | --- |
 | 1.1 | Cargo package, toolchain pin, release profile, MIT licence, `deny.toml`, `#![deny(unsafe_code)]` | — | S | Builds with `--locked` |☑ |
-| 1.2 | CI workflow (testing §9) | 1.1 | S | Workflow runs the gates on GitHub runners | ◐ written; first run happens on push |
+| 1.2 | CI workflow (testing §9) | 1.1 | S | Workflow runs the gates on GitHub runners | ◐ actionlint-clean; MSRV and Linux jobs reproduced locally; first GitHub run happens on push |
 | 1.3 | `model.rs` (§5) | 1.1 | M | `ResourceId` strings and `CanonPath` unit tests |☑ |
 | 1.4 | `exec.rs`: resolution, runner, allowlist, caps | 1.1 | M | exec unit cases and `it_exec` |☑ |
 | 1.5 | `bounded.rs` and the abandoned counter | 1.1 | S | bounded unit case |☑ |
@@ -85,10 +85,28 @@ Size: S ≤ ½ day · M ≈ 1 day · L ≈ 2 days. Acceptance criteria refer to 
 | 5.2 | Canary sweep; property tests at 10k cases | 5.1 | S | Zero hits | ☑ canary assertions in it, e2e and prop; P1–P6 pass at 10k cases |
 | 5.3 | Benchmarks and `docs/benchmarks.md` (testing §8), measured on the M4 reference host | 3.6 | M | All metrics recorded; misses documented | ◐ research host done (`docs/benchmarks.md`); M4 reference host pending |
 | 5.4 | LTO and codegen evaluation | 5.3 | S | Decision recorded with numbers | ☑ LTO not adopted (−24 % size, no latency gain) |
-| 5.5 | README: install (`cargo install`, Homebrew tap planned), quickstart, configuration, rule reference, limitations | 3.6 | M | Five-minute dry run by a non-author | ⊘ README has uncommitted user edits; awaiting go-ahead |
-| 5.6 | Release workflow: arm64 binary and checksums | 1.2 | M | Tagged pre-release produces verified artifacts | ◐ `.github/workflows/release.yml` written; not yet exercised by a tag |
+| 5.5 | README: install (`cargo install`, Homebrew tap planned), quickstart, configuration, rule reference, limitations | 3.6 | M | Five-minute dry run by a non-author | ◐ written, quickstart verified by the author; non-author dry run pending |
+| 5.6 | Release workflow: arm64 binary and checksums | 1.2 | M | Tagged pre-release produces verified artifacts | ◐ hardened (tag/version check, arm64 and checksum verification, pinned actions, draft release); packaging steps dry-run locally; needs a pushed tag |
 | 5.7 | Terminal recording | 5.1 | S | Linked from the README | ☐ needs a human-recorded session |
-| 5.8 | Final audit and v1.0.0 tag | 5.1–5.7 | S | PRD §13 met | ☐ |
+| 5.8 | Final audit and v1.0.0 tag | 5.1–5.7 | S | PRD §13 met | ◐ local audit done (MSRV 1.88, `cargo deny`, code review fixes); tag awaits 5.3, 5.5, 5.6 and 5.7 |
+
+### Phase 5 — Release checklist
+
+Done locally:
+- [x] Full suite, Docker integration and E2E demo pass; clippy and fmt clean.
+- [x] Rust 1.88: all targets build and the full test suite passes (isolated toolchain).
+- [x] Linux pure-module job reproduced in `rust:1.88-slim` (77 tests).
+- [x] `cargo deny check`: advisories, bans, licences and sources ok (duplicate-version warnings only).
+- [x] Workflows pass `actionlint`.
+- [x] Release packaging steps dry-run locally.
+
+Needs external action:
+- [ ] Push `main` and confirm the CI matrix (macOS 14, 15, latest; MSRV; Linux; deny) is green.
+- [ ] Measure benchmarks on the M4 / 16 GB reference host (`scripts/bench.sh`, with and without `FORVI_BENCH_DOCKER=1`) and update `docs/benchmarks.md`.
+- [ ] Have a non-author follow the README quickstart in under five minutes.
+- [ ] Manual OrbStack and Colima check (risk R4).
+- [ ] Record the terminal demo and link it from the README.
+- [ ] Decide the release version, push a pre-release tag, verify the draft release artifacts and checksum, then publish.
 
 ## 3. Critical path and estimate
 
