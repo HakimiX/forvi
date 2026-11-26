@@ -8,7 +8,7 @@ ERROR   DB_CROSS_WORKTREE        app, app.auth  db:local:5432/main
         Confidence: Confirmed
         Action: point each worktree's database URL at its own database before starting the app
 
-INFO   PORT_IDLE            app  port:3000
-INFO   PORT_IDLE            app.auth  port:3001
+INFO    PORT_IDLE                app  port:3000
+INFO    PORT_IDLE                app.auth  port:3001
 
 Coverage: git complete · config complete · env complete · ports complete · docker complete

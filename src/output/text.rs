@@ -40,8 +40,12 @@ pub fn report(r: &Report, color: bool) -> String {
         for f in infos {
             let _ = writeln!(
                 out,
-                "{}  {:<20} {}",
-                paint("INFO ", Severity::Info, color),
+                "{} {:<24} {}",
+                paint(
+                    &format!("{:<7}", Severity::Info.label()),
+                    Severity::Info,
+                    color
+                ),
                 f.code,
                 subject(f)
             );
