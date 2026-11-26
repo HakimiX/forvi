@@ -1,0 +1,42 @@
+# Example Forvi configuration for a repository whose worktrees each run a web
+# server, a PostgreSQL database and a Docker Compose stack.
+#
+# Place it at the root of the primary worktree as `.forvi.toml`. Values come
+# from each worktree's env files, so new worktrees need no edits here.
+version = 1
+
+# Read in order; later files override earlier ones.
+env_files = [".env", ".env.local"]
+
+# Scratch agent worktrees get no expectations but are still attributed.
+exclude = [".claude/worktrees/scratch-*"]
+
+# Sibling worktrees such as ../app.feature are evidence for leftovers.
+worktree_roots = ["../app.*"]
+
+# A Redis instance every worktree shares on purpose. (Top-level keys must
+# appear before the first [table] in TOML.)
+shared_ports = [6379]
+
+[[ports]]
+name = "web"
+env = "PORT"
+
+[[ports]]
+name = "api"
+env = "API_PORT"
+bind = "127.0.0.1"
+
+[database]
+env = "DATABASE_URL"
+
+[compose]
+# Test and restore stacks started from the same worktree, e.g. app-auth-test-1f2e.
+extra_projects = ["{project}-*"]
+
+# The primary worktree must keep the default port and database.
+[[pin]]
+path = "."
+ports = { web = 3000 }
+database = { host = "localhost", port = 5432, name = "app_main" }
+compose_project = "app-main"

@@ -1,0 +1,140 @@
+//! `netstat -anvW -p tcp` parser.
+//!
+//! The first six columns are the classic BSD layout. The PID is the
+//! `:<digits>` suffix of the token at the header-derived offset of
+//! `process:pid`, counted from the right, because process names may contain
+//! spaces or be empty. Names are never taken from netstat.
+
+use std::net::IpAddr;
+
+use crate::model::Family;
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct RawListener {
+    pub family: Family,
+    pub addr: Option<IpAddr>,
+    pub port: u16,
+    pub pid: Option<u32>,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Parsed {
+    pub listeners: Vec<RawListener>,
+    /// False when the header has no recognisable PID column.
+    pub pid_column: bool,
+    /// LISTEN rows that could not be parsed.
+    pub anomalies: usize,
+}
+
+pub fn parse(text: &str) -> Parsed {
+    let mut out = Parsed::default();
+    let mut pid_offset: Option<usize> = None;
+    let mut seen_header = false;
+    for line in text.lines() {
+        if line.starts_with("Proto") {
+            seen_header = true;
+            let tokens: Vec<&str> = line.split_whitespace().collect();
+            pid_offset = tokens
+                .iter()
+                .position(|t| *t == "process:pid")
+                .map(|i| tokens.len() - 1 - i);
+            continue;
+        }
+        let tokens: Vec<&str> = line.split_whitespace().collect();
+        if tokens.len() < 6 || tokens[5] != "LISTEN" {
+            continue;
+        }
+        let family = match tokens[0] {
+            "tcp4" => Family::Tcp4,
+            "tcp6" => Family::Tcp6,
+            "tcp46" => Family::Tcp46,
+            _ => continue,
+        };
+        let Some((addr, port)) = parse_local(tokens[3]) else {
+            out.anomalies += 1;
+            continue;
+        };
+        let pid = pid_offset.and_then(|off| {
+            let idx = tokens.len().checked_sub(off + 1)?;
+            if idx < 6 {
+                return None;
+            }
+            let (_, digits) = tokens[idx].rsplit_once(':')?;
+            digits.parse::<u32>().ok().filter(|p| *p > 0)
+        });
+        out.listeners.push(RawListener {
+            family,
+            addr,
+            port,
+            pid,
+        });
+    }
+    out.pid_column = seen_header && pid_offset.is_some();
+    out
+}
+
+fn parse_local(s: &str) -> Option<(Option<IpAddr>, u16)> {
+    let (addr, port) = s.rsplit_once('.')?;
+    let port = port.parse::<u16>().ok().filter(|p| *p > 0)?;
+    if addr == "*" {
+        return Some((None, port));
+    }
+    let addr = addr.split('%').next()?;
+    let ip: IpAddr = addr.parse().ok()?;
+    let ip = if ip.is_unspecified() { None } else { Some(ip) };
+    Some((ip, port))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const FIXTURE: &str = include_str!("../../tests/fixtures/netstat-macos26.txt");
+
+    #[test]
+    fn macos26_fixture() {
+        let p = parse(FIXTURE);
+        assert!(p.pid_column);
+        assert_eq!(p.anomalies, 0);
+        let find = |port| p.listeners.iter().find(|l| l.port == port).unwrap();
+        assert_eq!(
+            find(47001),
+            &RawListener {
+                family: Family::Tcp4,
+                addr: Some("127.0.0.1".parse().unwrap()),
+                port: 47001,
+                pid: Some(11143)
+            }
+        );
+        assert_eq!(find(47002).family, Family::Tcp46);
+        assert_eq!(find(47002).addr, None);
+        assert_eq!(find(47004).addr, Some("::1".parse().unwrap()));
+        assert_eq!(find(51592).pid, Some(6037), "name with spaces");
+        assert_eq!(find(35229).pid, Some(35229), "empty name of exited binder");
+        assert_eq!(
+            find(5000).addr,
+            Some("fe80::1".parse().unwrap()),
+            "scope id stripped"
+        );
+        assert!(
+            p.listeners.iter().all(|l| l.port != 62000),
+            "established rows skipped"
+        );
+    }
+
+    #[test]
+    fn unknown_header_keeps_inventory_without_pids() {
+        let text = "Active Internet connections\nProto Recv-Q Send-Q  Local Address  Foreign Address  (state)\ntcp4 0 0 127.0.0.1.3000 *.* LISTEN\n";
+        let p = parse(text);
+        assert!(!p.pid_column);
+        assert_eq!(p.listeners.len(), 1);
+        assert_eq!(p.listeners[0].pid, None);
+    }
+
+    #[test]
+    fn garbage_is_ignored() {
+        let p = parse("garbage\n\u{0}\u{1}\ntcp4 0 0 nonsense *.* LISTEN\n");
+        assert_eq!(p.listeners.len(), 0);
+        assert_eq!(p.anomalies, 1);
+    }
+}
