@@ -1,0 +1,252 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="981" height="558" viewBox="0 0 981 558" role="img" aria-label="forvi — scripts/demo.sh">
+<title>forvi — scripts/demo.sh</title>
+<style>text{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;font-size:14px;white-space:pre}
+@keyframes f0{0%,0.00%{opacity:0}0.01%,25.00%{opacity:1}25.01%,100%{opacity:0}}.f0{opacity:0;animation:f0 12.0s step-end infinite}
+@keyframes f1{0%,25.00%{opacity:0}25.01%,50.00%{opacity:1}50.01%,100%{opacity:0}}.f1{opacity:0;animation:f1 12.0s step-end infinite}
+@keyframes f2{0%,50.00%{opacity:0}50.01%,75.00%{opacity:1}75.01%,100%{opacity:0}}.f2{opacity:0;animation:f2 12.0s step-end infinite}
+@keyframes f3{0%,75.00%{opacity:0}75.01%,100.00%{opacity:1}100.01%,100%{opacity:0}}.f3{opacity:0;animation:f3 12.0s step-end infinite}
+</style>
+<rect width="981" height="558" rx="10" fill="#0d1117"/>
+<rect x="0.5" y="0.5" width="980" height="557" rx="10" fill="none" stroke="#30363d"/>
+<circle cx="20" cy="20" r="6" fill="#ff5f57"/>
+<circle cx="40" cy="20" r="6" fill="#febc2e"/>
+<circle cx="60" cy="20" r="6" fill="#28c840"/>
+<text x="490" y="25" fill="#7d8590" text-anchor="middle" style="font-size:12px">forvi — scripts/demo.sh</text>
+<g class="f0">
+<rect x="20.0" y="46.0" width="58.8" height="19" fill="#d6dbe1"/>
+<text x="20.0" y="60.0" fill="#0d1117" font-weight="700" textLength="58.8" lengthAdjust="spacingAndGlyphs"> FORVI </text>
+<text x="78.8" y="60.0" fill="#d6dbe1" textLength="134.4" lengthAdjust="spacingAndGlyphs">  3 worktrees · </text>
+<text x="213.2" y="60.0" fill="#cd0000" font-weight="700" textLength="67.2" lengthAdjust="spacingAndGlyphs">2 errors</text>
+<text x="280.4" y="60.0" fill="#d6dbe1" textLength="25.2" lengthAdjust="spacingAndGlyphs"> · </text>
+<text x="305.6" y="60.0" fill="#cdcd00" font-weight="700" textLength="84.0" lengthAdjust="spacingAndGlyphs">2 warnings</text>
+<text x="389.6" y="60.0" fill="#d6dbe1" textLength="571.2" lengthAdjust="spacingAndGlyphs"> · 0 unverified · complete · scanned 2s ago                         </text>
+<text x="20.0" y="79.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">┌ Worktrees ───────────────────────────────────────────────────────────────────────────────────────────────────┐</text>
+<text x="20.0" y="98.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">│Worktree                 Branch               Ports         Database            Compose            State      │</text>
+<text x="20.0" y="117.0" fill="#d6dbe1" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<rect x="28.4" y="103.0" width="924.0" height="19" fill="#d6dbe1"/>
+<text x="28.4" y="117.0" fill="#0d1117" textLength="924.0" lengthAdjust="spacingAndGlyphs">shop                     main                 3100          shop_main           shop-main          IDLE       </text>
+<text x="952.4" y="117.0" fill="#d6dbe1" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="136.0" fill="#d6dbe1" textLength="840.0" lengthAdjust="spacingAndGlyphs">│shop.auth                auth                 3101          shop_payments       shop-auth          </text>
+<text x="860.0" y="136.0" fill="#cd0000" font-weight="700" textLength="42.0" lengthAdjust="spacingAndGlyphs">ERROR</text>
+<text x="902.0" y="136.0" fill="#d6dbe1" textLength="58.8" lengthAdjust="spacingAndGlyphs">      │</text>
+<text x="20.0" y="155.0" fill="#d6dbe1" textLength="840.0" lengthAdjust="spacingAndGlyphs">│shop.payments            payments             3102          shop_payments       shop-payments      </text>
+<text x="860.0" y="155.0" fill="#cd0000" font-weight="700" textLength="42.0" lengthAdjust="spacingAndGlyphs">ERROR</text>
+<text x="902.0" y="155.0" fill="#d6dbe1" textLength="58.8" lengthAdjust="spacingAndGlyphs">      │</text>
+<text x="20.0" y="174.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">└──────────────────────────────────────────────────────────────────────────────────────────────────────────────┘</text>
+<text x="20.0" y="193.0" fill="#d6dbe1" textLength="8.4" lengthAdjust="spacingAndGlyphs">┌</text>
+<text x="28.4" y="193.0" fill="#d6dbe1" font-weight="700" textLength="285.6" lengthAdjust="spacingAndGlyphs"> Findings [2 errors / 2 warnings] </text>
+<text x="314.0" y="193.0" fill="#d6dbe1" textLength="646.8" lengthAdjust="spacingAndGlyphs">────────────────────────────────────────────────────────────────────────────┐</text>
+<text x="20.0" y="212.0" fill="#d6dbe1" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<rect x="28.4" y="198.0" width="16.8" height="19" fill="#d6dbe1"/>
+<text x="28.4" y="212.0" fill="#0d1117" textLength="16.8" lengthAdjust="spacingAndGlyphs">&gt; </text>
+<rect x="45.2" y="198.0" width="50.4" height="19" fill="#cd0000"/>
+<text x="45.2" y="212.0" fill="#0d1117" font-weight="700" textLength="50.4" lengthAdjust="spacingAndGlyphs">ERROR </text>
+<rect x="95.6" y="198.0" width="856.8" height="19" fill="#d6dbe1"/>
+<text x="95.6" y="212.0" fill="#0d1117" textLength="856.8" lengthAdjust="spacingAndGlyphs">PORT_WRONG_OWNER         shop.auth, shop.payments  listener:127.0.0.1:3101                            </text>
+<text x="952.4" y="212.0" fill="#d6dbe1" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="231.0" fill="#d6dbe1" textLength="25.2" lengthAdjust="spacingAndGlyphs">│  </text>
+<text x="45.2" y="231.0" fill="#cd0000" font-weight="700" textLength="50.4" lengthAdjust="spacingAndGlyphs">ERROR </text>
+<text x="95.6" y="231.0" fill="#d6dbe1" textLength="865.2" lengthAdjust="spacingAndGlyphs">DB_CROSS_WORKTREE        shop.auth, shop.payments  db:local:5432/shop_payments                        │</text>
+<text x="20.0" y="250.0" fill="#d6dbe1" textLength="25.2" lengthAdjust="spacingAndGlyphs">│  </text>
+<text x="45.2" y="250.0" fill="#cdcd00" font-weight="700" textLength="50.4" lengthAdjust="spacingAndGlyphs">WARN  </text>
+<text x="95.6" y="250.0" fill="#d6dbe1" textLength="865.2" lengthAdjust="spacingAndGlyphs">ORPHAN_CONTAINER         container:shop-agent-3-db-1                                                  │</text>
+<text x="20.0" y="269.0" fill="#d6dbe1" textLength="25.2" lengthAdjust="spacingAndGlyphs">│  </text>
+<text x="45.2" y="269.0" fill="#cdcd00" font-weight="700" textLength="50.4" lengthAdjust="spacingAndGlyphs">WARN  </text>
+<text x="95.6" y="269.0" fill="#d6dbe1" textLength="865.2" lengthAdjust="spacingAndGlyphs">ORPHAN_PROCESS           listener:127.0.0.1:3103                                                      │</text>
+<text x="20.0" y="288.0" fill="#d6dbe1" textLength="25.2" lengthAdjust="spacingAndGlyphs">│  </text>
+<text x="45.2" y="288.0" fill="#00cdcd" textLength="50.4" lengthAdjust="spacingAndGlyphs">INFO  </text>
+<text x="95.6" y="288.0" fill="#d6dbe1" textLength="865.2" lengthAdjust="spacingAndGlyphs">PORT_IDLE                shop  port:3100                                                              │</text>
+<text x="20.0" y="307.0" fill="#d6dbe1" textLength="25.2" lengthAdjust="spacingAndGlyphs">│  </text>
+<text x="45.2" y="307.0" fill="#00cdcd" textLength="50.4" lengthAdjust="spacingAndGlyphs">INFO  </text>
+<text x="95.6" y="307.0" fill="#d6dbe1" textLength="865.2" lengthAdjust="spacingAndGlyphs">PORT_IDLE                shop.payments  port:3102                                                     │</text>
+<text x="20.0" y="326.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">│                                                                                                              │</text>
+<text x="20.0" y="345.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">│                                                                                                              │</text>
+<text x="20.0" y="364.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">│                                                                                                              │</text>
+<text x="20.0" y="383.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">└──────────────────────────────────────────────────────────────────────────────────────────────────────────────┘</text>
+<text x="20.0" y="402.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs"> Details ───────────────────────────────────────────────────────────────────────────────────────────────────────</text>
+<text x="20.0" y="421.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">Expected: owned by shop.auth                                                                                    </text>
+<text x="20.0" y="440.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">Observed: owned by shop.payments                                                                                </text>
+<text x="20.0" y="459.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">Evidence: PORT in .env:1 (shop.auth)                                                                            </text>
+<text x="20.0" y="478.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">Evidence: listener 127.0.0.1:3101 Tcp4, bound by PID 96667 nc cwd=/private/tmp/forvi-demo/shop.payments         </text>
+<text x="20.0" y="497.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">Evidence: holder PID 96667 nc cwd=/private/tmp/forvi-demo/shop.payments (confirmed)                             </text>
+<text x="20.0" y="516.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">Confidence: Inferred · Action: another worktree is serving port 3101; check its port configuration              </text>
+<text x="20.0" y="535.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs"> ↑↓/jk navigate   Tab switch pane   / filter   r refresh   ? help   q quit                                      </text>
+</g>
+<g class="f1">
+<rect x="20.0" y="46.0" width="58.8" height="19" fill="#d6dbe1"/>
+<text x="20.0" y="60.0" fill="#0d1117" font-weight="700" textLength="58.8" lengthAdjust="spacingAndGlyphs"> FORVI </text>
+<text x="78.8" y="60.0" fill="#d6dbe1" textLength="134.4" lengthAdjust="spacingAndGlyphs">  3 worktrees · </text>
+<text x="213.2" y="60.0" fill="#cd0000" font-weight="700" textLength="67.2" lengthAdjust="spacingAndGlyphs">2 errors</text>
+<text x="280.4" y="60.0" fill="#d6dbe1" textLength="25.2" lengthAdjust="spacingAndGlyphs"> · </text>
+<text x="305.6" y="60.0" fill="#cdcd00" font-weight="700" textLength="84.0" lengthAdjust="spacingAndGlyphs">2 warnings</text>
+<text x="389.6" y="60.0" fill="#d6dbe1" textLength="571.2" lengthAdjust="spacingAndGlyphs"> · 0 unverified · complete · scanned 3s ago                         </text>
+<text x="20.0" y="79.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">┌ Worktrees ───────────────────────────────────────────────────────────────────────────────────────────────────┐</text>
+<text x="20.0" y="98.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">│Worktree                 Branch               Ports         Database            Compose            State      │</text>
+<text x="20.0" y="117.0" fill="#d6dbe1" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<rect x="28.4" y="103.0" width="924.0" height="19" fill="#d6dbe1"/>
+<text x="28.4" y="117.0" fill="#0d1117" textLength="924.0" lengthAdjust="spacingAndGlyphs">shop                     main                 3100          shop_main           shop-main          IDLE       </text>
+<text x="952.4" y="117.0" fill="#d6dbe1" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="136.0" fill="#d6dbe1" textLength="840.0" lengthAdjust="spacingAndGlyphs">│shop.auth                auth                 3101          shop_payments       shop-auth          </text>
+<text x="860.0" y="136.0" fill="#cd0000" font-weight="700" textLength="42.0" lengthAdjust="spacingAndGlyphs">ERROR</text>
+<text x="902.0" y="136.0" fill="#d6dbe1" textLength="58.8" lengthAdjust="spacingAndGlyphs">      │</text>
+<text x="20.0" y="155.0" fill="#d6dbe1" textLength="840.0" lengthAdjust="spacingAndGlyphs">│shop.payments            payments             3102          shop_payments       shop-payments      </text>
+<text x="860.0" y="155.0" fill="#cd0000" font-weight="700" textLength="42.0" lengthAdjust="spacingAndGlyphs">ERROR</text>
+<text x="902.0" y="155.0" fill="#d6dbe1" textLength="58.8" lengthAdjust="spacingAndGlyphs">      │</text>
+<text x="20.0" y="174.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">└──────────────────────────────────────────────────────────────────────────────────────────────────────────────┘</text>
+<text x="20.0" y="193.0" fill="#d6dbe1" textLength="8.4" lengthAdjust="spacingAndGlyphs">┌</text>
+<text x="28.4" y="193.0" fill="#d6dbe1" font-weight="700" textLength="285.6" lengthAdjust="spacingAndGlyphs"> Findings [2 errors / 2 warnings] </text>
+<text x="314.0" y="193.0" fill="#d6dbe1" textLength="646.8" lengthAdjust="spacingAndGlyphs">────────────────────────────────────────────────────────────────────────────┐</text>
+<text x="20.0" y="212.0" fill="#d6dbe1" textLength="25.2" lengthAdjust="spacingAndGlyphs">│  </text>
+<text x="45.2" y="212.0" fill="#cd0000" font-weight="700" textLength="50.4" lengthAdjust="spacingAndGlyphs">ERROR </text>
+<text x="95.6" y="212.0" fill="#d6dbe1" textLength="865.2" lengthAdjust="spacingAndGlyphs">PORT_WRONG_OWNER         shop.auth, shop.payments  listener:127.0.0.1:3101                            │</text>
+<text x="20.0" y="231.0" fill="#d6dbe1" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<rect x="28.4" y="217.0" width="16.8" height="19" fill="#d6dbe1"/>
+<text x="28.4" y="231.0" fill="#0d1117" textLength="16.8" lengthAdjust="spacingAndGlyphs">&gt; </text>
+<rect x="45.2" y="217.0" width="50.4" height="19" fill="#cd0000"/>
+<text x="45.2" y="231.0" fill="#0d1117" font-weight="700" textLength="50.4" lengthAdjust="spacingAndGlyphs">ERROR </text>
+<rect x="95.6" y="217.0" width="856.8" height="19" fill="#d6dbe1"/>
+<text x="95.6" y="231.0" fill="#0d1117" textLength="856.8" lengthAdjust="spacingAndGlyphs">DB_CROSS_WORKTREE        shop.auth, shop.payments  db:local:5432/shop_payments                        </text>
+<text x="952.4" y="231.0" fill="#d6dbe1" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="250.0" fill="#d6dbe1" textLength="25.2" lengthAdjust="spacingAndGlyphs">│  </text>
+<text x="45.2" y="250.0" fill="#cdcd00" font-weight="700" textLength="50.4" lengthAdjust="spacingAndGlyphs">WARN  </text>
+<text x="95.6" y="250.0" fill="#d6dbe1" textLength="865.2" lengthAdjust="spacingAndGlyphs">ORPHAN_CONTAINER         container:shop-agent-3-db-1                                                  │</text>
+<text x="20.0" y="269.0" fill="#d6dbe1" textLength="25.2" lengthAdjust="spacingAndGlyphs">│  </text>
+<text x="45.2" y="269.0" fill="#cdcd00" font-weight="700" textLength="50.4" lengthAdjust="spacingAndGlyphs">WARN  </text>
+<text x="95.6" y="269.0" fill="#d6dbe1" textLength="865.2" lengthAdjust="spacingAndGlyphs">ORPHAN_PROCESS           listener:127.0.0.1:3103                                                      │</text>
+<text x="20.0" y="288.0" fill="#d6dbe1" textLength="25.2" lengthAdjust="spacingAndGlyphs">│  </text>
+<text x="45.2" y="288.0" fill="#00cdcd" textLength="50.4" lengthAdjust="spacingAndGlyphs">INFO  </text>
+<text x="95.6" y="288.0" fill="#d6dbe1" textLength="865.2" lengthAdjust="spacingAndGlyphs">PORT_IDLE                shop  port:3100                                                              │</text>
+<text x="20.0" y="307.0" fill="#d6dbe1" textLength="25.2" lengthAdjust="spacingAndGlyphs">│  </text>
+<text x="45.2" y="307.0" fill="#00cdcd" textLength="50.4" lengthAdjust="spacingAndGlyphs">INFO  </text>
+<text x="95.6" y="307.0" fill="#d6dbe1" textLength="865.2" lengthAdjust="spacingAndGlyphs">PORT_IDLE                shop.payments  port:3102                                                     │</text>
+<text x="20.0" y="326.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">│                                                                                                              │</text>
+<text x="20.0" y="345.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">│                                                                                                              │</text>
+<text x="20.0" y="364.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">│                                                                                                              │</text>
+<text x="20.0" y="383.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">└──────────────────────────────────────────────────────────────────────────────────────────────────────────────┘</text>
+<text x="20.0" y="402.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs"> Details ───────────────────────────────────────────────────────────────────────────────────────────────────────</text>
+<text x="20.0" y="421.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">Expected: a database not used by another worktree                                                               </text>
+<text x="20.0" y="440.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">Observed: localhost:5432/shop_payments                                                                          </text>
+<text x="20.0" y="459.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">Evidence: DATABASE_URL in .env:2 (shop.auth)                                                                    </text>
+<text x="20.0" y="478.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">Evidence: DATABASE_URL in .env:2 (shop.payments)                                                                </text>
+<text x="20.0" y="497.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">Confidence: Confirmed · Action: point each worktree&#x27;s database URL at its own database before starting the app  </text>
+<text x="20.0" y="535.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs"> ↑↓/jk navigate   Tab switch pane   / filter   r refresh   ? help   q quit                                      </text>
+</g>
+<g class="f2">
+<rect x="20.0" y="46.0" width="58.8" height="19" fill="#d6dbe1"/>
+<text x="20.0" y="60.0" fill="#0d1117" font-weight="700" textLength="58.8" lengthAdjust="spacingAndGlyphs"> FORVI </text>
+<text x="78.8" y="60.0" fill="#d6dbe1" textLength="134.4" lengthAdjust="spacingAndGlyphs">  3 worktrees · </text>
+<text x="213.2" y="60.0" fill="#cd0000" font-weight="700" textLength="67.2" lengthAdjust="spacingAndGlyphs">2 errors</text>
+<text x="280.4" y="60.0" fill="#d6dbe1" textLength="25.2" lengthAdjust="spacingAndGlyphs"> · </text>
+<text x="305.6" y="60.0" fill="#cdcd00" font-weight="700" textLength="84.0" lengthAdjust="spacingAndGlyphs">2 warnings</text>
+<text x="389.6" y="60.0" fill="#d6dbe1" textLength="571.2" lengthAdjust="spacingAndGlyphs"> · 0 unverified · complete · scanned 3s ago                         </text>
+<text x="20.0" y="79.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">┌ Worktrees ───────────────────────────────────────────────────────────────────────────────────────────────────┐</text>
+<text x="20.0" y="98.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">│Worktree                 Branch               Ports         Database            Compose            State      │</text>
+<text x="20.0" y="117.0" fill="#d6dbe1" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<rect x="28.4" y="103.0" width="924.0" height="19" fill="#d6dbe1"/>
+<text x="28.4" y="117.0" fill="#0d1117" textLength="924.0" lengthAdjust="spacingAndGlyphs">shop                     main                 3100          shop_main           shop-main          IDLE       </text>
+<text x="952.4" y="117.0" fill="#d6dbe1" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="136.0" fill="#d6dbe1" textLength="840.0" lengthAdjust="spacingAndGlyphs">│shop.auth                auth                 3101          shop_payments       shop-auth          </text>
+<text x="860.0" y="136.0" fill="#cd0000" font-weight="700" textLength="42.0" lengthAdjust="spacingAndGlyphs">ERROR</text>
+<text x="902.0" y="136.0" fill="#d6dbe1" textLength="58.8" lengthAdjust="spacingAndGlyphs">      │</text>
+<text x="20.0" y="155.0" fill="#d6dbe1" textLength="840.0" lengthAdjust="spacingAndGlyphs">│shop.payments            payments             3102          shop_payments       shop-payments      </text>
+<text x="860.0" y="155.0" fill="#cd0000" font-weight="700" textLength="42.0" lengthAdjust="spacingAndGlyphs">ERROR</text>
+<text x="902.0" y="155.0" fill="#d6dbe1" textLength="58.8" lengthAdjust="spacingAndGlyphs">      │</text>
+<text x="20.0" y="174.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">└──────────────────────────────────────────────────────────────────────────────────────────────────────────────┘</text>
+<text x="20.0" y="193.0" fill="#d6dbe1" textLength="8.4" lengthAdjust="spacingAndGlyphs">┌</text>
+<text x="28.4" y="193.0" fill="#d6dbe1" font-weight="700" textLength="285.6" lengthAdjust="spacingAndGlyphs"> Findings [2 errors / 2 warnings] </text>
+<text x="314.0" y="193.0" fill="#d6dbe1" textLength="646.8" lengthAdjust="spacingAndGlyphs">────────────────────────────────────────────────────────────────────────────┐</text>
+<text x="20.0" y="212.0" fill="#d6dbe1" textLength="25.2" lengthAdjust="spacingAndGlyphs">│  </text>
+<text x="45.2" y="212.0" fill="#cd0000" font-weight="700" textLength="50.4" lengthAdjust="spacingAndGlyphs">ERROR </text>
+<text x="95.6" y="212.0" fill="#d6dbe1" textLength="865.2" lengthAdjust="spacingAndGlyphs">PORT_WRONG_OWNER         shop.auth, shop.payments  listener:127.0.0.1:3101                            │</text>
+<text x="20.0" y="231.0" fill="#d6dbe1" textLength="25.2" lengthAdjust="spacingAndGlyphs">│  </text>
+<text x="45.2" y="231.0" fill="#cd0000" font-weight="700" textLength="50.4" lengthAdjust="spacingAndGlyphs">ERROR </text>
+<text x="95.6" y="231.0" fill="#d6dbe1" textLength="865.2" lengthAdjust="spacingAndGlyphs">DB_CROSS_WORKTREE        shop.auth, shop.payments  db:local:5432/shop_payments                        │</text>
+<text x="20.0" y="250.0" fill="#d6dbe1" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<rect x="28.4" y="236.0" width="16.8" height="19" fill="#d6dbe1"/>
+<text x="28.4" y="250.0" fill="#0d1117" textLength="16.8" lengthAdjust="spacingAndGlyphs">&gt; </text>
+<rect x="45.2" y="236.0" width="50.4" height="19" fill="#cdcd00"/>
+<text x="45.2" y="250.0" fill="#0d1117" font-weight="700" textLength="50.4" lengthAdjust="spacingAndGlyphs">WARN  </text>
+<rect x="95.6" y="236.0" width="856.8" height="19" fill="#d6dbe1"/>
+<text x="95.6" y="250.0" fill="#0d1117" textLength="856.8" lengthAdjust="spacingAndGlyphs">ORPHAN_CONTAINER         container:shop-agent-3-db-1                                                  </text>
+<text x="952.4" y="250.0" fill="#d6dbe1" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="269.0" fill="#d6dbe1" textLength="25.2" lengthAdjust="spacingAndGlyphs">│  </text>
+<text x="45.2" y="269.0" fill="#cdcd00" font-weight="700" textLength="50.4" lengthAdjust="spacingAndGlyphs">WARN  </text>
+<text x="95.6" y="269.0" fill="#d6dbe1" textLength="865.2" lengthAdjust="spacingAndGlyphs">ORPHAN_PROCESS           listener:127.0.0.1:3103                                                      │</text>
+<text x="20.0" y="288.0" fill="#d6dbe1" textLength="25.2" lengthAdjust="spacingAndGlyphs">│  </text>
+<text x="45.2" y="288.0" fill="#00cdcd" textLength="50.4" lengthAdjust="spacingAndGlyphs">INFO  </text>
+<text x="95.6" y="288.0" fill="#d6dbe1" textLength="865.2" lengthAdjust="spacingAndGlyphs">PORT_IDLE                shop  port:3100                                                              │</text>
+<text x="20.0" y="307.0" fill="#d6dbe1" textLength="25.2" lengthAdjust="spacingAndGlyphs">│  </text>
+<text x="45.2" y="307.0" fill="#00cdcd" textLength="50.4" lengthAdjust="spacingAndGlyphs">INFO  </text>
+<text x="95.6" y="307.0" fill="#d6dbe1" textLength="865.2" lengthAdjust="spacingAndGlyphs">PORT_IDLE                shop.payments  port:3102                                                     │</text>
+<text x="20.0" y="326.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">│                                                                                                              │</text>
+<text x="20.0" y="345.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">│                                                                                                              │</text>
+<text x="20.0" y="364.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">│                                                                                                              │</text>
+<text x="20.0" y="383.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">└──────────────────────────────────────────────────────────────────────────────────────────────────────────────┘</text>
+<text x="20.0" y="402.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs"> Details ───────────────────────────────────────────────────────────────────────────────────────────────────────</text>
+<text x="20.0" y="421.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">Observed: Compose working directory /private/tmp/forvi-demo/shop/.claude/worktrees/agent-3 no longer exists     </text>
+<text x="20.0" y="440.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">Evidence: container shop-agent-3-db-1 (project shop-agent-3, working dir                                        </text>
+<text x="20.0" y="459.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">/private/tmp/forvi-demo/shop/.claude/worktrees/agent-3 (deleted), running)                                      </text>
+<text x="20.0" y="478.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">Evidence: repository evidence: was inside worktree shop                                                         </text>
+<text x="20.0" y="497.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">Confidence: Inferred · Action: verify the retired stack before removing it manually                             </text>
+<text x="20.0" y="535.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs"> ↑↓/jk navigate   Tab switch pane   / filter   r refresh   ? help   q quit                                      </text>
+</g>
+<g class="f3">
+<rect x="20.0" y="46.0" width="58.8" height="19" fill="#d6dbe1"/>
+<text x="20.0" y="60.0" fill="#0d1117" font-weight="700" textLength="58.8" lengthAdjust="spacingAndGlyphs"> FORVI </text>
+<text x="78.8" y="60.0" fill="#d6dbe1" textLength="134.4" lengthAdjust="spacingAndGlyphs">  3 worktrees · </text>
+<text x="213.2" y="60.0" fill="#cd0000" font-weight="700" textLength="67.2" lengthAdjust="spacingAndGlyphs">2 errors</text>
+<text x="280.4" y="60.0" fill="#d6dbe1" textLength="25.2" lengthAdjust="spacingAndGlyphs"> · </text>
+<text x="305.6" y="60.0" fill="#cdcd00" font-weight="700" textLength="84.0" lengthAdjust="spacingAndGlyphs">2 warnings</text>
+<text x="389.6" y="60.0" fill="#d6dbe1" textLength="571.2" lengthAdjust="spacingAndGlyphs"> · 0 unverified · complete · scanned 4s ago                         </text>
+<text x="20.0" y="79.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">┌ Worktrees ───────────────────────────────────────────────────────────────────────────────────────────────────┐</text>
+<text x="20.0" y="98.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">│Worktree                 Branch               Ports         Database            Compose            State      │</text>
+<text x="20.0" y="117.0" fill="#d6dbe1" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<rect x="28.4" y="103.0" width="924.0" height="19" fill="#d6dbe1"/>
+<text x="28.4" y="117.0" fill="#0d1117" textLength="924.0" lengthAdjust="spacingAndGlyphs">shop                     main                 3100          shop_main           shop-main          IDLE       </text>
+<text x="952.4" y="117.0" fill="#d6dbe1" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="136.0" fill="#d6dbe1" textLength="840.0" lengthAdjust="spacingAndGlyphs">│shop.auth                auth                 3101          shop_payments       shop-auth          </text>
+<text x="860.0" y="136.0" fill="#cd0000" font-weight="700" textLength="42.0" lengthAdjust="spacingAndGlyphs">ERROR</text>
+<text x="902.0" y="136.0" fill="#d6dbe1" textLength="58.8" lengthAdjust="spacingAndGlyphs">      │</text>
+<text x="20.0" y="155.0" fill="#d6dbe1" textLength="840.0" lengthAdjust="spacingAndGlyphs">│shop.payments            payments             3102          shop_payments       shop-payments      </text>
+<text x="860.0" y="155.0" fill="#cd0000" font-weight="700" textLength="42.0" lengthAdjust="spacingAndGlyphs">ERROR</text>
+<text x="902.0" y="155.0" fill="#d6dbe1" textLength="58.8" lengthAdjust="spacingAndGlyphs">      │</text>
+<text x="20.0" y="174.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">└──────────────────────────────────────────────────────────────────────────────────────────────────────────────┘</text>
+<text x="20.0" y="193.0" fill="#d6dbe1" textLength="8.4" lengthAdjust="spacingAndGlyphs">┌</text>
+<text x="28.4" y="193.0" fill="#d6dbe1" font-weight="700" textLength="285.6" lengthAdjust="spacingAndGlyphs"> Findings [2 errors / 2 warnings] </text>
+<text x="314.0" y="193.0" fill="#d6dbe1" textLength="646.8" lengthAdjust="spacingAndGlyphs">────────────────────────────────────────────────────────────────────────────┐</text>
+<text x="20.0" y="212.0" fill="#d6dbe1" textLength="25.2" lengthAdjust="spacingAndGlyphs">│  </text>
+<text x="45.2" y="212.0" fill="#cd0000" font-weight="700" textLength="50.4" lengthAdjust="spacingAndGlyphs">ERROR </text>
+<text x="95.6" y="212.0" fill="#d6dbe1" textLength="865.2" lengthAdjust="spacingAndGlyphs">PORT_WRONG_OWNER         shop.auth, shop.payments  listener:127.0.0.1:3101                            │</text>
+<text x="20.0" y="231.0" fill="#d6dbe1" textLength="25.2" lengthAdjust="spacingAndGlyphs">│  </text>
+<text x="45.2" y="231.0" fill="#cd0000" font-weight="700" textLength="50.4" lengthAdjust="spacingAndGlyphs">ERROR </text>
+<text x="95.6" y="231.0" fill="#d6dbe1" textLength="865.2" lengthAdjust="spacingAndGlyphs">DB_CROSS_WORKTREE        shop.auth, shop.payments  db:local:5432/shop_payments                        │</text>
+<text x="20.0" y="250.0" fill="#d6dbe1" textLength="25.2" lengthAdjust="spacingAndGlyphs">│  </text>
+<text x="45.2" y="250.0" fill="#cdcd00" font-weight="700" textLength="50.4" lengthAdjust="spacingAndGlyphs">WARN  </text>
+<text x="95.6" y="250.0" fill="#d6dbe1" textLength="865.2" lengthAdjust="spacingAndGlyphs">ORPHAN_CONTAINER         container:shop-agent-3-db-1                                                  │</text>
+<text x="20.0" y="269.0" fill="#d6dbe1" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<rect x="28.4" y="255.0" width="16.8" height="19" fill="#d6dbe1"/>
+<text x="28.4" y="269.0" fill="#0d1117" textLength="16.8" lengthAdjust="spacingAndGlyphs">&gt; </text>
+<rect x="45.2" y="255.0" width="50.4" height="19" fill="#cdcd00"/>
+<text x="45.2" y="269.0" fill="#0d1117" font-weight="700" textLength="50.4" lengthAdjust="spacingAndGlyphs">WARN  </text>
+<rect x="95.6" y="255.0" width="856.8" height="19" fill="#d6dbe1"/>
+<text x="95.6" y="269.0" fill="#0d1117" textLength="856.8" lengthAdjust="spacingAndGlyphs">ORPHAN_PROCESS           listener:127.0.0.1:3103                                                      </text>
+<text x="952.4" y="269.0" fill="#d6dbe1" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="288.0" fill="#d6dbe1" textLength="25.2" lengthAdjust="spacingAndGlyphs">│  </text>
+<text x="45.2" y="288.0" fill="#00cdcd" textLength="50.4" lengthAdjust="spacingAndGlyphs">INFO  </text>
+<text x="95.6" y="288.0" fill="#d6dbe1" textLength="865.2" lengthAdjust="spacingAndGlyphs">PORT_IDLE                shop  port:3100                                                              │</text>
+<text x="20.0" y="307.0" fill="#d6dbe1" textLength="25.2" lengthAdjust="spacingAndGlyphs">│  </text>
+<text x="45.2" y="307.0" fill="#00cdcd" textLength="50.4" lengthAdjust="spacingAndGlyphs">INFO  </text>
+<text x="95.6" y="307.0" fill="#d6dbe1" textLength="865.2" lengthAdjust="spacingAndGlyphs">PORT_IDLE                shop.payments  port:3102                                                     │</text>
+<text x="20.0" y="326.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">│                                                                                                              │</text>
+<text x="20.0" y="345.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">│                                                                                                              │</text>
+<text x="20.0" y="364.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">│                                                                                                              │</text>
+<text x="20.0" y="383.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">└──────────────────────────────────────────────────────────────────────────────────────────────────────────────┘</text>
+<text x="20.0" y="402.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs"> Details ───────────────────────────────────────────────────────────────────────────────────────────────────────</text>
+<text x="20.0" y="421.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">Observed: working directory /private/tmp/forvi-demo/shop/.claude/worktrees/agent-3 no longer exists             </text>
+<text x="20.0" y="440.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">Evidence: listener 127.0.0.1:3103 Tcp4, bound by PID 96668 nc                                                   </text>
+<text x="20.0" y="459.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">cwd=/private/tmp/forvi-demo/shop/.claude/worktrees/agent-3 (deleted)                                            </text>
+<text x="20.0" y="478.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">Evidence: repository evidence: was inside worktree shop                                                         </text>
+<text x="20.0" y="497.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">Confidence: Inferred · Action: verify the leftover process and stop it manually                                 </text>
+<text x="20.0" y="535.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs"> ↑↓/jk navigate   Tab switch pane   / filter   r refresh   ? help   q quit                                      </text>
+</g>
+</svg>

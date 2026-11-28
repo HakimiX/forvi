@@ -134,7 +134,7 @@ The total is about 4 weeks for one engineer and about 3,900 production LOC (revi
 
 | ID | Risk | L / I | Mitigation |
 | --- | --- | --- | --- |
-| R1 | `netstat -v` layout differs on macOS 14 and 15 | M / M | Header-driven parsing; inventory survives PID parse failure; contract test on every CI runner |
+| R1 | `netstat -v` layout or availability differs across macOS versions | M / M | Header-driven parsing; inventory survives PID parse failure; nettop fallback when netstat prints no table (observed on macOS 27.2) or truncated rows; contract test on every CI runner |
 | R2 | Socket-activated listeners (launchd) and other users' sockets | H / L | Reported unknown, never guessed (architecture L1) |
 | R3 | Users expect framework env semantics beyond ordered files | M / M | Documented model (PRD §4) and limitation L2 |
 | R4 | OrbStack and Colima proxy behaviour | M / M | Join by `(port, address)`; manual check before release |

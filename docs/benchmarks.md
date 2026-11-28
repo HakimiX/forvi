@@ -1,44 +1,63 @@
 # Forvi — Benchmarks
 
-**Status:** Research-host baseline. The M4 reference host still needs to be measured (roadmap 5.3).
+**Status:** Measured on the PRD's reference hardware (Apple M4, 16 GB) for `0.1.0-rc.1`, 2026-11-28. Every target is met.
 
-## Environment
+## Hosts
 
-| Item | Value |
-| --- | --- |
-| Host | Apple M5 Max, 128 GB, macOS 26.4. **Not** the PRD's M4 / 16 GB reference host. |
-| Toolchain | rustc 1.99.0, release profile (`strip = true`, no LTO) |
-| Tools | Git 2.56.1; Docker Desktop, Engine 29.5.2 |
-| Background load | 85 TCP listeners, about 170 established sockets, about 40 unrelated containers |
+| Host | Hardware | OS | Load during the run | Docker |
+| --- | --- | --- | --- | --- |
+| **A** (reference) | Mac mini, Apple M4, 16 GB | macOS 27.2.1 | load average ≈ 1.1, 53 TCP listeners | not installed |
+| **B** (reference) | Mac mini, Apple M4, 16 GB | macOS 27.2.1 | **heavily loaded** by unrelated work: load average 27–33, 12 unrelated running containers | Docker Desktop, Engine 29.5.3 |
+| C (development) | Apple M5 Max, 128 GB | macOS 26.4 | 85 TCP listeners, ~40 unrelated containers | Docker Desktop, Engine 29.5.2 |
+
+The binary is the stripped release build of `0.1.0-rc.1` (2,500,400 bytes, Rust 1.99.0, no LTO). On macOS 27 Forvi reads listeners through the nettop fallback (architecture §7.5), so hosts A and B also measure that path.
 
 ## Method
 
-- `scripts/bench.sh` builds the release binary and creates disposable worktrees. Each worktree has three `nc -lk` listeners, which gives 30 resolved ports in total.
-- It measures `forvi doctor --json` over 30 warm runs, after 5 warm-up runs.
-- It uses hyperfine when installed; otherwise a Perl `Time::HiRes` loop.
-- `FORVI_BENCH_DOCKER=1` adds 30 `forvi-bench-*` containers (10 Compose projects × 3 services, `network_mode: none`) and enables Compose checks.
+- `scripts/bench.sh` creates disposable worktrees. Each one has three `nc -lk` listeners, which gives 30 resolved ports in total. `FORVI_BIN` measures a prebuilt binary on hosts without Rust.
+- It measures `forvi doctor --json` over 30 warm runs, after 5 warm-up runs. It uses hyperfine when installed; otherwise a Perl `Time::HiRes` loop (used on A and B).
+- `FORVI_BENCH_DOCKER=1` adds 30 `forvi-bench-*` containers (10 Compose projects × 3 services, `network_mode: none`) and enables Compose checks. They are removed on exit.
 - `cargo bench --bench rules` evaluates the rules on a synthetic snapshot: 100 worktrees, about 1,200 resources, 200 measured iterations.
+- Peak RSS comes from `/usr/bin/time -l`, which reports the maximum over Forvi and the children it reaps.
 
-## Results
+Reproduce:
 
-| Metric (PRD §9) | Target | Measured | |
-| --- | --- | --- | --- |
-| `forvi --help`, warm | p95 ≤ 50 ms | p50 5.9 ms, p95 8.7 ms | ✅ |
-| Scan: 10 worktrees, 30 ports, no Compose checks | p95 ≤ 500 ms | p50 103 ms, p95 107 ms | ✅ |
-| Scan: same + 30 containers, warm engine | p95 ≤ 1.5 s | p50 180 ms, p95 208 ms | ✅ |
-| Rule evaluation: 100 worktrees, ~1,200 resources | p95 ≤ 20 ms | p50 2.8 ms, p95 2.9 ms | ✅ |
-| TUI input while scanning | UI thread never blocks | Structural: scans run on a worker thread; `update()` performs no I/O | ✅ |
-| Peak RSS, tool only | ≤ 40 MiB | ≤ 7.4 MiB (see note) | ✅ |
-| Stripped arm64 binary | ≤ 12 MiB | 2.48 MB | ✅ |
-| Subprocesses per scan | — | git 1, netstat 1, docker 1 when installed, lsof 0–1 (only for suspect ports) | — |
+```sh
+scripts/bench.sh                         # no Compose checks
+FORVI_BENCH_DOCKER=1 scripts/bench.sh    # + 30 containers
+cargo bench --bench rules
+```
 
-**RSS note.** `/usr/bin/time -l` reports the maximum over Forvi and the children it reaps. With the `docker` CLI (a Go binary of about 28 MiB) on `PATH`, the reading is 28 MiB. With `docker` absent, the maximum of Forvi and `git` is 7.4 MiB, which bounds Forvi itself.
+## Results on the reference hardware
 
-**Where the time goes.**
-- The Docker collector dominates. It runs best effort even without Compose checks (architecture D10): `docker context inspect` takes about 18 ms, and the container list about 70–90 ms with this host's containers.
-- Git (about 6 ms) and netstat with process resolution (about 10 ms) run before and in parallel with it.
+| Metric (PRD §9) | Target | Measured | Host | |
+| --- | --- | --- | --- | --- |
+| `forvi --help`, warm | p95 ≤ 50 ms | p50 4.3 ms, p95 5.1 ms | A | ✅ |
+| Scan: 10 worktrees, 30 ports, no Compose checks | p95 ≤ 500 ms | p50 22.5 ms, p95 22.9 ms | A | ✅ |
+| Same, with Docker installed (container list still collected) | p95 ≤ 500 ms | p50 68.9 ms, p95 88.4 ms | B (loaded) | ✅ |
+| Scan: same + 30 containers, warm engine | p95 ≤ 1.5 s | p50 130 ms, p95 205 ms | B (loaded) | ✅ |
+| Rule evaluation: 100 worktrees, ~1,200 resources | p95 ≤ 20 ms | p50 2.8 ms, p95 2.8–3.0 ms (3 runs) | A | ✅ |
+| TUI input while scanning | UI thread never blocks | Structural: scans run on a worker thread; `update()` performs no I/O | — | ✅ |
+| Peak RSS, tool only | ≤ 40 MiB | 5.1 MiB (no `docker` CLI installed) | A | ✅ |
+| Stripped arm64 binary | ≤ 12 MiB | 2.50 MB | — | ✅ |
+| Subprocesses per scan | — | git 1, netstat 1, nettop 0–1 (fallback), docker 1 when installed, lsof 0–1 (only for suspect ports) | — | — |
+
+Two runs of the host-A scan agreed within 0.1 ms. Cold-start runs were not measured separately: the macOS page cache cannot be purged without root.
+
+**RSS note.** On host B the reading is 27.3 MiB, because the `docker` CLI (a Go binary) is one of the reaped children. Host A has no `docker`, so its 5.1 MiB bounds Forvi itself.
+
+## Development host (C)
+
+| Metric | Measured |
+| --- | --- |
+| `forvi --help` | p50 5.9 ms, p95 8.7 ms |
+| Scan, no Compose checks | p50 103 ms, p95 107 ms |
+| Scan + 30 containers | p50 180 ms, p95 208 ms |
+| Rule evaluation | p50 2.8 ms, p95 2.9 ms |
+
+The Docker collector dominates scan time. It runs best effort even without Compose checks (architecture D10): `docker context inspect` takes about 18 ms, and the container list about 70–90 ms with this host's containers. Git (about 6 ms) and listener collection (about 10 ms) run before it or in parallel with it.
 
 ## Decisions
 
 - **LTO (roadmap 5.4) is not adopted.** `lto = true` with `codegen-units = 1` shrank the binary from 2.48 MB to 1.90 MB (−24 %). Scan latency was unchanged within noise (p50 99 ms against 104 ms), because the workload is bound by I/O and subprocesses. Both builds are well inside the 12 MiB budget, so build time wins.
-- **No optimisation work is needed** before the reference-host measurement. Every target has at least 2.4× headroom on this host.
+- **No optimisation work is needed.** The worst reference result, 205 ms on a heavily loaded host, still leaves 7× headroom against the 1.5 s target.

@@ -1,6 +1,6 @@
 # Forvi — Architecture
 
-**Status:** Final for v1 · **Scope:** [`cc.prd.md`](cc.prd.md) v1.1 · **Evidence:** [`technical-research.md`](technical-research.md) (E1–E10) and [`architecture-review.md`](architecture-review.md) (X1–X10; its §10 records how each finding was resolved)
+**Status:** Final for v1 · **Scope:** product requirements (PRD) v1.1 · **Evidence:** [`technical-research.md`](technical-research.md) (E1–E10) and [`architecture-review.md`](architecture-review.md) (X1–X10; its §10 records how each finding was resolved)
 
 This document describes the system as built. Testing strategy is in [`testing.md`](testing.md); sequencing and progress are in [`roadmap.md`](roadmap.md).
 
@@ -178,7 +178,7 @@ git (≈6 ms) → config → netstat (≈7 ms) ─┬─ processes: proc_pidinfo
 ### 7.1 Subprocesses (`exec.rs`)
 
 - **Executable resolution (D13).**
-  - `netstat` and `lsof` use fixed absolute paths.
+  - `netstat`, `nettop` and `lsof` use fixed absolute paths.
   - `git` and `docker` are resolved from `PATH`, skipping relative entries, entries that are not directories, and entries inside the starting directory's enclosing worktree or the config directory.
   - For `docker`, entries inside *any* discovered worktree are also skipped.
   - The resolved absolute path must be a regular executable file, and it is recorded in coverage evidence.
@@ -230,6 +230,10 @@ The input is a borrowed `&str`; the output is `Result<DbTarget, Unverifiable>`.
    - Local address: split at the last `.`; `*` is the wildcard.
    - PID: the `:<digits>` suffix of the token at the header-derived offset of `process:pid`, counted from the right. Names come only from `proc_name` (review L1).
    - If the header lacks the PID column, keep the inventory with `binder: None` and set coverage to `partial(AttributionUnavailable)`.
+   - **nettop fallback.** When netstat prints no table, or rows it cannot parse, read the inventory from `nettop -L1 -m tcp -n -J state` instead, and record the fallback in the coverage note. Two observed cases trigger it:
+     - macOS 27 returns an empty `net.inet.tcp.pcblist_n` to process trees that include a non-platform binary, so netstat spawned by Forvi prints nothing. nettop reads kernel network statistics and still lists every listener with its PID.
+     - netstat truncates long IPv6 link-local addresses even with `-W`.
+     nettop rows are `tcp4 <addr>:<port><->…` or `tcp6 <addr>.<port><->…` under `name.pid` process lines; dual-stack sockets appear as `tcp6`. If nettop also fails, netstat's partial result stands.
    - Record `netstat_started` (wall clock) just before spawning.
 2. **Binder processes** (every distinct PID, review H4):
    - `process_start(pid)`. `ESRCH` → `Exited`. A start time later than `netstat_started` → `Reused`, and the binder's cwd is never read. `EPERM` → `Denied`.
@@ -406,7 +410,7 @@ A worktree is **active** when it owns at least one listener or running container
 | L2 | Env verification checks the declared files, not what a running process loaded (shell, direnv, mise, process managers). |
 | L3 | All loopback hosts normalise to one identity, although `localhost` (`::1`) and `127.0.0.1` can reach different servers (E5). |
 | L4 | Stopped containers' intended port bindings are not inspected (D5). While the engine is stopped, stopped-container orphans are invisible. |
-| L5 | `netstat -v` layout is verified on macOS 26.4. Other versions rely on header-driven parsing and the CI contract test. |
+| L5 | Listener collection is verified on macOS 26.4 (netstat) and 27.2 (nettop fallback, §7.5). Other versions rely on header-driven parsing and the CI contract test. nettop reports dual-stack sockets as `tcp6`. |
 | L6 | Schema-level DB isolation (`?options=-csearch_path`, Prisma `?schema=`) is not modelled. Declare such databases shared. |
 | L7 | Podman Compose labels (`io.podman.compose.*`) and host-networked containers are not recognised. |
 | L8 | Leftover detection covers *listening* processes only. |

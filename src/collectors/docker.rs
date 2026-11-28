@@ -227,8 +227,8 @@ mod tests {
     #[test]
     fn endpoints() {
         assert_eq!(
-            parse_endpoint(b"\"unix:///Users/x/.docker/run/docker.sock\"\n").unwrap(),
-            PathBuf::from("/Users/x/.docker/run/docker.sock")
+            parse_endpoint(b"\"unix:///Users/dev/.docker/run/docker.sock\"\n").unwrap(),
+            PathBuf::from("/Users/dev/.docker/run/docker.sock")
         );
         assert_eq!(
             parse_endpoint(b"\"tcp://10.0.0.1:2375\""),
