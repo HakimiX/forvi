@@ -1,4 +1,8 @@
-//! Opt-in Docker Desktop integration tests (`FORVI_IT_DOCKER=1`).
+//! Opt-in Docker integration tests (`FORVI_IT_DOCKER=1`).
+//!
+//! They run against the engine of the current Docker context; select another
+//! with `DOCKER_CONTEXT` or `DOCKER_HOST`, which both the `docker` CLI and
+//! Forvi honour (`scripts/it-engines.sh` runs every engine in turn).
 //!
 //! Creates only Compose projects named `forvi-it-<pid>-*` and removes only
 //! those, asserting the prefix before every removal.
@@ -8,7 +12,23 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
 fn enabled() -> bool {
-    std::env::var_os("FORVI_IT_DOCKER").is_some()
+    if std::env::var_os("FORVI_IT_DOCKER").is_none() {
+        return false;
+    }
+    let engine = Command::new("docker")
+        .args([
+            "version",
+            "--format",
+            "{{.Server.Platform.Name}} {{.Server.Version}}",
+        ])
+        .output()
+        .unwrap();
+    eprintln!(
+        "engine: {} (context {})",
+        String::from_utf8_lossy(&engine.stdout).trim(),
+        std::env::var("DOCKER_CONTEXT").unwrap_or_else(|_| "current".into())
+    );
+    true
 }
 
 fn prefix() -> String {
@@ -66,11 +86,17 @@ fn compose_up(dir: &Path, project: &str, port: Option<u16>, projects: &mut Proje
     let ports = port
         .map(|p| format!("    ports: [\"127.0.0.1:{p}:80\"]\n"))
         .unwrap_or_default();
+    // The default bridge network: no per-project network, so the test does
+    // not depend on free address pools.
+    let service =
+        format!("    command: [\"sh\", \"-c\", \"sleep 300\"]\n    network_mode: bridge\n{ports}");
+    compose_service(dir, project, &service, projects);
+}
+
+fn compose_service(dir: &Path, project: &str, service: &str, projects: &mut Projects) {
     std::fs::write(
         dir.join("compose.yaml"),
-        // The default bridge network: no per-project network, so the test
-        // does not depend on free address pools.
-        format!("services:\n  web:\n    image: busybox:latest\n    command: [\"sh\", \"-c\", \"sleep 300\"]\n    network_mode: bridge\n{ports}"),
+        format!("services:\n  web:\n    image: busybox:latest\n{service}"),
     )
     .unwrap();
     projects.0.push((project.to_owned(), dir.to_path_buf()));
@@ -220,4 +246,87 @@ fn compose_attribution_orphans_and_secondary_stacks() {
         !out.stdout.windows(9).any(|w| w == b"unrelated"),
         "unrelated stack ignored"
     );
+}
+
+/// Listening ports on the host, from netstat (TCP, any address).
+fn host_listens(port: u16) -> bool {
+    let out = Command::new("/usr/sbin/netstat")
+        .args(["-an", "-p", "tcp"])
+        .output()
+        .unwrap();
+    String::from_utf8_lossy(&out.stdout).lines().any(|l| {
+        l.contains("LISTEN")
+            && l.split_whitespace()
+                .nth(3)
+                .is_some_and(|a| a.ends_with(&format!(".{port}")))
+    })
+}
+
+/// A host-networked container's port is forwarded to the Mac by the engine's
+/// forwarder but published by no container: it must stay unknown, never be
+/// attributed to the worktree the engine was started from (architecture D15).
+#[test]
+fn unpublished_forwarded_port_is_never_attributed() {
+    if !enabled() {
+        eprintln!("skipped: set FORVI_IT_DOCKER=1");
+        return;
+    }
+    let p = prefix();
+    let tmp = tempfile::tempdir().unwrap();
+    let app = std::fs::canonicalize(tmp.path()).unwrap().join("app");
+    std::fs::create_dir(&app).unwrap();
+    git(&app, &["init", "-q", "-b", "main"]);
+    let port = free_port();
+    std::fs::write(
+        app.join(".forvi.toml"),
+        "version = 1\n[[ports]]\nname = \"web\"\nenv = \"PORT\"\n",
+    )
+    .unwrap();
+    std::fs::write(app.join(".env"), format!("PORT={port}\n")).unwrap();
+    let mut projects = Projects(Vec::new());
+    let host = app.join("host");
+    std::fs::create_dir(&host).unwrap();
+    compose_service(
+        &host,
+        &format!("{p}-host"),
+        &format!(
+            "    command: [\"nc\", \"-lk\", \"-p\", \"{port}\", \"-e\", \"true\"]\n    network_mode: host\n"
+        ),
+        &mut projects,
+    );
+    let forwarded = (0..40).any(|_| {
+        std::thread::sleep(std::time::Duration::from_millis(250));
+        host_listens(port)
+    });
+    if !forwarded {
+        eprintln!("skipped: this engine does not forward host-networked ports to the Mac");
+        return;
+    }
+    let out = Command::new(env!("CARGO_BIN_EXE_forvi"))
+        .args(["doctor", "--json"])
+        .current_dir(&app)
+        .output()
+        .unwrap();
+    let v: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
+    let on_port: Vec<&serde_json::Value> = v["findings"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|f| {
+            f["resource"]
+                .as_str()
+                .is_some_and(|r| r.ends_with(&format!(":{port}")))
+        })
+        .collect();
+    assert!(!on_port.is_empty(), "{v:#}");
+    for f in on_port {
+        assert_eq!(f["code"], "PORT_OWNER_UNKNOWN", "{v:#}");
+        assert!(
+            f["observed"]["text"]
+                .as_str()
+                .unwrap()
+                .contains("port forwarder"),
+            "{v:#}"
+        );
+    }
 }
