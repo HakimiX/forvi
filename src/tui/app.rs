@@ -105,10 +105,18 @@ pub enum Input {
     },
 }
 
+/// A scan that could not produce a report.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Failure {
+    /// `FatalError::kind`, e.g. `config_not_found`.
+    pub kind: &'static str,
+    pub message: String,
+}
+
 #[derive(Clone, Debug)]
 pub enum Event {
     Input(Input),
-    ScanDone(Result<Arc<Report>, String>),
+    ScanDone(Result<Arc<Report>, Failure>),
     /// Periodic tick with the number of abandoned collectors still running.
     Tick {
         abandoned: usize,
@@ -135,7 +143,7 @@ pub struct Viewport {
 #[derive(Debug)]
 pub struct App {
     pub report: Option<Arc<Report>>,
-    pub error: Option<String>,
+    pub error: Option<Failure>,
     pub scanning: bool,
     pub last_completed: Option<Instant>,
     pub focus: Pane,

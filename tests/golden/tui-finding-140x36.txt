@@ -5,10 +5,10 @@
 │▏✖ app ★                           app                       idle          ││ DB_CROSS_WORKTREE  ·  confirmed                             │
 │ ✖ app.auth                        app.auth                  idle          ││ This worktree's database URL points at a database another   │
 ╰───────────────────────────────────────────────────────────────────────────╯│ worktree uses; migrations and test data will collide.       │
-╭ 2 Findings ✖1 ℹ2 ─────────────────────────────────────────────────────────╮│                                                             │
+╭ 2 Findings ✖1 •2 ─────────────────────────────────────────────────────────╮│                                                             │
 │▌ ✖ Database shared across worktrees db 5432/main  app, app.auth           ││ Resource  db:local:5432/main                                │
-│  ℹ Port not in use                  port 3000  app                        ││ Worktrees app, app.auth                                     │
-│  ℹ Port not in use                  port 3001  app.auth                   ││ Expected  a database not used by another worktree           │
+│  • Port not in use                  port 3000  app                        ││ Worktrees app, app.auth                                     │
+│  • Port not in use                  port 3001  app.auth                   ││ Expected  a database not used by another worktree           │
 │                                                                           ││ Observed  localhost:5432/main                               │
 │                                                                           ││                                                             │
 │                                                                           ││ EVIDENCE                                                    │

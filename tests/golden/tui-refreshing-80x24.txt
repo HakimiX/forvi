@@ -5,10 +5,10 @@
 │▏✖ app ★                             app                        idle          │
 │ ✖ app.auth                          app.auth                   idle          │
 ╰──────────────────────────────────────────────────────────────────────────────╯
-╭ 2 Findings ✖1 ℹ2 ────────────────────────────────────────────────────────────╮
+╭ 2 Findings ✖1 •2 ────────────────────────────────────────────────────────────╮
 │▌ ✖ Database shared across worktrees db 5432/main  app, app.auth              │
-│  ℹ Port not in use                  port 3000  app                           │
-│  ℹ Port not in use                  port 3001  app.auth                      │
+│  • Port not in use                  port 3000  app                           │
+│  • Port not in use                  port 3001  app.auth                      │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 ╭ 3 Details · DB_CROSS_WORKTREE 1–9/17 ────────────────────────────────────────╮
 │ ✖ ERROR  Database shared across worktrees                                    │

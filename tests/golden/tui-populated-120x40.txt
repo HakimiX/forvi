@@ -5,16 +5,15 @@
 │▌✖ app ★                     app                  idle          ││ Branch    app  @ abc                               │
 │ ✖ app.auth                  app.auth             idle          ││ Path      /w/app                                   │
 ╰────────────────────────────────────────────────────────────────╯│ Status    ✖ 1 error                                │
-╭ 2 Findings ✖1 ℹ2 ──────────────────────────────────────────────╮│                                                    │
+╭ 2 Findings ✖1 •2 ──────────────────────────────────────────────╮│                                                    │
 │▏ ✖ Database shared across worktrees db 5432/main  app, app.auth││ PORTS                                              │
-│  ℹ Port not in use                  port 3000  app             ││   web      3000  env  ○ not running                │
-│  ℹ Port not in use                  port 3001  app.auth        ││                                                    │
+│  • Port not in use                  port 3000  app             ││   web      3000  env  ○ not running                │
+│  • Port not in use                  port 3001  app.auth        ││                                                    │
 │                                                                ││ LISTENING                                          │
 │                                                                ││   nothing is listening from this worktree          │
 │                                                                ││                                                    │
 │                                                                ││ DATABASE                                           │
-│                                                                ││   localhost:5432/main  ✖ shared with another       │
-│                                                                ││ worktree                                           │
+│                                                                ││   localhost:5432/main  ✖ not isolated              │
 │                                                                ││   compared across worktrees' env files; never      │
 │                                                                ││ connected to                                       │
 │                                                                ││                                                    │
@@ -24,7 +23,8 @@
 │                                                                ││                                                    │
 │                                                                ││ ISSUES (2)                                         │
 │                                                                ││   ✖ Database shared across worktrees  db 5432/main │
-│                                                                ││   ℹ Port not in use  port 3000                     │
+│                                                                ││   • Port not in use  port 3000                     │
+│                                                                ││                                                    │
 │                                                                ││                                                    │
 │                                                                ││                                                    │
 │                                                                ││                                                    │

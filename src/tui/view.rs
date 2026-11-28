@@ -12,7 +12,7 @@ use ratatui::widgets::{
     TableState, Wrap,
 };
 
-use super::app::{App, Input, Pane, SeverityFilter, Subject, Viewport};
+use super::app::{App, Failure, Input, Pane, SeverityFilter, Subject, Viewport};
 use super::labels;
 use crate::model::{
     Code, Confidence, CoverageState, DiskState, Finding, Resource, ResourceId, ResourceState,
@@ -66,7 +66,7 @@ fn sev_glyph(s: Severity) -> &'static str {
     match s {
         Severity::Error => "✖",
         Severity::Warning => "▲",
-        Severity::Info => "ℹ",
+        Severity::Info => "•",
     }
 }
 
@@ -162,7 +162,15 @@ fn hanging(lead: Span<'static>, text: &str, style: Style, width: usize) -> Vec<L
     let indent = lead.width();
     let room = width.saturating_sub(indent).max(10);
     let mut rows: Vec<String> = vec![String::new()];
-    for word in text.split(' ') {
+    let words = text.split(' ').flat_map(|w| {
+        let chars: Vec<char> = w.chars().collect();
+        chars
+            .chunks(room)
+            .map(|c| c.iter().collect::<String>())
+            .collect::<Vec<_>>()
+    });
+    for word in words {
+        let word = word.as_str();
         let cur = rows.last_mut().expect("one row");
         let need = cur.chars().count() + usize::from(!cur.is_empty()) + word.chars().count();
         if !cur.is_empty() && need > room {
@@ -480,14 +488,7 @@ pub fn render(f: &mut Frame, app: &App, now: Instant) {
             ..area
         };
         let (title, lines) = match &app.error {
-            Some(e) => (
-                "Scan failed",
-                vec![
-                    Line::from(Span::styled(clean(e, 2000), fg(Color::Red))),
-                    Line::from(""),
-                    Line::from(Span::styled("r retries · q quits", muted())),
-                ],
-            ),
+            Some(e) => failure_lines(e),
             None => (
                 "Forvi",
                 vec![
@@ -525,6 +526,77 @@ pub fn render(f: &mut Frame, app: &App, now: Instant) {
     render_details(f, app, areas.details);
     if app.help {
         render_help(f, area);
+    }
+}
+
+fn failure_lines(e: &Failure) -> (&'static str, Vec<Line<'static>>) {
+    let message: Vec<Line> = e
+        .message
+        .lines()
+        .map(|l| Line::from(clean(l, 2000)))
+        .collect();
+    match e.kind {
+        "config_not_found" => (
+            "Set up Forvi",
+            vec![
+                Line::from(Span::styled(
+                    "This repository has no .forvi.toml yet",
+                    fg(ACCENT).bold(),
+                )),
+                Line::from(""),
+                Line::from(
+                    "Forvi checks that every worktree has its own ports, database and Compose project.",
+                ),
+                Line::from(
+                    "It reads which env keys hold them from one file in the primary worktree.",
+                ),
+                Line::from(""),
+                Line::from(vec![
+                    Span::styled("1 ", fg(ACCENT).bold()),
+                    Span::raw("run "),
+                    Span::styled("forvi init", Style::new().bold()),
+                    Span::raw(" in the primary worktree (another terminal is fine)"),
+                ]),
+                Line::from(vec![
+                    Span::styled("2 ", fg(ACCENT).bold()),
+                    Span::raw("uncomment the [[ports]], [database] and [compose] entries you use"),
+                ]),
+                Line::from(vec![
+                    Span::styled("3 ", fg(ACCENT).bold()),
+                    Span::raw("this dashboard picks the file up within 5 s"),
+                ]),
+                Line::from(""),
+                Line::from(Span::styled(
+                    clean(e.message.lines().next().unwrap_or(""), 2000),
+                    muted(),
+                )),
+            ],
+        ),
+        "config_invalid" | "config_unreadable" => {
+            let mut v = vec![
+                Line::from(Span::styled(
+                    ".forvi.toml has problems",
+                    fg(Color::Yellow).bold(),
+                )),
+                Line::from(""),
+            ];
+            v.extend(message);
+            v.push(Line::from(""));
+            v.push(Line::from(Span::styled(
+                "Fix the file; Forvi rescans every 5 s.",
+                muted(),
+            )));
+            ("Configuration", v)
+        }
+        _ => {
+            let mut v: Vec<Line> = message
+                .into_iter()
+                .map(|l| l.style(fg(Color::Red)))
+                .collect();
+            v.push(Line::from(""));
+            v.push(Line::from(Span::styled("r retries · q quits", muted())));
+            ("Scan failed", v)
+        }
     }
 }
 
@@ -963,9 +1035,11 @@ fn worktree_detail(r: &Report, w: &WorktreeRow, width: usize) -> Vec<Line<'stati
         branch.push(Span::styled("  locked", fg(Color::Yellow)));
     }
     out.push(kv("Branch", branch));
-    out.push(kv(
-        "Path",
-        vec![Span::raw(clean(&home_relative(&w.path), 1000))],
+    out.extend(hanging(
+        Span::styled(format!("{:<10}", "Path"), muted()),
+        &clean(&home_relative(&w.path), 1000),
+        Style::new(),
+        width,
     ));
     let errors = issues
         .iter()
@@ -1038,8 +1112,21 @@ fn worktree_detail(r: &Report, w: &WorktreeRow, width: usize) -> Vec<Line<'stati
                 Some(p) => {
                     spans.push(Span::styled(format!("{:<6}", p.port), Style::new().bold()));
                     spans.push(Span::styled(format!("{:<5}", p.source), muted()));
-                    if let Some(res) = resource(r, &ResourceId::Port(p.port)) {
-                        spans.push(state_span(res.state, ports_ok));
+                    let why = issues.iter().find(|f| {
+                        matches!(&f.resource, Some(ResourceId::Port(n)) if *n == p.port)
+                            || matches!(&f.resource, Some(ResourceId::Listener { port, .. }) if *port == p.port)
+                    });
+                    match (why, resource(r, &ResourceId::Port(p.port))) {
+                        (Some(f), _) if f.severity > Severity::Info => spans.push(Span::styled(
+                            format!(
+                                "{} {}",
+                                sev_glyph(f.severity),
+                                labels::title(f.code).to_lowercase()
+                            ),
+                            sev_style(f.severity),
+                        )),
+                        (_, Some(res)) => spans.push(state_span(res.state, ports_ok)),
+                        _ => {}
                     }
                 }
                 None if w.excluded.is_some() || is_stale(w) => {
@@ -1088,10 +1175,12 @@ fn worktree_detail(r: &Report, w: &WorktreeRow, width: usize) -> Vec<Line<'stati
         ]));
     }
     if inferred {
-        out.push(Line::from(Span::styled(
-            "  ~ attributed by the process's working directory; holder not confirmed",
+        out.extend(hanging(
+            Span::styled("  ~ ", muted()),
+            "inferred from the process's working directory; the holder was not confirmed",
             muted(),
-        )));
+            width,
+        ));
     }
 
     // Database.
@@ -1109,10 +1198,10 @@ fn worktree_detail(r: &Report, w: &WorktreeRow, width: usize) -> Vec<Line<'stati
                 .find(|res| matches!(&res.id, ResourceId::Database(t) if &t.to_string() == db));
             let state = match res.map(|x| x.state) {
                 Some(ResourceState::Conflicting) => {
-                    Span::styled("✖ shared with another worktree", sev_style(Severity::Error))
+                    Span::styled("✖ not isolated", sev_style(Severity::Error))
                 }
                 Some(ResourceState::Shared) => Span::styled("⇄ declared shared", fg(ACCENT)),
-                _ => Span::styled("✓ not used by other worktrees", fg(Color::Green)),
+                _ => Span::styled("✓ isolated", fg(Color::Green)),
             };
             out.push(Line::from(vec![
                 Span::raw(format!("  {}  ", clean(db, 200))),
@@ -1217,7 +1306,10 @@ fn worktree_detail(r: &Report, w: &WorktreeRow, width: usize) -> Vec<Line<'stati
             Span::styled(
                 fd.resource
                     .as_ref()
-                    .map(|x| format!("  {}", fit(&short_resource(x), 40)))
+                    .map(|x| {
+                        let room = width.saturating_sub(6 + labels::title(fd.code).chars().count());
+                        format!("  {}", fit(&short_resource(x), room.max(4)))
+                    })
                     .unwrap_or_default(),
                 muted(),
             ),
@@ -1331,6 +1423,9 @@ fn hints(app: &App) -> Vec<(&'static str, &'static str, Input)> {
             ("esc", "close help", Input::Esc),
             ("q", "quit", Input::Quit),
         ];
+    }
+    if app.report.is_none() {
+        return vec![("r", "rescan", Input::Refresh), ("q", "quit", Input::Quit)];
     }
     let mut v = vec![
         (

@@ -9,7 +9,7 @@ use crate::probe::Probe;
 use crate::report::Report;
 use crate::scan::{self, ScanOptions};
 
-pub type ScanResult = Result<Arc<Report>, String>;
+pub type ScanResult = Result<Arc<Report>, super::app::Failure>;
 
 pub struct Worker {
     requests: Sender<()>,
@@ -28,7 +28,10 @@ impl Worker {
                     while req_rx.try_recv().is_ok() {}
                     let result = scan::scan(&opts, Arc::clone(&probe))
                         .map(Arc::new)
-                        .map_err(|e| output::text::error(&e));
+                        .map_err(|e| super::app::Failure {
+                            kind: e.kind(),
+                            message: output::text::error(&e),
+                        });
                     if res_tx.send(result).is_err() {
                         break;
                     }

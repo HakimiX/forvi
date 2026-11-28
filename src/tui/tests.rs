@@ -265,9 +265,13 @@ fn zero_findings_never_reads_as_verified_without_checks() {
 fn failed_refresh_keeps_previous_snapshot() {
     let mut app = loaded(true);
     app.scanning = true;
-    app.update(Event::ScanDone(Err("boom".into())), Instant::now());
+    let boom = super::app::Failure {
+        kind: "timeout",
+        message: "boom".into(),
+    };
+    app.update(Event::ScanDone(Err(boom.clone())), Instant::now());
     assert!(app.report.is_some());
-    assert_eq!(app.error.as_deref(), Some("boom"));
+    assert_eq!(app.error, Some(boom));
 }
 
 /// Render one frame the way the event loop does: measure, sync, draw.
@@ -317,6 +321,21 @@ fn golden_layouts() {
     app.scanning = true;
     golden("tui-refreshing-80x24.txt", &render(&mut app, 80, 24));
     golden("tui-small-40x10.txt", &render(&mut app, 40, 10));
+}
+
+#[test]
+fn missing_configuration_onboards_instead_of_failing() {
+    let mut app = App::new();
+    let failure = super::app::Failure {
+        kind: "config_not_found",
+        message: "forvi: no configuration found at /r/.forvi.toml\nRun `forvi init`.".into(),
+    };
+    app.update(Event::ScanDone(Err(failure)), Instant::now());
+    let out = render(&mut app, 100, 30);
+    assert!(out.contains("Set up Forvi"), "{out}");
+    assert!(out.contains("forvi init"));
+    assert!(!out.contains("Scan failed"));
+    assert!(!out.contains("\\u{a}"), "newlines render as lines");
 }
 
 #[test]

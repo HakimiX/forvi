@@ -21,4 +21,4 @@
 │                                                                              │
 │                                                                              │
 ╰──────────────────────────────────────────────────────────────────────────────╯
- ↑↓ move  ⇥ pane  ⏎ inspect  / filter  s severity  r refresh  ? help  q quit
+ r rescan  q quit

@@ -7,8 +7,8 @@
 ╰──────────│  ↑↓  k j           move selection, or scroll Details                       │──────────╯
 ╭ 2 Finding│  PgUp PgDn  ^u ^d  move a page                                             │──────────╮
 │▌ ✖ Databa│  g  G  Home End    first / last                                            │          │
-│  ℹ Port n│  Tab  Shift-Tab    next / previous pane                                    │          │
-│  ℹ Port n│  1 2 3             jump to Worktrees, Findings, Details                    │          │
+│  • Port n│  Tab  Shift-Tab    next / previous pane                                    │          │
+│  • Port n│  1 2 3             jump to Worktrees, Findings, Details                    │          │
 ╰──────────│  ⏎  → l            inspect the selection in Details                        │──────────╯
 ╭ 3 Details│  ←  h  Esc         back from Details                                       │──────────╮
 │ ✖ ERROR  │  mouse             click selects, click again inspects, wheel scrolls      │          │
