@@ -405,42 +405,42 @@ fn collect_ports(
 }
 
 /// The listening-socket table from netstat, or from nettop when netstat
-/// prints no table at all (macOS 27 hides the socket list from process trees
-/// that include a non-platform binary). The note records the fallback.
+/// prints no table (macOS 27 hides the socket list from process trees that
+/// include a non-platform binary) or rows it cannot parse (netstat truncates
+/// long IPv6 addresses). The note records the fallback.
 fn socket_table(
     probe: &dyn Probe,
     deadline: Instant,
 ) -> Result<(netstat::Parsed, Option<&'static str>), String> {
-    let out = match probe.run(&Cmd::new(NETSTAT).args(["-anvW", "-p", "tcp"]), deadline) {
-        Ok(o) if o.status == Some(0) => o,
+    let netstat = match probe.run(&Cmd::new(NETSTAT).args(["-anvW", "-p", "tcp"]), deadline) {
+        Ok(o) if o.status == Some(0) => netstat::parse(&String::from_utf8_lossy(&o.stdout)),
         Ok(o) => return Err(format!("netstat exited with status {:?}", o.status)),
         Err(e) => return Err(format!("netstat: {e}")),
     };
-    let parsed = netstat::parse(&String::from_utf8_lossy(&out.stdout));
-    if parsed.header {
-        return Ok((parsed, None));
+    if netstat.header && netstat.anomalies == 0 {
+        return Ok((netstat, None));
     }
-    let out = match probe.run(
-        &Cmd::new(NETTOP).args(["-L1", "-m", "tcp", "-n", "-J", "state"]),
-        deadline,
-    ) {
-        Ok(o) if o.status == Some(0) => o,
-        Ok(o) => {
-            return Err(format!(
-                "netstat printed no socket table; nettop exited with status {:?}",
-                o.status
-            ));
-        }
-        Err(e) => return Err(format!("netstat printed no socket table; nettop: {e}")),
-    };
-    let parsed = nettop::parse(&String::from_utf8_lossy(&out.stdout));
-    if !parsed.header {
-        return Err("netstat and nettop printed no socket table".into());
+    let nettop = probe
+        .run(
+            &Cmd::new(NETTOP).args(["-L1", "-m", "tcp", "-n", "-J", "state"]),
+            deadline,
+        )
+        .ok()
+        .filter(|o| o.status == Some(0))
+        .map(|o| nettop::parse(&String::from_utf8_lossy(&o.stdout)))
+        .filter(|p| p.header);
+    match nettop {
+        Some(p) if p.anomalies == 0 || !netstat.header => Ok((
+            p,
+            Some(if netstat.header {
+                "socket table from nettop (netstat rows could not be parsed)"
+            } else {
+                "socket table from nettop (netstat printed none)"
+            }),
+        )),
+        _ if netstat.header => Ok((netstat, None)),
+        _ => Err("netstat printed no socket table and nettop failed".into()),
     }
-    Ok((
-        parsed,
-        Some("socket table from nettop (netstat printed none)"),
-    ))
 }
 
 fn collect_env(worktrees: &[Worktree], config: &Config) -> BTreeMap<WorktreeId, WorktreeEnv> {

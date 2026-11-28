@@ -141,4 +141,10 @@ mod tests {
         assert_eq!(p.listeners.len(), 0);
         assert_eq!(p.anomalies, 1);
     }
+
+    #[test]
+    fn truncated_ipv6_address_is_an_anomaly() {
+        let text = "Proto Recv-Q Send-Q  Local Address  Foreign Address  (state)\ntcp6 0 0 fe80::5c16:88ff:.51085 *.* LISTEN\n";
+        assert_eq!(parse(text).anomalies, 1);
+    }
 }

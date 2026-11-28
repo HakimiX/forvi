@@ -299,7 +299,7 @@ mod tests {
     fn child_that_closes_its_pipes_still_times_out() {
         let started = Instant::now();
         let r = run(
-            &Cmd::new("/bin/sh").args(["-c", "exec >&- 2>&-; /bin/sleep 10"]),
+            &Cmd::new("/bin/sh").args(["-c", "exec >&- 2>&-; exec /bin/sleep 10"]),
             soon(300),
         );
         assert_eq!(r, Err(ExecError::Timeout));
