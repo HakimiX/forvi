@@ -15,8 +15,8 @@ use ratatui::widgets::{
 use super::app::{App, Failure, Input, Pane, SeverityFilter, Subject, Viewport};
 use super::labels;
 use crate::model::{
-    Code, Confidence, CoverageState, DiskState, Finding, Resource, ResourceId, ResourceState,
-    Severity,
+    Code, Confidence, CoverageState, DiskState, Evidence, Finding, Resource, ResourceId,
+    ResourceState, Severity, Val,
 };
 use crate::output::sanitize::line as clean;
 use crate::output::text::evidence;
@@ -307,6 +307,24 @@ fn short_resource(r: &ResourceId) -> String {
         ResourceId::EnvFile { worktree, file } => format!("{}/{file}", split_id(&worktree.0).1),
         ResourceId::Collector(c) => format!("{c} probe"),
     }
+}
+
+/// What a finding is about, for list rows. An unverified value names its
+/// key rather than the worktree, which the row already shows.
+fn subject(f: &Finding) -> String {
+    if f.code == Code::ConfigValueUnverified {
+        let key = f.evidence.iter().find_map(|e| match e {
+            Evidence::EnvValue { source, .. } => Some(source.to_string()),
+            _ => None,
+        });
+        if let Some(k) = key {
+            return k;
+        }
+        if let Some(Val::Text { text }) = &f.observed {
+            return text.clone();
+        }
+    }
+    f.resource.as_ref().map(short_resource).unwrap_or_default()
 }
 
 fn short_worktrees(f: &Finding) -> String {
@@ -856,7 +874,7 @@ fn render_findings(f: &mut Frame, app: &App, r: &Report, area: Rect) {
         .iter()
         .map(|fd| {
             let info = fd.severity == Severity::Info;
-            let subject = fd.resource.as_ref().map(short_resource).unwrap_or_default();
+            let subject = subject(fd);
             let who = short_worktrees(fd);
             let mut spans = vec![
                 Span::styled(sev_glyph(fd.severity), sev_style(fd.severity)),
@@ -1304,13 +1322,10 @@ fn worktree_detail(r: &Report, w: &WorktreeRow, width: usize) -> Vec<Line<'stati
             Span::styled(sev_glyph(fd.severity), sev_style(fd.severity)),
             Span::raw(format!(" {}", labels::title(fd.code))),
             Span::styled(
-                fd.resource
-                    .as_ref()
-                    .map(|x| {
-                        let room = width.saturating_sub(6 + labels::title(fd.code).chars().count());
-                        format!("  {}", fit(&short_resource(x), room.max(4)))
-                    })
-                    .unwrap_or_default(),
+                {
+                    let room = width.saturating_sub(6 + labels::title(fd.code).chars().count());
+                    format!("  {}", fit(&subject(fd), room.max(4)))
+                },
                 muted(),
             ),
         ]));
