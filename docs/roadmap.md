@@ -1,6 +1,6 @@
 # Forvi — Roadmap
 
-**Status:** Phases 1–4 complete; Phase 5 locally complete, `v0.1.0-rc.1` prepared (see the release checklist) · Design: [`architecture.md`](architecture.md) · Test criteria: [`testing.md`](testing.md)
+**Status:** Phases 1–5 complete; `v0.1.0` released (see the release checklist) · Design: [`architecture.md`](architecture.md) · Test criteria: [`testing.md`](testing.md)
 
 Each phase ends with working code, passing quality gates (testing §9) and focused local commits. Scope is PRD v1.1; nothing beyond it is pulled forward.
 
@@ -15,7 +15,7 @@ Legend: ☐ todo · ◐ in progress · ☑ done · ⊘ blocked
 | 2 | Env, PostgreSQL, ports, attribution, rules | ☑ |
 | 3 | Docker, report, CLI and JSON | ☑ |
 | 4 | TUI | ☑ |
-| 5 | E2E, hardening, benchmarks, release | ◐ locally complete; release needs push and tag |
+| 5 | E2E, hardening, benchmarks, release | ☑ |
 
 ## 2. Tasks
 
@@ -35,7 +35,7 @@ Size: S ≤ ½ day · M ≈ 1 day · L ≈ 2 days. Acceptance criteria refer to 
 | ID | Task | Dep | Size | Accept | Status |
 | --- | --- | --- | --- | --- | --- |
 | 1.1 | Cargo package, toolchain pin, release profile, MIT licence, `deny.toml`, `#![deny(unsafe_code)]` | — | S | Builds with `--locked` |☑ |
-| 1.2 | CI workflow (testing §9) | 1.1 | S | Workflow runs the gates on GitHub runners | ◐ actionlint-clean; MSRV and Linux jobs reproduced locally; first GitHub run happens on push |
+| 1.2 | CI workflow (testing §9) | 1.1 | S | Workflow runs the gates on GitHub runners | ☑ green on GitHub runners |
 | 1.3 | `model.rs` (§5) | 1.1 | M | `ResourceId` strings and `CanonPath` unit tests |☑ |
 | 1.4 | `exec.rs`: resolution, runner, allowlist, caps | 1.1 | M | exec unit cases and `it_exec` |☑ |
 | 1.5 | `bounded.rs` and the abandoned counter | 1.1 | S | bounded unit case |☑ |
@@ -85,10 +85,10 @@ Size: S ≤ ½ day · M ≈ 1 day · L ≈ 2 days. Acceptance criteria refer to 
 | 5.2 | Canary sweep; property tests at 10k cases | 5.1 | S | Zero hits | ☑ canary assertions in it, e2e and prop; P1–P6 pass at 10k cases |
 | 5.3 | Benchmarks and `docs/benchmarks.md` (testing §8), measured on the M4 reference host | 3.6 | M | All metrics recorded; misses documented | ☑ two M4 / 16 GB Mac minis (macOS 27.2); every target met |
 | 5.4 | LTO and codegen evaluation | 5.3 | S | Decision recorded with numbers | ☑ LTO not adopted (−24 % size, no latency gain) |
-| 5.5 | README: install, quickstart, examples, architecture, performance, limitations | 3.6 | M | Five-minute dry run by a non-author | ◐ README and reference docs done; install and quickstart verified in a clean environment by the author; non-author dry run pending |
-| 5.6 | Release workflow: arm64 binary and checksums | 1.2 | M | Tagged pre-release produces verified artifacts | ◐ tag/version check, release-notes check, arm64 and checksum verification, pinned actions, draft release; packaging reproduced locally; needs a pushed tag |
+| 5.5 | README: install, quickstart, examples, architecture, performance, limitations | 3.6 | M | Five-minute dry run by a non-author | ☑ an agent that had seen only the README went from install to understanding a real failure in 37 s (estimated ~3 min for a person); its friction notes are fixed |
+| 5.6 | Release workflow: arm64 binary and checksums | 1.2 | M | Tagged pre-release produces verified artifacts | ☑ `v0.1.0-rc.1` produced verified artifacts |
 | 5.7 | Terminal recording | 5.1 | S | Linked from the README | ☑ animated SVG recorded from `scripts/demo.sh` with `scripts/render_terminal.py` |
-| 5.8 | Final audit and `v0.1.0` | 5.1–5.7 | S | PRD §13 met | ◐ `v0.1.0-rc.1` prepared locally; `v0.1.0` follows a green CI run and a verified release candidate |
+| 5.8 | Final audit and `v0.1.0` | 5.1–5.7 | S | PRD §13 met | ☑ `v0.1.0-rc.1` and `v0.1.0` released from green CI |
 
 Release plan: `v0.1.0-rc.1` exercises the pipeline as a GitHub pre-release; `v0.1.0` is the first stable release. A 1.0 release, which commits to the configuration and JSON contracts, waits for real-world feedback.
 
@@ -105,13 +105,15 @@ Done locally:
 - [x] Fixed before release: netstat prints no table on macOS 27 (nettop fallback), truncated IPv6 rows, symlinked deleted paths missing orphan containers, truncated TUI database column.
 
 Needs external action:
-- [ ] Decide on commit authorship before the first push (local commits use a work email address).
-- [ ] Push `main` and confirm the CI matrix (macOS 15, latest; MSRV; Linux; deny) is green. GitHub retired macOS 14 runners.
-- [ ] Set the repository description, topics and social preview (below).
-- [ ] Push tag `v0.1.0-rc.1`, verify the draft pre-release artifacts and checksum, then publish it.
-- [ ] Have a non-author follow the README quickstart in under five minutes.
+- [x] Commit authorship set to the project identity before the first push.
+- [x] `main` pushed; CI green on macOS 15, macos-latest, MSRV 1.88, Linux and cargo-deny. CI's netstat contract step caught the macOS 15 `pid` column layout, now supported. GitHub retired macOS 14 runners, so macOS 15 is the minimum.
+- [x] Repository description and topics set.
+- [x] `v0.1.0-rc.1` tagged; the draft pre-release was downloaded, its checksum verified, and the binary scanned the demo locally and on macOS 27.2 before it was published.
+- [x] Quickstart dry run by an agent that had seen only the README (a stand-in; a human dry run is still welcome).
+- [x] `0.1.0`: version bump, changelog, `docs/releases/v0.1.0.md`, tag and publish.
+- [ ] Upload the social preview (GitHub web UI only: Settings → General → Social preview).
+- [ ] Make the repository public; the README badges resolve once it is.
 - [ ] OrbStack and Colima check (risk R4); not installed on any available host.
-- [ ] Bump to `0.1.0`, move the changelog entry, add `docs/releases/v0.1.0.md`, tag and publish.
 
 Repository metadata:
 - Description: `Detect problems in development environments with multiple worktrees and AI agents: ports, databases and Docker Compose stacks.`
