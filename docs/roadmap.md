@@ -1,6 +1,6 @@
 # Forvi — Roadmap
 
-**Status:** Phases 1–7 complete; `v0.3.0` (dashboard usability) complete locally, awaiting push and tag · Design: [`architecture.md`](architecture.md) · Test criteria: [`testing.md`](testing.md)
+**Status:** Phases 1–7 complete; `v0.3.0` released (dashboard usability) · Design: [`architecture.md`](architecture.md) · Test criteria: [`testing.md`](testing.md)
 
 Each phase ends with working code, passing quality gates (testing §9) and focused local commits. Scope is PRD v1.1; nothing beyond it is pulled forward.
 
@@ -17,7 +17,7 @@ Legend: ☐ todo · ◐ in progress · ☑ done · ⊘ blocked
 | 4 | TUI | ☑ |
 | 5 | E2E, hardening, benchmarks, release | ☑ |
 | 6 | OrbStack and Colima engines (`v0.2.0`) | ☑ |
-| 7 | Dashboard usability from end-user testing (`v0.3.0`) | ☑ locally; push and tag pending |
+| 7 | Dashboard usability from end-user testing (`v0.3.0`) | ☑ |
 
 ## 2. Tasks
 
@@ -147,7 +147,7 @@ After the first release: Homebrew tap, Worktrunk integration, Intel macOS and Li
 | 7.2 | Report what each worktree runs and what the configuration checks | `checks` and attributed listeners in JSON; no "complete" reading as verified with nothing configured | ☑ |
 | 7.3 | Mouse, three focusable panes, worktree inspector, empty and setup states | TUI state, click-mapping, size-sweep and golden tests | ☑ |
 | 7.4 | Docs, changelog, release notes, version `0.3.0` | All gates green locally | ☑ |
-| 7.5 | Push, tag `v0.3.0`, publish the release | CI green; verified artifacts | ☐ |
+| 7.5 | Push, tag `v0.3.0`, publish the release | CI green; verified artifacts | ☑ CI green on all five jobs; the draft's checksum, architecture, version, a scan and a dashboard click were verified before it was published |
 
 ## 3. Critical path and estimate
 
