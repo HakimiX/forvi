@@ -585,6 +585,11 @@ mod tests {
         fs::write(locked.join(".env"), "PORT=3000\n").unwrap();
         fs::write(d.path().join(".env"), "PORT=3000\n").unwrap();
         fs::set_permissions(&locked, fs::Permissions::from_mode(0o000)).unwrap();
+        if fs::read_dir(&locked).is_ok() {
+            // Running as root: permissions do not deny access.
+            fs::set_permissions(&locked, fs::Permissions::from_mode(0o755)).unwrap();
+            return;
+        }
         let env = collect(d.path(), &[".env".into(), "locked/.env".into()], &wanted());
         fs::set_permissions(&locked, fs::Permissions::from_mode(0o755)).unwrap();
         assert_eq!(
