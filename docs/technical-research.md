@@ -1,6 +1,6 @@
 # Forvi — Technical Research
 
-**Status:** Complete · **Date:** 2026-11-26 · **Inputs:** product requirements (PRD) · **Extended by:** [`architecture-review.md`](architecture-review.md) experiments X1–X10
+**Status:** Complete · **Date:** 2026-11-26 · **Inputs:** [`prd.md`](prd.md) · **Extended by:** [`architecture-review.md`](architecture-review.md) experiments X1–X10
 
 This document records evidence. Decisions built on it live in [`architecture.md`](architecture.md); each decision there cites the experiment IDs (E1–E10) below.
 

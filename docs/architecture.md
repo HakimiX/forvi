@@ -1,6 +1,6 @@
 # Forvi — Architecture
 
-**Status:** Final for v1 · **Scope:** product requirements (PRD) v1.1 · **Evidence:** [`technical-research.md`](technical-research.md) (E1–E10) and [`architecture-review.md`](architecture-review.md) (X1–X10; its §10 records how each finding was resolved)
+**Status:** Final for v1 · **Scope:** [`prd.md`](prd.md) v1.1 · **Evidence:** [`technical-research.md`](technical-research.md) (E1–E10) and [`architecture-review.md`](architecture-review.md) (X1–X10; its §10 records how each finding was resolved)
 
 This document describes the system as built. Testing strategy is in [`testing.md`](testing.md); sequencing and progress are in [`roadmap.md`](roadmap.md).
 

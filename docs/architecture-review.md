@@ -1,6 +1,6 @@
 # Forvi — Independent Architecture Review
 
-**Status:** Step 4 of the design process · **Date:** 2026-11-26 · **Reviewed:** product requirements (PRD) v1.0, [`technical-research.md`](technical-research.md), [`architecture.md`](architecture.md), [`testing.md`](testing.md), [`roadmap.md`](roadmap.md)
+**Status:** Step 4 of the design process · **Date:** 2026-11-26 · **Reviewed:** the PRD v1.0 (now [`prd.md`](prd.md) v1.1), [`technical-research.md`](technical-research.md), [`architecture.md`](architecture.md), [`testing.md`](testing.md), [`roadmap.md`](roadmap.md)
 
 **Verdict: conditional GO.** Implementation can start on the foundation tasks that don't depend on the configuration model. Configuration, model, attribution and rule work must wait until the specifications are amended for C1 and H1–H4. See §8.
 
@@ -462,7 +462,7 @@ The inventory shows several Compose projects sharing one `working_dir` (H3) and 
 
 ## 10. Resolution log
 
-**Consolidated:** 2026-11-26, into the PRD v1.1, [`architecture.md`](architecture.md), [`testing.md`](testing.md) and [`roadmap.md`](roadmap.md).
+**Consolidated:** 2026-11-26, into [`prd.md`](prd.md) v1.1, [`architecture.md`](architecture.md), [`testing.md`](testing.md) and [`roadmap.md`](roadmap.md).
 
 ### Product decisions (§6)
 

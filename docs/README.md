@@ -16,5 +16,6 @@
 
 These record how the v1 design was reached. They are kept for context, and the documents above describe the current system.
 
+- [Product requirements](prd.md): the problem, scope, configuration contract, rules, performance targets and definition of done that v1 was built against.
 - [Technical research](technical-research.md): experiments E1–E10 that validated or rejected the initial technical choices.
 - [Architecture review](architecture-review.md): an independent review (X1–X10) and the log of how each finding was resolved.
