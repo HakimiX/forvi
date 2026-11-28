@@ -131,5 +131,5 @@ cargo deny check
 cargo build --release --locked
 ```
 
-- **CI:** `macos-14`, `macos-15` and `macos-latest` (all arm64), an MSRV job (1.88), and `ubuntu-latest` for the pure modules.
+- **CI:** `macos-15` and `macos-latest` (both arm64; GitHub retired `macos-14`), an MSRV job (1.88), and `ubuntu-latest` for the pure modules.
 - **Coverage:** `cargo llvm-cov` is reported; ≥ 90 % lines is expected for parsers, rules, report and output, but not gated.

@@ -42,7 +42,7 @@ The crate is a single package: `src/lib.rs` (public `scan()` API) plus a thin `s
 
 ## 3. Platform and toolchain
 
-- **Target:** `aarch64-apple-darwin`; supported OS macOS 14 and later; verified on 26.4.
+- **Target:** `aarch64-apple-darwin`; supported OS macOS 15 and later; verified on 15.8 (CI), 26.4 and 27.2. GitHub no longer offers macOS 14 runners, so it is not tested.
   - Intel is not an official v1 target.
   - On non-macOS hosts the crate compiles, pure modules are tested, and OS collectors report `unavailable` ("unsupported OS").
 - **Rust:** edition 2024, `rust-version = "1.88"`, a pinned stable toolchain in `rust-toolchain.toml`, and `Cargo.lock` committed.

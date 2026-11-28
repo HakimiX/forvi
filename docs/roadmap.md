@@ -106,7 +106,7 @@ Done locally:
 
 Needs external action:
 - [ ] Decide on commit authorship before the first push (local commits use a work email address).
-- [ ] Push `main` and confirm the CI matrix (macOS 14, 15, latest; MSRV; Linux; deny) is green.
+- [ ] Push `main` and confirm the CI matrix (macOS 15, latest; MSRV; Linux; deny) is green. GitHub retired macOS 14 runners.
 - [ ] Set the repository description, topics and social preview (below).
 - [ ] Push tag `v0.1.0-rc.1`, verify the draft pre-release artifacts and checksum, then publish it.
 - [ ] Have a non-author follow the README quickstart in under five minutes.

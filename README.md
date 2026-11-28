@@ -61,7 +61,7 @@ The [rule reference](docs/rules.md) lists all 22 codes.
 
 ## Install
 
-**Requirements:** macOS 14 or later on Apple Silicon, and Git 2.36 or later. Docker (Desktop, OrbStack or Colima) is optional; Forvi needs it only for Compose checks.
+**Requirements:** macOS 15 or later on Apple Silicon, and Git 2.36 or later. Docker (Desktop, OrbStack or Colima) is optional; Forvi needs it only for Compose checks.
 
 **Release binary.** Download `forvi-<version>-aarch64-apple-darwin.tar.gz` and its `.sha256` file from [Releases](https://github.com/HakimiX/forvi/releases), then:
 
@@ -223,7 +223,7 @@ The binary is 2.5 MB. The [benchmarks](docs/benchmarks.md) give hosts, load and 
 
 ## Platform support and limitations
 
-- **macOS 14 or later on Apple Silicon.** Verified on macOS 26.4 and 27.2. Linux and Intel Macs are not supported in v0.1; their OS probes report "unsupported OS".
+- **macOS 15 or later on Apple Silicon.** Verified on macOS 15.8 (CI), 26.4 and 27.2. Linux and Intel Macs are not supported in v0.1; their OS probes report "unsupported OS".
 - **Docker:** verified with Docker Desktop. OrbStack and Colima are expected to work through the same local socket but are not yet verified.
 - **Your processes only.** Holder confirmation sees processes of the invoking user. Other users' sockets and launchd-activated listeners stay unknown, never guessed.
 - **Files, not runtime environments.** Forvi checks the declared env files, not what a running process loaded from its shell, direnv or a process manager. A clean report means no conflict was found within completed checks.
