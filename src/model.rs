@@ -305,6 +305,19 @@ pub struct Proc {
     pub cwd: Option<PathObs>,
 }
 
+/// A process serving a local Docker endpoint socket, identified by the
+/// kernel-reported peer PID of a connection to it. Every observed engine
+/// (Docker Desktop, OrbStack, Colima with either port forwarder) forwards
+/// published container ports from this same process, and its working
+/// directory is wherever the engine happened to be started, so it never
+/// establishes ownership (architecture D15).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct EngineProxy {
+    pub pid: u32,
+    /// `true` for the engine whose containers were inventoried.
+    pub inspected: bool,
+}
+
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 #[cfg_attr(test, derive(schemars::JsonSchema))]
 #[serde(rename_all = "snake_case", tag = "state", content = "detail")]

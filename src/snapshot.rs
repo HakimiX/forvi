@@ -3,7 +3,7 @@
 use std::collections::BTreeMap;
 
 use crate::config::Config;
-use crate::model::{Container, Coverage, Listener, Worktree, WorktreeEnv, WorktreeId};
+use crate::model::{Container, Coverage, EngineProxy, Listener, Worktree, WorktreeEnv, WorktreeId};
 
 #[derive(Clone, Debug)]
 pub struct Snapshot {
@@ -14,6 +14,9 @@ pub struct Snapshot {
     pub env: BTreeMap<WorktreeId, WorktreeEnv>,
     pub listeners: Vec<Listener>,
     pub containers: Vec<Container>,
+    /// Processes serving local Docker endpoints (the inspected engine and
+    /// any other running local engine).
+    pub engine_proxies: Vec<EngineProxy>,
     pub coverage: Coverage,
 }
 

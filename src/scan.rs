@@ -10,10 +10,12 @@ use crate::collectors::{docker, env, git, lsof, netstat, nettop};
 use crate::config::{self, Config, ConfigError};
 use crate::exec::{self, Cmd, ExecError, LSOF, NETSTAT, NETTOP};
 use crate::model::{
-    CollectorStatus, Container, Coverage, CoverageState, DiskState, ErrKind, Holders, Listener,
-    PathObs, Proc, ProcStatus, Worktree, WorktreeEnv, WorktreeId,
+    CollectorStatus, Container, Coverage, CoverageState, DiskState, EngineProxy, ErrKind, Holders,
+    Listener, PathObs, Proc, ProcStatus, Worktree, WorktreeEnv, WorktreeId,
 };
 use crate::paths::display_id;
+#[cfg(test)]
+use crate::probe::UnixReply;
 use crate::probe::{Probe, ProcFacts, SocketError};
 use crate::report::{self, Report};
 use crate::rules;
@@ -158,10 +160,11 @@ pub fn scan(opts: &ScanOptions, probe: Arc<dyn Probe>) -> Result<Report, FatalEr
         CollectorStatus::new(CoverageState::Unavailable, env_required)
             .note("timed out reading env files")
     };
-    let (containers, docker_status) = docker.wait(deadline).unwrap_or_else(|| {
+    let (containers, docker_status, engine_proxies) = docker.wait(deadline).unwrap_or_else(|| {
         (
             Vec::new(),
             CollectorStatus::new(CoverageState::Unavailable, docker_required).note("timed out"),
+            Vec::new(),
         )
     });
 
@@ -171,6 +174,7 @@ pub fn scan(opts: &ScanOptions, probe: Arc<dyn Probe>) -> Result<Report, FatalEr
         env: env.unwrap_or_default(),
         listeners,
         containers,
+        engine_proxies,
         coverage: Coverage {
             git: CollectorStatus::new(CoverageState::Complete, true),
             config: CollectorStatus::new(CoverageState::Complete, true),
@@ -473,125 +477,209 @@ fn collect_env(worktrees: &[Worktree], config: &Config) -> BTreeMap<WorktreeId, 
         .collect()
 }
 
+/// Containers, coverage and engine port-forwarder processes.
+type DockerObs = (Vec<Container>, CollectorStatus, Vec<EngineProxy>);
+
 fn collect_docker(
     probe: &dyn Probe,
     forbidden: &[PathBuf],
     deadline: Instant,
     required: bool,
     netstat_done: mpsc::Receiver<()>,
-) -> (Vec<Container>, CollectorStatus) {
-    let fail = |state: CoverageState, note: &str| {
-        (Vec::new(), CollectorStatus::new(state, required).note(note))
-    };
+) -> DockerObs {
     let Some(exe) = exec::resolve("docker", std::env::var_os("PATH").as_deref(), forbidden) else {
         let state = if required {
             CoverageState::Unavailable
         } else {
             CoverageState::NotApplicable
         };
-        return fail(state, "docker CLI not found on a trusted PATH entry");
+        return (
+            Vec::new(),
+            CollectorStatus::new(state, required)
+                .note("docker CLI not found on a trusted PATH entry"),
+            Vec::new(),
+        );
     };
-    let cmd = Cmd::new(exe)
-        .args([
-            "context",
-            "inspect",
-            "--format",
-            "{{json .Endpoints.docker.Host}}",
-        ])
-        .inherit(&["DOCKER_HOST", "DOCKER_CONTEXT", "DOCKER_CONFIG"]);
+    let docker_cmd = |args: &[&str]| {
+        Cmd::new(&exe)
+            .args(args)
+            .inherit(&["DOCKER_HOST", "DOCKER_CONTEXT", "DOCKER_CONFIG"])
+            .stderr()
+    };
+    let engine = inspect_engine(probe, &docker_cmd, deadline, required, netstat_done);
+    let mut status = engine.status;
+    let mut proxies: Vec<EngineProxy> = engine
+        .peer
+        .map(|pid| EngineProxy {
+            pid,
+            inspected: true,
+        })
+        .into_iter()
+        .collect();
+    if engine.socket.is_some() && engine.peer.is_none() && !engine.stopped {
+        status = status.note("the process serving the Docker socket could not be identified");
+    }
+    let others = other_engines(
+        probe,
+        &docker_cmd(&["context", "ls", "--format", "{{json .}}"]),
+        engine.socket.as_deref(),
+        deadline,
+    );
+    for (name, pid) in others {
+        if proxies.iter().any(|p| p.pid == pid) {
+            continue; // another context for the same engine
+        }
+        proxies.push(EngineProxy {
+            pid,
+            inspected: false,
+        });
+        status = status.note(format!(
+            "another local Docker engine (context `{name}`) is running: its containers are not inspected and its forwarded ports are never attributed"
+        ));
+    }
+    (engine.containers, status, proxies)
+}
+
+struct Engine {
+    containers: Vec<Container>,
+    status: CollectorStatus,
+    /// The selected endpoint, when it is a local Unix socket.
+    socket: Option<PathBuf>,
+    /// Kernel-reported PID of the process that answered on `socket`.
+    peer: Option<u32>,
+    stopped: bool,
+}
+
+/// The engine of the selected Docker context (architecture §7.6).
+fn inspect_engine(
+    probe: &dyn Probe,
+    docker_cmd: &dyn Fn(&[&str]) -> Cmd,
+    deadline: Instant,
+    required: bool,
+    netstat_done: mpsc::Receiver<()>,
+) -> Engine {
+    let mut engine = Engine {
+        containers: Vec::new(),
+        status: CollectorStatus::new(CoverageState::Unavailable, required),
+        socket: None,
+        peer: None,
+        stopped: false,
+    };
+    let fail = |mut engine: Engine, note: &str| {
+        engine.status = CollectorStatus::new(CoverageState::Unavailable, required).note(note);
+        engine
+    };
+    let cmd = docker_cmd(&[
+        "context",
+        "inspect",
+        "--format",
+        "{{json .Endpoints.docker.Host}}",
+    ]);
     let socket = match probe.run(&cmd, deadline) {
         Ok(o) if o.status == Some(0) => match docker::parse_endpoint(&o.stdout) {
             Ok(s) => s,
             Err(docker::EndpointError::Remote) => {
-                return fail(
-                    CoverageState::Unavailable,
-                    "the Docker context is not a local Unix socket",
-                );
+                return fail(engine, "the Docker context is not a local Unix socket");
             }
-            Err(_) => {
-                return fail(
-                    CoverageState::Unavailable,
-                    "unexpected `docker context inspect` output",
-                );
-            }
+            Err(_) => return fail(engine, "unexpected `docker context inspect` output"),
         },
-        Ok(_) => {
+        Ok(o) if String::from_utf8_lossy(&o.stderr).contains("context not found") => {
             return fail(
-                CoverageState::Unavailable,
-                "`docker context inspect` failed",
+                engine,
+                "the selected Docker context does not exist (Colima removes its context when it stops)",
             );
         }
-        Err(e) => {
-            return fail(
-                CoverageState::Unavailable,
-                &format!("docker context inspect: {e}"),
-            );
-        }
+        Ok(_) => return fail(engine, "`docker context inspect` failed"),
+        Err(e) => return fail(engine, &format!("docker context inspect: {e}")),
     };
+    engine.socket = Some(socket.clone());
     let _ = netstat_done.recv_timeout(deadline.saturating_duration_since(Instant::now()));
 
     let get = |path: &str, cap: usize| probe.unix_get(&socket, path, deadline, cap);
     let ping = match get("/_ping", docker::HEADER_CAP + 64) {
-        Ok(raw) => raw,
+        Ok(reply) => reply,
         Err(SocketError::Stopped) => {
-            return (
-                Vec::new(),
-                CollectorStatus::new(CoverageState::Complete, required).note(
-                    "engine stopped: no running containers (stopped containers were not inspected)",
-                ),
+            engine.stopped = true;
+            engine.status = CollectorStatus::new(CoverageState::Complete, required).note(
+                "engine stopped: no running containers (stopped containers were not inspected)",
             );
+            return engine;
         }
         Err(SocketError::Denied) => {
-            return fail(
-                CoverageState::Unavailable,
-                "permission denied on the Docker socket",
-            );
+            return fail(engine, "permission denied on the Docker socket");
         }
         Err(SocketError::Timeout) => {
-            return fail(
-                CoverageState::Unavailable,
-                "timed out contacting the Docker engine",
-            );
+            return fail(engine, "timed out contacting the Docker engine");
         }
-        Err(_) => {
-            return fail(
-                CoverageState::Unavailable,
-                "the Docker engine did not respond",
-            );
-        }
+        Err(_) => return fail(engine, "the Docker engine did not respond"),
     };
-    let Ok((headers, _)) = docker::parse_response(&ping) else {
+    engine.peer = ping.peer;
+    if ping.raw.is_empty() {
+        // Observed with Colima: its forwarder keeps the socket while the
+        // engine inside the VM is down.
         return fail(
-            CoverageState::Unavailable,
-            "malformed Docker engine response",
+            engine,
+            "the Docker socket accepted the connection but the engine sent no response",
         );
+    }
+    let Ok((headers, _)) = docker::parse_response(&ping.raw) else {
+        return fail(engine, "malformed Docker engine response");
     };
     let Some(version) = docker::negotiate(&headers) else {
-        return fail(
-            CoverageState::Unavailable,
-            "Docker Engine API older than 1.41 or unknown",
-        );
+        return fail(engine, "Docker Engine API older than 1.41 or unknown");
     };
     let raw = match get(
         &format!("/{version}/containers/json?all=1"),
         docker::HEADER_CAP + docker::BODY_CAP,
     ) {
-        Ok(raw) => raw,
+        Ok(reply) => reply.raw,
         Err(SocketError::TooLarge) => {
-            return fail(
-                CoverageState::Unavailable,
-                "container list exceeds the size limit",
-            );
+            return fail(engine, "container list exceeds the size limit");
         }
-        Err(_) => return fail(CoverageState::Unavailable, "failed to list containers"),
+        Err(_) => return fail(engine, "failed to list containers"),
     };
     let containers = docker::parse_response(&raw)
         .ok()
         .and_then(|(_, body)| docker::parse_containers(body, &PathObs::classify).ok());
     match containers {
-        Some(c) => (c, CollectorStatus::new(CoverageState::Complete, required)),
-        None => fail(CoverageState::Unavailable, "malformed container list"),
+        Some(c) => {
+            engine.containers = c;
+            engine.status = CollectorStatus::new(CoverageState::Complete, required);
+            engine
+        }
+        None => fail(engine, "malformed container list"),
     }
+}
+
+/// Running engines behind the other local Docker contexts: `(context, pid of
+/// the process serving its socket)`. Nothing is sent to these sockets; the
+/// connection only reveals the serving process. Best effort: failures leave
+/// the list shorter, never longer.
+fn other_engines(
+    probe: &dyn Probe,
+    cmd: &Cmd,
+    selected: Option<&Path>,
+    deadline: Instant,
+) -> Vec<(String, u32)> {
+    let Ok(out) = probe.run(cmd, deadline) else {
+        return Vec::new();
+    };
+    if out.status != Some(0) {
+        return Vec::new();
+    }
+    let mut contexts = docker::parse_contexts(&out.stdout);
+    // `default` is usually /var/run/docker.sock, a symlink some engines
+    // install to their own socket: report the engine by its own context.
+    contexts.sort_by_key(|c| c.name == "default");
+    let mut seen = BTreeSet::new();
+    contexts
+        .into_iter()
+        .filter(|c| Some(c.socket.as_path()) != selected)
+        .filter_map(|c| match probe.unix_peer(&c.socket, deadline) {
+            Ok(Some(pid)) if seen.insert(pid) => Some((c.name, pid)),
+            _ => None,
+        })
+        .collect()
 }
 
 type Confirmation = Result<Vec<(lsof::Holding, Proc)>, ErrKind>;
@@ -674,8 +762,11 @@ mod tests {
             p: &str,
             d: Instant,
             c: usize,
-        ) -> Result<Vec<u8>, SocketError> {
+        ) -> Result<UnixReply, SocketError> {
             SystemProbe.unix_get(s, p, d, c)
+        }
+        fn unix_peer(&self, s: &Path, d: Instant) -> Result<Option<u32>, SocketError> {
+            SystemProbe.unix_peer(s, d)
         }
     }
 
@@ -703,8 +794,11 @@ mod tests {
             p: &str,
             d: Instant,
             c: usize,
-        ) -> Result<Vec<u8>, SocketError> {
+        ) -> Result<UnixReply, SocketError> {
             SystemProbe.unix_get(s, p, d, c)
+        }
+        fn unix_peer(&self, s: &Path, d: Instant) -> Result<Option<u32>, SocketError> {
+            SystemProbe.unix_peer(s, d)
         }
     }
 
@@ -733,9 +827,189 @@ mod tests {
             _: &str,
             _: Instant,
             _: usize,
-        ) -> Result<Vec<u8>, SocketError> {
+        ) -> Result<UnixReply, SocketError> {
             Err(SocketError::Other)
         }
+        fn unix_peer(&self, _: &Path, _: Instant) -> Result<Option<u32>, SocketError> {
+            Err(SocketError::Other)
+        }
+    }
+
+    /// A scripted engine socket: the reply to every GET and the peer PID.
+    type FakeSocket = Result<(&'static str, Option<u32>), SocketError>;
+
+    /// A scripted Docker CLI and engine sockets.
+    struct FakeDocker {
+        inspect: (i32, &'static str, &'static str),
+        contexts: &'static str,
+        /// Socket path → (reply to every GET, peer PID).
+        engines: Vec<(&'static str, FakeSocket)>,
+    }
+
+    impl Probe for FakeDocker {
+        fn run(&self, cmd: &Cmd, _: Instant) -> Result<crate::exec::Output, ExecError> {
+            let (status, stdout, stderr) = if cmd.args.iter().any(|a| a == "inspect") {
+                self.inspect
+            } else {
+                (0, self.contexts, "")
+            };
+            Ok(crate::exec::Output {
+                status: Some(status),
+                stdout: stdout.as_bytes().to_vec(),
+                stderr: stderr.as_bytes().to_vec(),
+            })
+        }
+        fn process(&self, pid: u32) -> ProcFacts {
+            SystemProbe.process(pid)
+        }
+        fn unix_get(
+            &self,
+            s: &Path,
+            _: &str,
+            _: Instant,
+            _: usize,
+        ) -> Result<UnixReply, SocketError> {
+            self.engine(s).map(|(raw, peer)| UnixReply {
+                raw: raw.as_bytes().to_vec(),
+                peer,
+            })
+        }
+        fn unix_peer(&self, s: &Path, _: Instant) -> Result<Option<u32>, SocketError> {
+            self.engine(s).map(|(_, peer)| peer)
+        }
+    }
+
+    impl FakeDocker {
+        fn engine(&self, s: &Path) -> FakeSocket {
+            self.engines
+                .iter()
+                .find(|(p, _)| Path::new(p) == s)
+                .map_or(Err(SocketError::Stopped), |(_, r)| *r)
+        }
+    }
+
+    const CONTEXTS: &str = include_str!("../tests/fixtures/engines/docker-context-ls.jsonl");
+    const COLIMA: &str = "/Users/dev/Library/preferences/colima/default/docker.sock";
+    const DESKTOP: &str = "/Users/dev/.docker/run/docker.sock";
+    const ORBSTACK: &str = "/Users/dev/.orbstack/run/docker.sock";
+    const ENGINE_OK: &str = "HTTP/1.0 200 OK\r\nApi-Version: 1.54\r\n\r\n[]";
+
+    fn docker_scan(fake: &FakeDocker) -> DockerObs {
+        let (tx, rx) = mpsc::channel();
+        drop(tx);
+        let deadline = Instant::now() + Duration::from_secs(5);
+        let cmd = |args: &[&str]| Cmd::new("/usr/local/bin/docker").args(args);
+        let engine = inspect_engine(fake, &cmd, deadline, true, rx);
+        let others = other_engines(
+            fake,
+            &cmd(&["context", "ls"]),
+            engine.socket.as_deref(),
+            deadline,
+        );
+        (engine.containers, engine.status, {
+            let mut v: Vec<EngineProxy> = engine
+                .peer
+                .map(|pid| EngineProxy {
+                    pid,
+                    inspected: true,
+                })
+                .into_iter()
+                .collect();
+            v.extend(others.into_iter().map(|(_, pid)| EngineProxy {
+                pid,
+                inspected: false,
+            }));
+            v
+        })
+    }
+
+    #[test]
+    fn engine_proxies_come_from_socket_peers() {
+        // Colima selected; Docker Desktop and OrbStack running, OrbStack also
+        // behind /var/run/docker.sock (the `default` context).
+        let fake = FakeDocker {
+            inspect: (
+                0,
+                "\"unix:///Users/dev/Library/preferences/colima/default/docker.sock\"\n",
+                "",
+            ),
+            contexts: CONTEXTS,
+            engines: vec![
+                (COLIMA, Ok((ENGINE_OK, Some(300)))),
+                (DESKTOP, Ok((ENGINE_OK, Some(100)))),
+                (ORBSTACK, Ok((ENGINE_OK, Some(200)))),
+                ("/var/run/docker.sock", Ok((ENGINE_OK, Some(200)))),
+            ],
+        };
+        let (_, status, proxies) = docker_scan(&fake);
+        assert_eq!(status.state, CoverageState::Complete, "{:?}", status.notes);
+        assert_eq!(
+            proxies,
+            vec![
+                EngineProxy {
+                    pid: 300,
+                    inspected: true
+                },
+                EngineProxy {
+                    pid: 100,
+                    inspected: false
+                },
+                EngineProxy {
+                    pid: 200,
+                    inspected: false
+                },
+            ]
+        );
+        let names: Vec<String> = other_engines(
+            &fake,
+            &Cmd::new("/usr/local/bin/docker"),
+            Some(Path::new(COLIMA)),
+            Instant::now() + Duration::from_secs(1),
+        )
+        .into_iter()
+        .map(|(n, _)| n)
+        .collect();
+        assert_eq!(
+            names,
+            ["desktop-linux", "orbstack"],
+            "a named context wins over `default`"
+        );
+    }
+
+    #[test]
+    fn engine_states_on_real_socket_semantics() {
+        let base = |inspect: (i32, &'static str, &'static str), engine| FakeDocker {
+            inspect,
+            contexts: "",
+            engines: vec![(ORBSTACK, engine)],
+        };
+        let orb = (0, "\"unix:///Users/dev/.orbstack/run/docker.sock\"", "");
+        // OrbStack and Colima remove the socket when stopped: confirmed stop.
+        let (_, s, p) = docker_scan(&base(orb, Err(SocketError::Stopped)));
+        assert_eq!(s.state, CoverageState::Complete);
+        assert!(s.notes[0].contains("engine stopped") && p.is_empty());
+        // A forwarder that accepts but cannot reach the engine (Colima's ssh
+        // mux while dockerd is down) is unreachable, never stopped.
+        let (_, s, p) = docker_scan(&base(orb, Ok(("", Some(7)))));
+        assert_eq!(s.state, CoverageState::Unavailable);
+        assert!(s.notes[0].contains("no response"), "{:?}", s.notes);
+        assert_eq!(
+            p,
+            vec![EngineProxy {
+                pid: 7,
+                inspected: true
+            }],
+            "its forwarder is still protected"
+        );
+        // Colima deletes its context on stop.
+        let gone = (
+            1,
+            "",
+            "context \"colima\": context not found: open /x/meta.json: no such file or directory\n",
+        );
+        let (_, s, _) = docker_scan(&base(gone, Err(SocketError::Stopped)));
+        assert_eq!(s.state, CoverageState::Unavailable);
+        assert!(s.notes[0].contains("does not exist"), "{:?}", s.notes);
     }
 
     #[test]

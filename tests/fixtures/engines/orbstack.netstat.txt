@@ -1,0 +1,4 @@
+Proto Recv-Q Send-Q  Local Address                                 Foreign Address                               (state)          rxbytes      txbytes  rhiwat  shiwat          process:pid    state  options           gencnt    flags   flags1 usecnt rtncnt fltrs
+tcp46      0      0  *.47932                *.*                    LISTEN                 0            0  131072  131072  OrbStack Helper:52500  00100 00000006 00000000032e06b6 00000000 00000800      1      0 000000
+tcp4       0      0  *.47932                *.*                    LISTEN                 0            0  131072  131072  OrbStack Helper:52500  00100 00000006 00000000032e06b5 00000000 00000800      1      0 000000
+tcp4       0      0  127.0.0.1.47931        *.*                    LISTEN                 0            0  131072  131072  OrbStack Helper:52500  00100 00000006 00000000032e06b4 00000000 00000800      1      0 000000

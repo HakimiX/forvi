@@ -74,6 +74,7 @@ pub fn report(cross: bool) -> Report {
         .collect(),
         listeners: vec![],
         containers: vec![],
+        engine_proxies: vec![],
         coverage: Coverage {
             git: ok(),
             config: ok(),

@@ -1,0 +1,4 @@
+{"Current":false,"Description":"colima","DockerEndpoint":"unix:///Users/dev/Library/preferences/colima/default/docker.sock","Error":"","Name":"colima"}
+{"Current":false,"Description":"Current DOCKER_HOST based configuration","DockerEndpoint":"unix:///var/run/docker.sock","Error":"","Name":"default"}
+{"Current":true,"Description":"Docker Desktop","DockerEndpoint":"unix:///Users/dev/.docker/run/docker.sock","Error":"","Name":"desktop-linux"}
+{"Current":false,"Description":"OrbStack","DockerEndpoint":"unix:///Users/dev/.orbstack/run/docker.sock","Error":"","Name":"orbstack"}

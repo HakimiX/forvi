@@ -117,6 +117,7 @@ fn snap(cfg: &str, worktrees: Vec<Worktree>, envs: Vec<(&str, WorktreeEnv)>) -> 
             .collect::<BTreeMap<_, _>>(),
         listeners: Vec::new(),
         containers: Vec::new(),
+        engine_proxies: Vec::new(),
         coverage: Coverage {
             git: complete(true),
             config: complete(true),
@@ -883,5 +884,206 @@ fn every_code_is_exercised_somewhere() {
     ];
     for c in Code::ALL {
         assert!(covered.contains(c), "{c} has no scenario test");
+    }
+}
+
+/// Engine port forwarders, from real captures (tests/fixtures/engines): the
+/// container list and listener rows observed with the same Compose stack on
+/// each engine. The forwarder's cwd is wherever the engine was started, which
+/// for OrbStack and Colima is commonly a worktree.
+mod engines {
+    use super::*;
+    use crate::collectors::{docker, netstat};
+    use crate::rules::attribution::{self, OTHER_ENGINE_FORWARDER, UNJOINED_FORWARDER};
+
+    const ENGINES: [(&str, &str, &str); 4] = [
+        (
+            "desktop",
+            include_str!("../../tests/fixtures/engines/desktop.containers.json"),
+            include_str!("../../tests/fixtures/engines/desktop.netstat.txt"),
+        ),
+        (
+            "orbstack",
+            include_str!("../../tests/fixtures/engines/orbstack.containers.json"),
+            include_str!("../../tests/fixtures/engines/orbstack.netstat.txt"),
+        ),
+        (
+            "colima-ssh",
+            include_str!("../../tests/fixtures/engines/colima-ssh.containers.json"),
+            include_str!("../../tests/fixtures/engines/colima-ssh.netstat.txt"),
+        ),
+        (
+            "colima-grpc",
+            include_str!("../../tests/fixtures/engines/colima-grpc.containers.json"),
+            include_str!("../../tests/fixtures/engines/colima-grpc.netstat.txt"),
+        ),
+    ];
+    /// The fixture stack publishes 127.0.0.1:47931 and 0.0.0.0/[::]:47932.
+    const PUBLISHED: u16 = 47932;
+
+    /// `clean()` with app.pay claiming the published port, the engine's
+    /// listeners bound by a forwarder whose cwd is `cwd`, and (optionally)
+    /// the captured containers, whose Compose working directory is app.pay.
+    fn scenario(
+        containers: &str,
+        rows: &str,
+        cwd: PathObs,
+        with_containers: bool,
+        proxy: Option<bool>,
+    ) -> Snapshot {
+        let mut s = clean();
+        s.env
+            .get_mut(&WorktreeId("app.pay".into()))
+            .unwrap()
+            .ports
+            .insert("web".into(), port(PUBLISHED));
+        let parsed = netstat::parse(rows);
+        assert_eq!(parsed.anomalies, 0);
+        let pid = parsed.listeners[0].pid.expect("pid column");
+        assert!(parsed.listeners.iter().all(|l| l.pid == Some(pid)));
+        s.listeners = parsed
+            .listeners
+            .iter()
+            .map(|l| Listener {
+                family: l.family,
+                addr: l.addr,
+                port: l.port,
+                binder: Some(proc_in(pid, cwd.clone())),
+                holders: Holders::NotChecked,
+            })
+            .collect();
+        if with_containers {
+            s.containers = docker::parse_containers(containers.as_bytes(), &|p| {
+                assert_eq!(p, Path::new("/Users/dev/src/app"));
+                live("/w/app.pay")
+            })
+            .unwrap();
+        }
+        s.engine_proxies = proxy
+            .map(|inspected| EngineProxy { pid, inspected })
+            .into_iter()
+            .collect();
+        s
+    }
+
+    fn non_info(s: &Snapshot) -> Vec<Code> {
+        evaluate(s)
+            .findings
+            .into_iter()
+            .filter(|f| f.severity != Severity::Info)
+            .map(|f| f.code)
+            .collect()
+    }
+
+    #[test]
+    fn published_ports_join_the_container_whatever_the_forwarder_cwd() {
+        for (engine, containers, rows) in ENGINES {
+            let s = scenario(containers, rows, live("/w/app.auth"), true, Some(true));
+            let e = evaluate(&s);
+            assert!(
+                e.findings.iter().all(|f| f.severity == Severity::Info),
+                "{engine}: {:#?}",
+                e.findings
+            );
+            let attr = attribution::attribute(&s, &e.resolution);
+            for (i, l) in s.listeners.iter().enumerate() {
+                assert!(attr.joined[i].is_some(), "{engine}: {l:?} not joined");
+                assert_eq!(
+                    attr.listeners[i].worktree().map(|w| w.0.as_str()),
+                    Some("app.pay"),
+                    "{engine}"
+                );
+            }
+            assert!(e.active.contains(&WorktreeId("app.pay".into())));
+            assert!(
+                !e.active.contains(&WorktreeId("app.auth".into())),
+                "{engine}: forwarder cwd made app.auth active"
+            );
+        }
+    }
+
+    #[test]
+    fn unjoined_forwarder_is_unknown_never_a_worktree() {
+        for (engine, containers, rows) in ENGINES {
+            // Control: without engine identity the cwd is (wrongly) evidence.
+            let blind = scenario(containers, rows, live("/w/app.auth"), false, None);
+            assert!(
+                non_info(&blind).contains(&Code::PortOwnerSuspected),
+                "{engine}"
+            );
+
+            let s = scenario(containers, rows, live("/w/app.auth"), false, Some(true));
+            let codes = non_info(&s);
+            assert!(
+                !codes.is_empty() && codes.iter().all(|c| *c == Code::PortOwnerUnknown),
+                "{engine}: {codes:?}"
+            );
+            let e = evaluate(&s);
+            let f = e
+                .findings
+                .iter()
+                .find(|f| f.code == Code::PortOwnerUnknown)
+                .unwrap();
+            assert_eq!(
+                f.observed,
+                Some(Val::Text {
+                    text: UNJOINED_FORWARDER.into()
+                }),
+                "{engine}"
+            );
+            assert!(e.active.is_empty() || !e.active.contains(&WorktreeId("app.auth".into())));
+            let res = crate::rules::resolve::resolve(&s);
+            assert!(
+                attribution::confirmation_ports(&s, &res).is_empty(),
+                "{engine}: forwarder sent to lsof"
+            );
+            assert_eq!(
+                attribution::confirmation_ports(&blind, &res),
+                vec![PUBLISHED],
+                "{engine}"
+            );
+
+            let other = scenario(containers, rows, live("/w/app.auth"), false, Some(false));
+            let e = evaluate(&other);
+            let f = e
+                .findings
+                .iter()
+                .find(|f| f.code == Code::PortOwnerUnknown)
+                .unwrap();
+            assert_eq!(
+                f.observed,
+                Some(Val::Text {
+                    text: OTHER_ENGINE_FORWARDER.into()
+                }),
+                "{engine}"
+            );
+        }
+    }
+
+    #[test]
+    fn forwarder_started_in_a_removed_worktree_is_not_a_leftover() {
+        for (engine, containers, rows) in ENGINES {
+            let gone = PathObs::Deleted(PathBuf::from("/w/app.gone"));
+            let blind = scenario(containers, rows, gone.clone(), false, None);
+            assert!(has(&blind, Code::OrphanProcess), "{engine}: control");
+            let s = scenario(containers, rows, gone, false, Some(true));
+            assert!(!has(&s, Code::OrphanProcess), "{engine}");
+        }
+    }
+
+    #[test]
+    fn confirmed_holder_that_is_a_forwarder_is_unknown() {
+        let (_, containers, rows) = ENGINES[1];
+        let mut s = scenario(containers, rows, live("/w/app.auth"), false, Some(true));
+        let pid = s.engine_proxies[0].pid;
+        for l in &mut s.listeners {
+            l.binder = None;
+            l.holders = Holders::Confirmed(vec![proc_in(pid, live("/w/app.auth"))]);
+        }
+        let codes = non_info(&s);
+        assert!(
+            !codes.is_empty() && codes.iter().all(|c| *c == Code::PortOwnerUnknown),
+            "{codes:?}"
+        );
     }
 }

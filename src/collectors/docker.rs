@@ -38,6 +38,46 @@ pub fn parse_endpoint(stdout: &[u8]) -> Result<PathBuf, EndpointError> {
     Ok(path.to_path_buf())
 }
 
+/// Upper bound on the other local contexts probed for a running engine.
+pub const MAX_CONTEXTS: usize = 16;
+
+/// A Docker context whose endpoint is a local Unix socket.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct LocalContext {
+    pub name: String,
+    pub socket: PathBuf,
+}
+
+#[derive(Deserialize)]
+struct RawContext {
+    #[serde(rename = "Name")]
+    name: String,
+    #[serde(rename = "DockerEndpoint", default)]
+    endpoint: String,
+    #[serde(rename = "Error", default)]
+    error: String,
+}
+
+/// Parse `docker context ls --format '{{json .}}'` (one JSON object per
+/// line). Keeps healthy contexts with a `unix://<absolute>` endpoint; remote,
+/// broken and malformed entries are skipped. Order is preserved and the
+/// result holds at most [`MAX_CONTEXTS`] entries.
+pub fn parse_contexts(stdout: &[u8]) -> Vec<LocalContext> {
+    stdout
+        .split(|b| *b == b'\n')
+        .filter_map(|line| serde_json::from_slice::<RawContext>(line).ok())
+        .filter(|c| c.error.is_empty())
+        .filter_map(|c| {
+            let path = Path::new(c.endpoint.strip_prefix("unix://")?);
+            path.is_absolute().then(|| LocalContext {
+                name: c.name,
+                socket: path.to_path_buf(),
+            })
+        })
+        .take(MAX_CONTEXTS)
+        .collect()
+}
+
 #[derive(Clone, Debug, PartialEq, Eq, thiserror::Error)]
 pub enum HttpError {
     #[error("malformed HTTP response")]
@@ -247,6 +287,32 @@ mod tests {
             Err(EndpointError::Malformed)
         );
         assert_eq!(parse_endpoint(b"garbage"), Err(EndpointError::Malformed));
+    }
+
+    /// Captured on a host running Docker Desktop, OrbStack and Colima.
+    const CONTEXTS: &str = include_str!("../../tests/fixtures/engines/docker-context-ls.jsonl");
+
+    #[test]
+    fn local_contexts() {
+        let cs = parse_contexts(CONTEXTS.as_bytes());
+        let names: Vec<&str> = cs.iter().map(|c| c.name.as_str()).collect();
+        assert_eq!(names, ["colima", "default", "desktop-linux", "orbstack"]);
+        assert_eq!(
+            cs[0].socket,
+            PathBuf::from("/Users/dev/Library/preferences/colima/default/docker.sock")
+        );
+        let mixed = format!(
+            "{CONTEXTS}{}\n{}\nnot json\n{}\n",
+            r#"{"Name":"remote","DockerEndpoint":"ssh://build-host","Error":""}"#,
+            r#"{"Name":"broken","DockerEndpoint":"unix:///x.sock","Error":"meta.json: corrupt"}"#,
+            r#"{"Name":"rel","DockerEndpoint":"unix://run/docker.sock","Error":""}"#,
+        );
+        assert_eq!(parse_contexts(mixed.as_bytes()).len(), 4);
+        let many: String = (0..40)
+            .map(|i| format!("{{\"Name\":\"c{i}\",\"DockerEndpoint\":\"unix:///s{i}\"}}\n"))
+            .collect();
+        assert_eq!(parse_contexts(many.as_bytes()).len(), MAX_CONTEXTS);
+        assert!(parse_contexts(b"").is_empty());
     }
 
     #[test]

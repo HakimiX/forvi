@@ -26,18 +26,39 @@ pub enum SocketError {
     Other,
 }
 
+/// A raw HTTP response from a Unix socket and the PID of the process that
+/// served it (`None` when the kernel could not report it).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct UnixReply {
+    pub raw: Vec<u8>,
+    pub peer: Option<u32>,
+}
+
 pub trait Probe: Send + Sync {
     fn run(&self, cmd: &Cmd, deadline: Instant) -> Result<Output, ExecError>;
     fn process(&self, pid: u32) -> ProcFacts;
     /// Send `GET <path> HTTP/1.0` to a Unix socket and return the raw
-    /// response (headers and body), capped at `cap` bytes.
+    /// response (headers and body), capped at `cap` bytes, with the peer PID.
     fn unix_get(
         &self,
         socket: &Path,
         path: &str,
         deadline: Instant,
         cap: usize,
-    ) -> Result<Vec<u8>, SocketError>;
+    ) -> Result<UnixReply, SocketError>;
+    /// Connect to a Unix socket without sending anything and return the PID
+    /// of the process serving it.
+    fn unix_peer(&self, socket: &Path, deadline: Instant) -> Result<Option<u32>, SocketError>;
+}
+
+fn socket_error(e: std::io::Error) -> SocketError {
+    use std::io::ErrorKind as K;
+    match e.kind() {
+        K::NotFound | K::ConnectionRefused => SocketError::Stopped,
+        K::PermissionDenied => SocketError::Denied,
+        K::TimedOut | K::WouldBlock => SocketError::Timeout,
+        _ => SocketError::Other,
+    }
 }
 
 /// Real system access.
@@ -61,15 +82,10 @@ impl Probe for SystemProbe {
         path: &str,
         deadline: Instant,
         cap: usize,
-    ) -> Result<Vec<u8>, SocketError> {
-        use std::io::ErrorKind as K;
-        let map = |e: std::io::Error| match e.kind() {
-            K::NotFound | K::ConnectionRefused => SocketError::Stopped,
-            K::PermissionDenied => SocketError::Denied,
-            K::TimedOut | K::WouldBlock => SocketError::Timeout,
-            _ => SocketError::Other,
-        };
+    ) -> Result<UnixReply, SocketError> {
+        let map = socket_error;
         let mut stream = UnixStream::connect(socket).map_err(map)?;
+        let peer = sys::socket_peer_pid(&stream).ok();
         let remaining = deadline.saturating_duration_since(Instant::now());
         if remaining.is_zero() {
             return Err(SocketError::Timeout);
@@ -86,6 +102,14 @@ impl Probe for SystemProbe {
         if buf.len() > cap {
             return Err(SocketError::TooLarge);
         }
-        Ok(buf)
+        Ok(UnixReply { raw: buf, peer })
+    }
+
+    fn unix_peer(&self, socket: &Path, deadline: Instant) -> Result<Option<u32>, SocketError> {
+        if Instant::now() >= deadline {
+            return Err(SocketError::Timeout);
+        }
+        let stream = UnixStream::connect(socket).map_err(socket_error)?;
+        Ok(sys::socket_peer_pid(&stream).ok())
     }
 }

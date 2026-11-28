@@ -1,0 +1,96 @@
+[
+ {
+  "Command": "sh -c 'sleep 600'",
+  "Created": 1795883542,
+  "Health": {
+   "FailingStreak": 0,
+   "Status": "none"
+  },
+  "HostConfig": {
+   "NetworkMode": "bridge"
+  },
+  "Id": "382fc5c6a94cc1954b4e672eba2f6983125492ff22a2c4c88dc9e56d5188b008",
+  "Image": "busybox:latest",
+  "ImageID": "sha256:a46257e06c82ad85242d0d38077d0a52d9896389ca60a1a59d3463db586e5fa4",
+  "ImageManifestDescriptor": {
+   "annotations": {
+    "com.docker.official-images.bashbrew.arch": "arm64v8",
+    "org.opencontainers.image.base.name": "scratch",
+    "org.opencontainers.image.created": "2026-09-08T23:04:09Z",
+    "org.opencontainers.image.revision": "b6edf7d5c5200d629d7c3f7758293a3675471dde",
+    "org.opencontainers.image.source": "https://github.com/docker-library/busybox.git",
+    "org.opencontainers.image.url": "https://hub.docker.com/_/busybox",
+    "org.opencontainers.image.version": "1.38.0-glibc"
+   },
+   "digest": "sha256:365a051f12e05767b598e643676f14a450fb678a75ccf2beb0052c95d5c73b83",
+   "mediaType": "application/vnd.oci.image.manifest.v1+json",
+   "platform": {
+    "architecture": "arm64",
+    "os": "linux",
+    "variant": "v8"
+   },
+   "size": 610
+  },
+  "Labels": {
+   "com.docker.compose.config-hash": "48b1fc80642afbc3676f8e569bf6fd74ec369b1b236d6394aff8c4960917fe8c",
+   "com.docker.compose.container-number": "1",
+   "com.docker.compose.depends_on": "",
+   "com.docker.compose.image": "sha256:365a051f12e05767b598e643676f14a450fb678a75ccf2beb0052c95d5c73b83",
+   "com.docker.compose.oneoff": "False",
+   "com.docker.compose.project": "forvi-fx",
+   "com.docker.compose.project.config_files": "/Users/dev/src/app/compose.yaml",
+   "com.docker.compose.project.working_dir": "/Users/dev/src/app",
+   "com.docker.compose.service": "web",
+   "com.docker.compose.version": "5.5.0",
+   "desktop.docker.io/ports.scheme": "v2",
+   "desktop.docker.io/ports/80/tcp": "127.0.0.1:47931,:47932"
+  },
+  "Mounts": [],
+  "Names": [
+   "/forvi-fx-web-1"
+  ],
+  "NetworkSettings": {
+   "Networks": {
+    "bridge": {
+     "Aliases": null,
+     "DNSNames": null,
+     "DriverOpts": null,
+     "EndpointID": "4d0e2df3f505630efcfa72a5a849f101d55ed8f67f808a7bd38e7e0a6ebfe0fb",
+     "Gateway": "172.17.0.1",
+     "GlobalIPv6Address": "",
+     "GlobalIPv6PrefixLen": 0,
+     "GwPriority": 0,
+     "IPAMConfig": null,
+     "IPAddress": "172.17.0.3",
+     "IPPrefixLen": 16,
+     "IPv6Gateway": "",
+     "Links": null,
+     "MacAddress": "de:14:90:83:79:85",
+     "NetworkID": "c2fb70a03db7966567cef56c35d7b6acd658f56beebe6241f73c3af59fac86aa"
+    }
+   }
+  },
+  "Ports": [
+   {
+    "IP": "127.0.0.1",
+    "PrivatePort": 80,
+    "PublicPort": 47931,
+    "Type": "tcp"
+   },
+   {
+    "IP": "0.0.0.0",
+    "PrivatePort": 80,
+    "PublicPort": 47932,
+    "Type": "tcp"
+   },
+   {
+    "IP": "::",
+    "PrivatePort": 80,
+    "PublicPort": 47932,
+    "Type": "tcp"
+   }
+  ],
+  "State": "running",
+  "Status": "Up 3 seconds"
+ }
+]

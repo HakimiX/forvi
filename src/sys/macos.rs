@@ -1,4 +1,5 @@
-//! libproc calls for process cwd, name and start time.
+//! libproc calls for process cwd, name and start time, and the peer PID of a
+//! connected Unix socket.
 //!
 //! Review checklist for any change (risk R7):
 //! - buffers are zero-initialised and fully owned by this function;
@@ -9,7 +10,9 @@
 
 use std::ffi::CStr;
 use std::mem::{MaybeUninit, size_of};
+use std::os::fd::AsRawFd;
 use std::os::unix::ffi::OsStrExt;
+use std::os::unix::net::UnixStream;
 use std::path::PathBuf;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
@@ -78,4 +81,34 @@ pub fn process_name(pid: u32) -> Result<String, ProcError> {
     }
     let len = (n as usize).min(buf.len());
     Ok(String::from_utf8_lossy(&buf[..len]).into_owned())
+}
+
+/// PID of the process on the other end of a connected Unix socket, as
+/// recorded by the kernel (`LOCAL_PEERPID`). It cannot be spoofed by the peer.
+pub fn socket_peer_pid(stream: &UnixStream) -> Result<u32, ProcError> {
+    let mut pid: libc::pid_t = 0;
+    let mut len =
+        libc::socklen_t::try_from(size_of::<libc::pid_t>()).map_err(|_| ProcError::Other)?;
+    // SAFETY: `pid` and `len` are valid, writable locals that outlive the
+    // call, `len` holds the size of `pid`, and the descriptor is owned by
+    // `stream`, which is borrowed for the duration of the call.
+    let rc = unsafe {
+        libc::getsockopt(
+            stream.as_raw_fd(),
+            libc::SOL_LOCAL,
+            libc::LOCAL_PEERPID,
+            (&raw mut pid).cast(),
+            &raw mut len,
+        )
+    };
+    if rc != 0 {
+        return Err(last_error());
+    }
+    if usize::try_from(len).ok() != Some(size_of::<libc::pid_t>()) {
+        return Err(ProcError::Other);
+    }
+    u32::try_from(pid)
+        .ok()
+        .filter(|p| *p > 0)
+        .ok_or(ProcError::Other)
 }

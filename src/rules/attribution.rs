@@ -6,7 +6,8 @@ use std::path::{Path, PathBuf};
 
 use crate::config::Config;
 use crate::model::{
-    Container, Holders, Listener, PathObs, Proc, ProcStatus, Published, Worktree, WorktreeId,
+    Container, EngineProxy, Holders, Listener, PathObs, Proc, ProcStatus, Published, Worktree,
+    WorktreeId,
 };
 use crate::snapshot::Snapshot;
 
@@ -243,7 +244,7 @@ pub fn attribute(snap: &Snapshot, res: &Resolution) -> Attribution {
         joined.push(join);
         owners.push(match join {
             Some(i) => containers[i].clone(),
-            None => listener_owner(&roots, l),
+            None => listener_owner(&roots, &snap.engine_proxies, l),
         });
     }
     Attribution {
@@ -253,7 +254,34 @@ pub fn attribute(snap: &Snapshot, res: &Resolution) -> Attribution {
     }
 }
 
-pub fn listener_owner(roots: &Roots<'_>, l: &Listener) -> Owner {
+/// Reason given for a listener held by a Docker engine's port forwarder that
+/// no running container of the inspected engine publishes.
+pub const UNJOINED_FORWARDER: &str = "held by the Docker engine's port forwarder, but no running container publishes this address (host networking, an engine-internal service, or a forward that is closing)";
+/// Reason given for a listener held by another local engine's forwarder.
+pub const OTHER_ENGINE_FORWARDER: &str =
+    "held by the port forwarder of another local Docker engine, whose containers are not inspected";
+
+/// The engine proxy among a listener's binder and confirmed holders, if any.
+pub fn engine_proxy<'a>(proxies: &'a [EngineProxy], l: &Listener) -> Option<&'a EngineProxy> {
+    let holders: &[Proc] = match &l.holders {
+        Holders::Confirmed(procs) => procs,
+        Holders::NotChecked | Holders::CheckFailed(_) => &[],
+    };
+    let mut pids = l.binder.iter().chain(holders).map(|p| p.pid);
+    pids.find_map(|pid| proxies.iter().find(|e| e.pid == pid))
+}
+
+/// Ownership of a listener not joined to a container. An engine's port
+/// forwarder never establishes ownership: its working directory is wherever
+/// the engine was started (architecture D15).
+pub fn listener_owner(roots: &Roots<'_>, proxies: &[EngineProxy], l: &Listener) -> Owner {
+    if let Some(e) = engine_proxy(proxies, l) {
+        return Owner::Unknown(if e.inspected {
+            UNJOINED_FORWARDER
+        } else {
+            OTHER_ENGINE_FORWARDER
+        });
+    }
     match &l.holders {
         Holders::Confirmed(procs) => {
             let refs: Vec<&Proc> = procs.iter().collect();
@@ -274,6 +302,7 @@ pub fn listener_owner(roots: &Roots<'_>, l: &Listener) -> Owner {
 
 /// Claimed, non-shared, single-claimant ports whose ownership needs holder
 /// confirmation before Forvi may accuse a worktree (architecture §7.5).
+/// Container-published ports and engine forwarders are never confirmed.
 pub fn confirmation_ports(snap: &Snapshot, res: &Resolution) -> Vec<u16> {
     let roots = Roots::new(&snap.worktrees, &snap.config);
     let mut claimants: HashMap<u16, BTreeSet<&WorktreeId>> = HashMap::new();
@@ -290,7 +319,10 @@ pub fn confirmation_ports(snap: &Snapshot, res: &Resolution) -> Vec<u16> {
         .collect();
     let mut out = BTreeSet::new();
     for l in &snap.listeners {
-        if snap.config.shared_ports.contains(&l.port) || docker_ports.contains(&l.port) {
+        if snap.config.shared_ports.contains(&l.port)
+            || docker_ports.contains(&l.port)
+            || engine_proxy(&snap.engine_proxies, l).is_some()
+        {
             continue;
         }
         let Some(ids) = claimants.get(&l.port) else {
@@ -423,7 +455,7 @@ mod tests {
                 holders: Holders::NotChecked,
             };
             assert!(
-                matches!(listener_owner(&r, &l), Owner::Unknown(_)),
+                matches!(listener_owner(&r, &[], &l), Owner::Unknown(_)),
                 "{status:?}"
             );
         }

@@ -124,6 +124,7 @@ fn snapshot() -> Snapshot {
         env,
         listeners,
         containers,
+        engine_proxies: vec![],
         coverage: Coverage {
             git: ok(),
             config: ok(),
