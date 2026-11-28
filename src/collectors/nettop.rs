@@ -23,43 +23,69 @@ pub fn parse(text: &str) -> Parsed {
             out.pid_column = true;
             continue;
         }
-        let Some((flow, rest)) = line.split_once(',') else {
-            continue;
-        };
-        let (family, endpoints) = if let Some(e) = flow.strip_prefix("tcp4 ") {
-            (Family::Tcp4, e)
-        } else if let Some(e) = flow.strip_prefix("tcp6 ") {
-            (Family::Tcp6, e)
-        } else {
-            // A process line: `name.pid`. Names may contain dots.
-            pid = flow
-                .rsplit_once('.')
-                .and_then(|(_, digits)| digits.parse::<u32>().ok())
-                .filter(|p| *p > 0);
-            continue;
-        };
-        if !rest
-            .split(',')
-            .next()
-            .unwrap_or("")
-            .eq_ignore_ascii_case("listen")
-        {
+        if let Some(flow) = Flow::parse(line) {
+            out.flows += 1;
+            if !flow.state.eq_ignore_ascii_case("listen") {
+                continue;
+            }
+            let sep = if flow.family == Family::Tcp4 {
+                ':'
+            } else {
+                '.'
+            };
+            let Some((addr, port)) = parse_endpoint(flow.local, sep) else {
+                out.anomalies += 1;
+                continue;
+            };
+            out.listeners.push(RawListener {
+                family: flow.family,
+                addr,
+                port,
+                pid,
+            });
             continue;
         }
-        let local = endpoints.split_once("<->").map_or(endpoints, |(l, _)| l);
-        let sep = if family == Family::Tcp4 { ':' } else { '.' };
-        let Some((addr, port)) = parse_endpoint(local, sep) else {
-            out.anomalies += 1;
-            continue;
-        };
-        out.listeners.push(RawListener {
-            family,
-            addr,
-            port,
-            pid,
-        });
+        // A process line is `name.pid,,`. Fields are not quoted, so names may
+        // contain dots, commas or a `tcp4 ` prefix; only the suffix is trusted.
+        // Any other line resets the PID rather than attributing to the
+        // previous process.
+        pid = line
+            .strip_suffix(",,")
+            .and_then(|p| p.rsplit_once('.'))
+            .filter(|(_, d)| !d.is_empty() && d.bytes().all(|b| b.is_ascii_digit()))
+            .and_then(|(_, d)| d.parse::<u32>().ok())
+            .filter(|p| *p > 0);
     }
     out
+}
+
+/// A flow line: `tcp4 <local><-><remote>,<State>,` with a non-empty state.
+struct Flow<'a> {
+    family: Family,
+    local: &'a str,
+    state: &'a str,
+}
+
+impl<'a> Flow<'a> {
+    fn parse(line: &'a str) -> Option<Self> {
+        let (family, rest) = if let Some(r) = line.strip_prefix("tcp4 ") {
+            (Family::Tcp4, r)
+        } else {
+            (Family::Tcp6, line.strip_prefix("tcp6 ")?)
+        };
+        let mut fields = rest.split(',');
+        let endpoints = fields.next()?;
+        let state = fields.next()?;
+        if state.is_empty() || fields.next() != Some("") || fields.next().is_some() {
+            return None;
+        }
+        let (local, _) = endpoints.split_once("<->")?;
+        Some(Self {
+            family,
+            local,
+            state,
+        })
+    }
 }
 
 #[cfg(test)]
@@ -105,6 +131,25 @@ tcp4 nonsense<->*:*,Listen,
             "established skipped"
         );
         assert_eq!(p.listeners.len(), 6);
+    }
+
+    #[test]
+    fn unquoted_process_names_never_lend_their_pid() {
+        let text = ",state,
+web.500,,
+tcp4 x.21220,,
+tcp6 *.47112<->*.*,Listen,
+x.55,y.21222,,
+tcp4 127.0.0.1:47113<->*:*,Listen,
+a,b.9x,,
+tcp4 127.0.0.1:47114<->*:*,Listen,
+";
+        let p = parse(text);
+        let find = |port| p.listeners.iter().find(|l| l.port == port).unwrap();
+        assert_eq!(find(47112).pid, Some(21220), "name starting with tcp4");
+        assert_eq!(find(47113).pid, Some(21222), "name containing a comma");
+        assert_eq!(find(47114).pid, None, "unparseable process line");
+        assert_eq!(p.flows, 3);
     }
 
     #[test]

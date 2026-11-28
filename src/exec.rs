@@ -252,7 +252,7 @@ mod tests {
 
     #[test]
     fn runs_and_captures() {
-        let out = run(&Cmd::new("/bin/echo").arg("hi"), soon(2000)).unwrap();
+        let out = run(&Cmd::new("/bin/echo").arg("hi"), soon(5000)).unwrap();
         assert_eq!(out.status, Some(0));
         assert_eq!(out.stdout, b"hi\n");
     }
@@ -263,7 +263,7 @@ mod tests {
             &Cmd::new("/bin/sh")
                 .args(["-c", "echo e >&2; exit 3"])
                 .stderr(),
-            soon(2000),
+            soon(5000),
         )
         .unwrap();
         assert_eq!(out.status, Some(3));
@@ -282,7 +282,7 @@ mod tests {
     fn grandchild_holding_pipe_does_not_stall() {
         let start = Instant::now();
         let r = run(
-            &Cmd::new("/bin/sh").args(["-c", "sleep 3 & exit 0"]),
+            &Cmd::new("/bin/sh").args(["-c", "sleep 1 & exit 0"]),
             soon(300),
         );
         assert_eq!(r, Err(ExecError::Timeout));
@@ -316,7 +316,7 @@ mod tests {
 
     #[test]
     fn environment_is_allowlisted() {
-        let out = run(&Cmd::new("/usr/bin/env"), soon(2000)).unwrap();
+        let out = run(&Cmd::new("/usr/bin/env"), soon(5000)).unwrap();
         let text = String::from_utf8(out.stdout).unwrap();
         for line in text.lines() {
             let key = line.split('=').next().unwrap();

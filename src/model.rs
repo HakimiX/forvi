@@ -95,14 +95,16 @@ pub enum PathObs {
 }
 
 impl PathObs {
-    /// Classify an absolute observed path. A deleted path is resolved through
-    /// its deepest existing ancestor, because tools such as Compose record
-    /// paths as the shell saw them (`/tmp/...` for `/private/tmp/...`).
+    /// Classify an absolute observed path. A deleted path cannot be
+    /// canonicalised, so only macOS's fixed system aliases (`/tmp`, `/var`,
+    /// `/etc` → `/private/...`) are resolved: tools such as Compose record
+    /// paths as the shell saw them. User symlinks are not followed, because
+    /// they may have been retargeted since the path was recorded.
     pub fn classify(path: &std::path::Path) -> Self {
         match std::fs::canonicalize(path) {
             Ok(p) => Self::Live(p),
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
-                Self::Deleted(crate::paths::canonicalize_declared(path))
+                Self::Deleted(crate::paths::resolve_system_aliases(path))
             }
             Err(e) => Self::Inaccessible(ErrKind::from_io(&e)),
         }
@@ -649,7 +651,8 @@ impl Finding {
     }
 
     /// Stable key used for TUI selection and as the final sort tie-breaker.
-    /// It covers the observed value and evidence, so findings that share a
+    /// It covers the observed value and configuration evidence (not volatile
+    /// PIDs or container states), so findings that share a
     /// code, worktree and resource (several unverified keys in one worktree,
     /// several stale pins) stay distinct.
     pub fn key(&self) -> String {
@@ -664,7 +667,14 @@ impl Finding {
                 .as_ref()
                 .map(ToString::to_string)
                 .unwrap_or_default(),
-            serde_json::to_string(&(&self.observed, &self.evidence)).unwrap_or_default()
+            serde_json::to_string(&(
+                &self.observed,
+                self.evidence
+                    .iter()
+                    .filter(|e| matches!(e, Evidence::EnvValue { .. } | Evidence::Pin { .. }))
+                    .collect::<Vec<_>>()
+            ))
+            .unwrap_or_default()
         )
     }
 }

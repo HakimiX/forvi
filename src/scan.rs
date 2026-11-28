@@ -429,8 +429,14 @@ fn socket_table(
         .filter(|o| o.status == Some(0))
         .map(|o| nettop::parse(&String::from_utf8_lossy(&o.stdout)))
         .filter(|p| p.header);
+    // A header alone proves nothing: nettop prints it even when it can see
+    // no sockets. Never prefer a table that saw fewer listeners than netstat.
+    let usable = |p: &netstat::Parsed| {
+        p.flows > 0
+            && p.listeners.len() + p.anomalies >= netstat.listeners.len() + netstat.anomalies
+    };
     match nettop {
-        Some(p) if p.anomalies == 0 || !netstat.header => Ok((
+        Some(p) if usable(&p) && (p.anomalies == 0 || !netstat.header) => Ok((
             p,
             Some(if netstat.header {
                 "read with nettop (netstat table incomplete)"
@@ -439,7 +445,7 @@ fn socket_table(
             }),
         )),
         _ if netstat.header => Ok((netstat, None)),
-        _ => Err("netstat printed no socket table and nettop failed".into()),
+        _ => Err("netstat printed no socket table and nettop saw no sockets".into()),
     }
 }
 
@@ -698,6 +704,67 @@ mod tests {
         ) -> Result<Vec<u8>, SocketError> {
             SystemProbe.unix_get(s, p, d, c)
         }
+    }
+
+    /// Scripted netstat and nettop output.
+    struct Scripted(&'static str, &'static str);
+
+    impl Probe for Scripted {
+        fn run(&self, cmd: &Cmd, _: Instant) -> Result<crate::exec::Output, ExecError> {
+            let text = if cmd.program == Path::new(NETSTAT) {
+                self.0
+            } else {
+                self.1
+            };
+            Ok(crate::exec::Output {
+                status: Some(0),
+                stdout: text.as_bytes().to_vec(),
+                stderr: Vec::new(),
+            })
+        }
+        fn process(&self, pid: u32) -> ProcFacts {
+            SystemProbe.process(pid)
+        }
+        fn unix_get(
+            &self,
+            _: &Path,
+            _: &str,
+            _: Instant,
+            _: usize,
+        ) -> Result<Vec<u8>, SocketError> {
+            Err(SocketError::Other)
+        }
+    }
+
+    #[test]
+    fn socket_table_never_trusts_a_blind_or_smaller_fallback() {
+        let soon = Instant::now() + Duration::from_secs(1);
+        let header = "Proto Recv-Q Send-Q  Local Address  Foreign Address  (state)\n";
+        // Both blind: nettop prints only its header.
+        assert!(socket_table(&Scripted("", ",state,\n"), soon).is_err());
+        // netstat blind, nettop sees sockets.
+        let (p, note) = socket_table(
+            &Scripted("", ",state,\nnc.7,,\ntcp4 127.0.0.1:3000<->*:*,Listen,\n"),
+            soon,
+        )
+        .unwrap();
+        assert_eq!((p.listeners.len(), p.listeners[0].pid), (1, Some(7)));
+        assert!(note.is_some());
+        // netstat has an unparseable row; nettop sees fewer listeners, so
+        // netstat's partial table stands.
+        let netstat = format!(
+            "{header}tcp4 0 0 127.0.0.1.3000 *.* LISTEN\ntcp6 0 0 fe80::5c16:88ff:.51085 *.* LISTEN\n"
+        );
+        let netstat: &'static str = Box::leak(netstat.into_boxed_str());
+        let (p, note) = socket_table(
+            &Scripted(
+                netstat,
+                ",state,\nx.1,,\ntcp4 127.0.0.1:9<->1.2.3.4:5,Established,\n",
+            ),
+            soon,
+        )
+        .unwrap();
+        assert_eq!((p.listeners.len(), p.anomalies, note), (1, 1, None));
     }
 
     #[test]

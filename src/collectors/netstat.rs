@@ -26,6 +26,8 @@ pub struct Parsed {
     pub pid_column: bool,
     /// LISTEN rows that could not be parsed.
     pub anomalies: usize,
+    /// Socket rows of any state (nettop only); zero means nothing was visible.
+    pub flows: usize,
 }
 
 pub fn parse(text: &str) -> Parsed {

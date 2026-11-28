@@ -49,6 +49,19 @@ pub fn canonicalize_declared(path: &Path) -> PathBuf {
     path
 }
 
+/// Map macOS's fixed system aliases to their targets (`/tmp/x` →
+/// `/private/tmp/x`, likewise `/var` and `/etc`), then normalise lexically.
+/// Other symlinks are never followed.
+pub fn resolve_system_aliases(path: &Path) -> PathBuf {
+    let path = lexical_normalize(path);
+    for alias in ["/tmp", "/var", "/etc"] {
+        if path.starts_with(alias) {
+            return Path::new("/private").join(path.strip_prefix("/").unwrap_or(&path));
+        }
+    }
+    path
+}
+
 /// Display ID for a worktree path relative to the primary worktree's parent.
 pub fn display_id(path: &Path, primary: Option<&Path>) -> String {
     if let Some(base) = primary.and_then(Path::parent)
@@ -85,14 +98,27 @@ mod tests {
     }
 
     #[test]
-    fn deleted_observed_path_resolves_through_symlinked_ancestor() {
+    fn deleted_paths_resolve_system_aliases_only() {
+        assert_eq!(
+            resolve_system_aliases(Path::new("/tmp/demo/./gone")),
+            PathBuf::from("/private/tmp/demo/gone")
+        );
+        assert_eq!(
+            resolve_system_aliases(Path::new("/var/folders/x")),
+            PathBuf::from("/private/var/folders/x")
+        );
+        assert_eq!(
+            resolve_system_aliases(Path::new("/tmpfoo/x")),
+            PathBuf::from("/tmpfoo/x")
+        );
+        // A user symlink may have been retargeted; it is never followed.
         let dir = tempfile::tempdir().unwrap();
         let canon = std::fs::canonicalize(dir.path()).unwrap();
         std::fs::create_dir(canon.join("real")).unwrap();
         std::os::unix::fs::symlink(canon.join("real"), canon.join("link")).unwrap();
         assert_eq!(
             crate::model::PathObs::classify(&canon.join("link/gone")),
-            crate::model::PathObs::Deleted(canon.join("real/gone"))
+            crate::model::PathObs::Deleted(canon.join("link/gone"))
         );
     }
 

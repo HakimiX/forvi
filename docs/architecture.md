@@ -101,7 +101,7 @@ struct Worktree {
 
 enum PathObs {                            // classification of an *observed* path (cwd, working_dir)
     Live(CanonPath),                      // exists; canonicalised
-    Deleted(PathBuf),                     // absent; lexically normalised, never canonicalised through ancestors
+    Deleted(PathBuf),                     // absent; lexically normalised, only /tmp, /var, /etc mapped to /private/…
     Inaccessible(ErrKind),
 }
 
@@ -233,7 +233,7 @@ The input is a borrowed `&str`; the output is `Result<DbTarget, Unverifiable>`.
    - **nettop fallback.** When netstat prints no table, or rows it cannot parse, read the inventory from `nettop -L1 -m tcp -n -J state` instead, and record the fallback in the coverage note. Two observed cases trigger it:
      - macOS 27 returns an empty `net.inet.tcp.pcblist_n` to process trees that include a non-platform binary, so netstat spawned by Forvi prints nothing. nettop reads kernel network statistics and still lists every listener with its PID.
      - netstat truncates long IPv6 link-local addresses even with `-W`.
-     nettop rows are `tcp4 <addr>:<port><->…` or `tcp6 <addr>.<port><->…` under `name.pid` process lines; dual-stack sockets appear as `tcp6`. If nettop also fails, netstat's partial result stands.
+     nettop rows are `tcp4 <addr>:<port><->…,<State>,` or `tcp6 <addr>.<port><->…,<State>,` under `name.pid,,` process lines. Fields are unquoted, so a process line is recognised only by its `.pid,,` suffix, and any unrecognised line resets the PID so a listener is never attributed to the previous process. Dual-stack sockets appear as `tcp6`. nettop prints its header even when it sees nothing, so a fallback with no flows, or with fewer listeners than netstat saw, is not used: the scan stays `partial` or `unavailable`.
    - Record `netstat_started` (wall clock) just before spawning.
 2. **Binder processes** (every distinct PID, review H4):
    - `process_start(pid)`. `ESRCH` → `Exited`. A start time later than `netstat_started` → `Reused`, and the binder's cwd is never read. `EPERM` → `Denied`.
