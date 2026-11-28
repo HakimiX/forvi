@@ -68,7 +68,9 @@ fn compose_up(dir: &Path, project: &str, port: Option<u16>, projects: &mut Proje
         .unwrap_or_default();
     std::fs::write(
         dir.join("compose.yaml"),
-        format!("services:\n  web:\n    image: busybox:latest\n    command: [\"sh\", \"-c\", \"sleep 300\"]\n{ports}"),
+        // The default bridge network: no per-project network, so the test
+        // does not depend on free address pools.
+        format!("services:\n  web:\n    image: busybox:latest\n    command: [\"sh\", \"-c\", \"sleep 300\"]\n    network_mode: bridge\n{ports}"),
     )
     .unwrap();
     projects.0.push((project.to_owned(), dir.to_path_buf()));
