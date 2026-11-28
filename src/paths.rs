@@ -21,10 +21,11 @@ pub fn lexical_normalize(path: &Path) -> PathBuf {
     out
 }
 
-/// Canonicalise a *declared* path (config pins, globs): existing paths are
-/// canonicalised fully; missing paths through their deepest existing ancestor
-/// with the remainder appended lexically. Observed paths must use
-/// [`crate::model::PathObs::classify`] instead.
+/// Canonicalise a path that may not exist: existing paths are canonicalised
+/// fully; missing paths through their deepest existing ancestor with the
+/// remainder appended lexically. Observed paths go through
+/// [`crate::model::PathObs::classify`], which also distinguishes live,
+/// deleted and inaccessible paths.
 pub fn canonicalize_declared(path: &Path) -> PathBuf {
     let path = lexical_normalize(path);
     if let Ok(p) = std::fs::canonicalize(&path) {
@@ -81,6 +82,18 @@ mod tests {
         let canon = std::fs::canonicalize(dir.path()).unwrap();
         let p = canonicalize_declared(&dir.path().join("gone/deeper"));
         assert_eq!(p, canon.join("gone/deeper"));
+    }
+
+    #[test]
+    fn deleted_observed_path_resolves_through_symlinked_ancestor() {
+        let dir = tempfile::tempdir().unwrap();
+        let canon = std::fs::canonicalize(dir.path()).unwrap();
+        std::fs::create_dir(canon.join("real")).unwrap();
+        std::os::unix::fs::symlink(canon.join("real"), canon.join("link")).unwrap();
+        assert_eq!(
+            crate::model::PathObs::classify(&canon.join("link/gone")),
+            crate::model::PathObs::Deleted(canon.join("real/gone"))
+        );
     }
 
     #[test]

@@ -95,12 +95,14 @@ pub enum PathObs {
 }
 
 impl PathObs {
-    /// Classify an absolute observed path.
+    /// Classify an absolute observed path. A deleted path is resolved through
+    /// its deepest existing ancestor, because tools such as Compose record
+    /// paths as the shell saw them (`/tmp/...` for `/private/tmp/...`).
     pub fn classify(path: &std::path::Path) -> Self {
         match std::fs::canonicalize(path) {
             Ok(p) => Self::Live(p),
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
-                Self::Deleted(crate::paths::lexical_normalize(path))
+                Self::Deleted(crate::paths::canonicalize_declared(path))
             }
             Err(e) => Self::Inaccessible(ErrKind::from_io(&e)),
         }
