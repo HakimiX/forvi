@@ -1,6 +1,6 @@
 # Forvi — Roadmap
 
-**Status:** Phases 1–5 complete and `v0.1.0` released; Phase 6 (OrbStack and Colima, `v0.2.0`) complete locally, awaiting push and tag · Design: [`architecture.md`](architecture.md) · Test criteria: [`testing.md`](testing.md)
+**Status:** Phases 1–6 complete; `v0.2.0` released (OrbStack and Colima support) · Design: [`architecture.md`](architecture.md) · Test criteria: [`testing.md`](testing.md)
 
 Each phase ends with working code, passing quality gates (testing §9) and focused local commits. Scope is PRD v1.1; nothing beyond it is pulled forward.
 
@@ -16,7 +16,7 @@ Legend: ☐ todo · ◐ in progress · ☑ done · ⊘ blocked
 | 3 | Docker, report, CLI and JSON | ☑ |
 | 4 | TUI | ☑ |
 | 5 | E2E, hardening, benchmarks, release | ☑ |
-| 6 | OrbStack and Colima engines (`v0.2.0`) | ☑ locally; push and tag pending |
+| 6 | OrbStack and Colima engines (`v0.2.0`) | ☑ |
 
 ## 2. Tasks
 
@@ -118,7 +118,7 @@ Needs external action:
 
 Repository metadata:
 - Description: `Detect problems in development environments with multiple worktrees and AI agents: ports, databases and Docker Compose stacks.`
-- Topics: `git`, `git-worktree`, `worktree`, `developer-tools`, `cli`, `tui`, `rust`, `macos`, `docker`, `docker-compose`, `postgresql`, `ai-agents`, `coding-agents`
+- Topics: `git`, `git-worktree`, `worktree`, `developer-tools`, `cli`, `tui`, `rust`, `macos`, `docker`, `docker-compose`, `orbstack`, `colima`, `postgresql`, `ai-agents`, `coding-agents`
 - Social preview: `docs/assets/social-preview.png`
 
 After the first release: Homebrew tap, Worktrunk integration, Intel macOS and Linux probes.
@@ -136,7 +136,7 @@ After the first release: Homebrew tap, Worktrunk integration, Intel macOS and Li
 | 6.7 | Per-engine suites: `scripts/it-engines.sh`, engine banner, forwarded host-network port case | `it_docker` and E2E pass on each engine | ☑ all three engines |
 | 6.8 | Per-engine benchmarks | Recorded in benchmarks.md | ☑ development host C |
 | 6.9 | Docs, changelog, release notes, version `0.2.0` | All gates green locally | ☑ |
-| 6.10 | Push, tag `v0.2.0`, publish the release | CI green; verified artifacts | ☐ needs the maintainer |
+| 6.10 | Push, tag `v0.2.0`, publish the release | CI green; verified artifacts | ☑ CI green on all five jobs; the draft's checksum, architecture, version and a scan were verified before it was published |
 
 ## 3. Critical path and estimate
 
