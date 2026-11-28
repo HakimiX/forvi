@@ -477,6 +477,10 @@ fn collect_env(worktrees: &[Worktree], config: &Config) -> BTreeMap<WorktreeId, 
         .collect()
 }
 
+/// launchd answers for socket-activated sockets on behalf of the real
+/// server, so it is never taken for an engine's forwarder.
+const LAUNCHD: u32 = 1;
+
 /// Containers, coverage and engine port-forwarder processes.
 type DockerObs = (Vec<Container>, CollectorStatus, Vec<EngineProxy>);
 
@@ -613,7 +617,7 @@ fn inspect_engine(
         }
         Err(_) => return fail(engine, "the Docker engine did not respond"),
     };
-    engine.peer = ping.peer;
+    engine.peer = ping.peer.filter(|pid| *pid != LAUNCHD);
     engine.answered = !ping.raw.is_empty();
     if ping.raw.is_empty() {
         // Observed with Colima: its forwarder keeps the socket while the
@@ -677,7 +681,7 @@ fn other_engines(
         .into_iter()
         .filter(|c| Some(c.socket.as_path()) != selected)
         .filter_map(|c| match probe.unix_peer(&c.socket, deadline) {
-            Ok(Some(pid)) if seen.insert(pid) => Some((c.name, pid)),
+            Ok(Some(pid)) if pid != LAUNCHD && seen.insert(pid) => Some((c.name, pid)),
             _ => None,
         })
         .collect()
@@ -975,6 +979,19 @@ mod tests {
             ["desktop-linux", "orbstack"],
             "a named context wins over `default`"
         );
+
+        // A socket-activated endpoint reports launchd as its peer.
+        let activated = FakeDocker {
+            inspect: (0, "\"unix:///var/run/docker.sock\"", ""),
+            contexts: CONTEXTS,
+            engines: vec![
+                ("/var/run/docker.sock", Ok((ENGINE_OK, Some(1)))),
+                (ORBSTACK, Ok((ENGINE_OK, Some(1)))),
+            ],
+        };
+        let (_, status, proxies) = docker_scan(&activated);
+        assert!(proxies.is_empty(), "{proxies:?}");
+        assert_eq!(status.state, CoverageState::Complete);
     }
 
     #[test]

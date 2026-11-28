@@ -388,7 +388,7 @@ A worktree is **active** when it owns at least one listener or running container
 
 ## 10. Security
 
-- **Read-only.** The only write is `init`, via `create_new`. No root, no SQL, no network except local Docker Unix sockets, no telemetry. The selected endpoint receives only constant `GET` request lines; other contexts' sockets are connected to without sending a byte, only to learn which process serves them.
+- **Read-only.** The only write is `init`, via `create_new`. No root, no SQL, no network except local Docker Unix sockets, no telemetry. The selected endpoint receives only constant `GET` request lines; other contexts' sockets are connected to without sending a byte, only to learn which process serves them. Contexts come from the user's Docker configuration, the same trust boundary as `DOCKER_HOST`; a forwarder identity only ever withholds ownership, and launchd (PID 1, which answers for socket-activated sockets) is never taken for one.
 - **No repository code execution.** No shell, `core.fsmonitor=false`, and executable resolution per D13.
 - **Untrusted inputs:**
   - Every reader is size-capped.
