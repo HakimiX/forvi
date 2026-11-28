@@ -224,7 +224,7 @@ fn ownership_finding(
     }
     f.suggestion = match code {
         Code::PortWrongOwner => format!(
-            "another worktree is serving port {}; check its port configuration",
+            "another worktree's process holds port {}; stop it or fix that worktree's port",
             l.port
         ),
         Code::PortOwnerSuspected => {

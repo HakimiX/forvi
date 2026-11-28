@@ -63,7 +63,7 @@ The [rule reference](docs/rules.md) lists all 22 codes.
 
 **Requirements:** macOS 15 or later on Apple Silicon, and Git 2.36 or later. Docker (Desktop, OrbStack or Colima) is optional; Forvi needs it only for Compose checks.
 
-**Release binary.** Download `forvi-<version>-aarch64-apple-darwin.tar.gz` and its `.sha256` file from [Releases](https://github.com/HakimiX/forvi/releases), then:
+**Release binary.** Download `forvi-v<version>-aarch64-apple-darwin.tar.gz` and its `.sha256` file from [Releases](https://github.com/HakimiX/forvi/releases), then:
 
 ```sh
 shasum -a 256 -c forvi-*-aarch64-apple-darwin.tar.gz.sha256
@@ -71,7 +71,7 @@ tar xzf forvi-*-aarch64-apple-darwin.tar.gz
 mkdir -p ~/.local/bin && install -m 755 forvi-*-aarch64-apple-darwin/forvi ~/.local/bin/
 ```
 
-Make sure `~/.local/bin` is on your `PATH`. The binary is not notarised. If you downloaded it with a browser and macOS blocks it, clear the quarantine flag: `xattr -d com.apple.quarantine ~/.local/bin/forvi`.
+If `~/.local/bin` is not on your `PATH` yet, add it with `echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc` and open a new terminal. The binary is not notarised. If you downloaded it with a browser and macOS blocks it, clear the quarantine flag: `xattr -d com.apple.quarantine ~/.local/bin/forvi`.
 
 **From source** (Rust 1.88 or later):
 
@@ -86,11 +86,11 @@ cd ~/dev/app        # any worktree of your repository
 forvi init          # writes a commented .forvi.toml in the primary worktree
 ```
 
-Uncomment what your worktrees use. A typical setup reads the port, database URL and Compose project from each worktree's `.env`:
+Forvi reads this one file from the primary worktree and applies it to every worktree; committing it is optional. Uncomment what your worktrees use. A typical setup reads the port and database URL from each worktree's own `.env`:
 
 ```toml
 version = 1
-env_files = [".env"]
+env_files = [".env", ".env.local"]
 
 [[ports]]
 name = "web"
@@ -99,7 +99,15 @@ env = "PORT"
 [database]
 env = "DATABASE_URL"
 
-[compose]            # COMPOSE_PROJECT_NAME comes from the same .env
+# [compose]          # only if every .env also sets COMPOSE_PROJECT_NAME
+```
+
+Each worktree keeps its own values, for example `app.auth/.env`:
+
+```sh
+PORT=3101
+DATABASE_URL=postgres://app:secret@localhost:5432/app_auth
+COMPOSE_PROJECT_NAME=app-auth   # needed only with [compose]
 ```
 
 Then check every worktree at once:
@@ -119,10 +127,10 @@ ERROR   PORT_WRONG_OWNER         shop.auth, shop.payments  listener:127.0.0.1:31
         Expected: owned by shop.auth
         Observed: owned by shop.payments
         Evidence: PORT in .env:1 (shop.auth)
-        Evidence: listener 127.0.0.1:3101 Tcp4, bound by PID 96667 nc cwd=/private/tmp/forvi-demo/shop.payments
-        Evidence: holder PID 96667 nc cwd=/private/tmp/forvi-demo/shop.payments (confirmed)
+        Evidence: listener 127.0.0.1:3101 Tcp4, bound by PID 40316 nc cwd=/private/tmp/forvi-demo/shop.payments
+        Evidence: holder PID 40316 nc cwd=/private/tmp/forvi-demo/shop.payments (confirmed)
         Confidence: Inferred
-        Action: another worktree is serving port 3101; check its port configuration
+        Action: another worktree's process holds port 3101; stop it or fix that worktree's port
 
 ERROR   DB_CROSS_WORKTREE        shop.auth, shop.payments  db:local:5432/shop_payments
         Expected: a database not used by another worktree
@@ -141,7 +149,7 @@ WARN    ORPHAN_CONTAINER         container:shop-agent-3-db-1
 
 WARN    ORPHAN_PROCESS           listener:127.0.0.1:3103
         Observed: working directory /private/tmp/forvi-demo/shop/.claude/worktrees/agent-3 no longer exists
-        Evidence: listener 127.0.0.1:3103 Tcp4, bound by PID 96668 nc cwd=/private/tmp/forvi-demo/shop/.claude/worktrees/agent-3 (deleted)
+        Evidence: listener 127.0.0.1:3103 Tcp4, bound by PID 40317 nc cwd=/private/tmp/forvi-demo/shop/.claude/worktrees/agent-3 (deleted)
         Evidence: repository evidence: was inside worktree shop
         Confidence: Inferred
         Action: verify the leftover process and stop it manually
@@ -149,13 +157,13 @@ WARN    ORPHAN_PROCESS           listener:127.0.0.1:3103
 INFO    PORT_IDLE                shop  port:3100
 INFO    PORT_IDLE                shop.payments  port:3102
 
-Coverage: git complete · config complete · env complete · ports complete — read with nettop (netstat table incomplete) · docker complete
+Coverage: git complete · config complete · env complete · ports complete — via nettop: netstat truncated some rows · docker complete
 ```
 
 The database password in each `.env` (`s3cret`) appears nowhere in the output.
 </details>
 
-Try it without touching your own repositories: `scripts/demo.sh up`, then `cd /tmp/forvi-demo/shop && forvi`, then `scripts/demo.sh down`.
+To try Forvi without touching your own repositories, clone this repository and run `scripts/demo.sh up`, then `cd /tmp/forvi-demo/shop && forvi`, then `scripts/demo.sh down`.
 
 ## Examples
 

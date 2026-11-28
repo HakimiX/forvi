@@ -439,11 +439,11 @@ fn socket_table(
         Some(p) if usable(&p) && (p.anomalies == 0 || !netstat.header) => Ok((
             p,
             Some(if !netstat.header {
-                "read with nettop (netstat table unavailable)"
+                "via nettop: netstat printed no table"
             } else if !netstat.pid_column {
-                "read with nettop (netstat shows no PIDs)"
+                "via nettop: netstat printed no PIDs"
             } else {
-                "read with nettop (netstat table incomplete)"
+                "via nettop: netstat truncated some rows"
             }),
         )),
         _ if netstat.header => Ok((netstat, None)),

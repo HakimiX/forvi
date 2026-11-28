@@ -41,7 +41,7 @@ One root cause produces one finding: a `PORT_DUPLICATE`, for example, suppresses
 
 ## Coverage
 
-Each collector (git, config, env, ports, docker) reports `complete`, `partial`, `unavailable` or `not_applicable`. The scan is **incomplete** when a required collector is not complete, or when an active worktree has unverified values. A port with no listener is not a coverage gap when the listener probe completed.
+Each collector (git, config, env, ports, docker) reports `complete`, `partial`, `unavailable` or `not_applicable`. The scan is **incomplete** when a required collector is not complete, or when an active worktree has unverified values. A port with no listener is not a coverage gap when the listener probe completed. A note such as `via nettop: netstat printed no table` records which source supplied the listeners; it does not lower coverage.
 
 Docker is required only when `[compose]` is configured. A confirmed stopped local engine has no running containers, so the scan can still be complete. An unreachable, remote or timed-out engine is a coverage gap, never an all-clear.
 

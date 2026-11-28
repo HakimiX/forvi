@@ -67,9 +67,9 @@
 <text x="20.0" y="421.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">Expected: owned by shop.auth                                                                                    </text>
 <text x="20.0" y="440.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">Observed: owned by shop.payments                                                                                </text>
 <text x="20.0" y="459.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">Evidence: PORT in .env:1 (shop.auth)                                                                            </text>
-<text x="20.0" y="478.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">Evidence: listener 127.0.0.1:3101 Tcp4, bound by PID 96667 nc cwd=/private/tmp/forvi-demo/shop.payments         </text>
-<text x="20.0" y="497.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">Evidence: holder PID 96667 nc cwd=/private/tmp/forvi-demo/shop.payments (confirmed)                             </text>
-<text x="20.0" y="516.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">Confidence: Inferred · Action: another worktree is serving port 3101; check its port configuration              </text>
+<text x="20.0" y="478.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">Evidence: listener 127.0.0.1:3101 Tcp4, bound by PID 40316 nc cwd=/private/tmp/forvi-demo/shop.payments         </text>
+<text x="20.0" y="497.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">Evidence: holder PID 40316 nc cwd=/private/tmp/forvi-demo/shop.payments (confirmed)                             </text>
+<text x="20.0" y="516.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">Confidence: Inferred · Action: another worktree&#x27;s process holds port 3101; stop it or fix that worktree&#x27;s port  </text>
 <text x="20.0" y="535.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs"> ↑↓/jk navigate   Tab switch pane   / filter   r refresh   ? help   q quit                                      </text>
 </g>
 <g class="f1">
@@ -243,7 +243,7 @@
 <text x="20.0" y="383.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">└──────────────────────────────────────────────────────────────────────────────────────────────────────────────┘</text>
 <text x="20.0" y="402.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs"> Details ───────────────────────────────────────────────────────────────────────────────────────────────────────</text>
 <text x="20.0" y="421.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">Observed: working directory /private/tmp/forvi-demo/shop/.claude/worktrees/agent-3 no longer exists             </text>
-<text x="20.0" y="440.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">Evidence: listener 127.0.0.1:3103 Tcp4, bound by PID 96668 nc                                                   </text>
+<text x="20.0" y="440.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">Evidence: listener 127.0.0.1:3103 Tcp4, bound by PID 40317 nc                                                   </text>
 <text x="20.0" y="459.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">cwd=/private/tmp/forvi-demo/shop/.claude/worktrees/agent-3 (deleted)                                            </text>
 <text x="20.0" y="478.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">Evidence: repository evidence: was inside worktree shop                                                         </text>
 <text x="20.0" y="497.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">Confidence: Inferred · Action: verify the leftover process and stop it manually                                 </text>
