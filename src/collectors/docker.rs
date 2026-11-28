@@ -4,6 +4,7 @@
 //! deserialisation; `Command`, `Mounts` and all other labels are discarded
 //! while parsing, and container inspect (which returns env) is never called.
 
+use std::borrow::Cow;
 use std::collections::BTreeMap;
 use std::fmt;
 use std::net::IpAddr;
@@ -88,11 +89,16 @@ pub enum HttpError {
     TooLarge,
 }
 
-/// Split an EOF-delimited HTTP/1.0 response into headers and body.
 /// Lower-cased header names with trimmed values.
 pub type Headers = Vec<(String, String)>;
 
-pub fn parse_response(raw: &[u8]) -> Result<(Headers, &[u8]), HttpError> {
+/// Split a complete HTTP response (read to EOF) into headers and body.
+///
+/// Forvi sends HTTP/1.0 with `Connection: close`, but some engines answer
+/// with HTTP/1.1 framing regardless: OrbStack uses `Transfer-Encoding:
+/// chunked` for bodies above about 16 KiB. The body is therefore decoded per
+/// its framing, and a body that ends early is an error, never a shorter list.
+pub fn parse_response(raw: &[u8]) -> Result<(Headers, Cow<'_, [u8]>), HttpError> {
     let end = raw
         .windows(4)
         .position(|w| w == b"\r\n\r\n")
@@ -115,11 +121,60 @@ pub fn parse_response(raw: &[u8]) -> Result<(Headers, &[u8]), HttpError> {
     if status != 200 {
         return Err(HttpError::Status(status));
     }
-    let headers = lines
+    let headers: Headers = lines
         .filter_map(|l| l.split_once(':'))
         .map(|(k, v)| (k.trim().to_ascii_lowercase(), v.trim().to_owned()))
         .collect();
-    Ok((headers, &raw[end + 4..]))
+    let header = |name: &str| {
+        headers
+            .iter()
+            .find(|(k, _)| k == name)
+            .map(|(_, v)| v.as_str())
+    };
+    let body = &raw[end + 4..];
+    let body = match (header("transfer-encoding"), header("content-length")) {
+        (Some(te), _) if te.eq_ignore_ascii_case("chunked") => Cow::Owned(dechunk(body)?),
+        (Some(_), _) => return Err(HttpError::Malformed),
+        (None, Some(len)) => {
+            let len: usize = len.parse().map_err(|_| HttpError::Malformed)?;
+            if body.len() != len {
+                return Err(HttpError::Malformed);
+            }
+            Cow::Borrowed(body)
+        }
+        (None, None) => Cow::Borrowed(body),
+    };
+    Ok((headers, body))
+}
+
+/// Decode a chunked body (RFC 9112 §7.1). Chunk extensions and trailers
+/// are ignored; a missing final chunk is an error.
+fn dechunk(mut rest: &[u8]) -> Result<Vec<u8>, HttpError> {
+    let mut out = Vec::new();
+    loop {
+        let line_end = rest
+            .windows(2)
+            .position(|w| w == b"\r\n")
+            .ok_or(HttpError::Malformed)?;
+        let line = std::str::from_utf8(&rest[..line_end]).map_err(|_| HttpError::Malformed)?;
+        let hex = line.split(';').next().unwrap_or("").trim();
+        if hex.is_empty() || hex.len() > 8 || !hex.bytes().all(|b| b.is_ascii_hexdigit()) {
+            return Err(HttpError::Malformed);
+        }
+        let size = usize::from_str_radix(hex, 16).map_err(|_| HttpError::Malformed)?;
+        rest = &rest[line_end + 2..];
+        if size == 0 {
+            return Ok(out);
+        }
+        if out.len() + size > BODY_CAP {
+            return Err(HttpError::TooLarge);
+        }
+        if rest.len() < size + 2 || &rest[size..size + 2] != b"\r\n" {
+            return Err(HttpError::Malformed);
+        }
+        out.extend_from_slice(&rest[..size]);
+        rest = &rest[size + 2..];
+    }
 }
 
 /// Choose the API version: `min(server, MAX_API)`, rejecting servers older
@@ -319,7 +374,7 @@ mod tests {
     fn http() {
         let raw = b"HTTP/1.0 200 OK\r\nApi-Version: 1.54\r\nContent-Type: text/plain\r\n\r\nOK";
         let (h, body) = parse_response(raw).unwrap();
-        assert_eq!(body, b"OK");
+        assert_eq!(&*body, b"OK");
         assert_eq!(negotiate(&h).as_deref(), Some("v1.54"));
         assert_eq!(
             parse_response(b"HTTP/1.0 500 Oops\r\n\r\n"),
@@ -333,6 +388,26 @@ mod tests {
             parse_response(b"SSH-2.0\r\n\r\n"),
             Err(HttpError::Malformed)
         );
+        // OrbStack: HTTP/1.1 framing in reply to HTTP/1.0.
+        let sized = b"HTTP/1.1 200 OK\r\nApi-Version: 1.56\r\nContent-Length: 2\r\n\r\nOK";
+        assert_eq!(&*parse_response(sized).unwrap().1, b"OK");
+        let short = b"HTTP/1.1 200 OK\r\nContent-Length: 5\r\n\r\nOK";
+        assert_eq!(parse_response(short), Err(HttpError::Malformed));
+        let chunked = b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n4\r\n[{}]\r\n3;x=y\r\n,[]\r\n0\r\nTrailer: z\r\n\r\n";
+        assert_eq!(&*parse_response(chunked).unwrap().1, b"[{}],[]");
+        for bad in [
+            &b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n4\r\n[{}]\r\n"[..],
+            b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n9\r\n[{}]\r\n0\r\n\r\n",
+            b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n+4\r\n[{}]\r\n0\r\n\r\n",
+            b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\nffffffffff\r\n",
+            b"HTTP/1.1 200 OK\r\nTransfer-Encoding: gzip\r\n\r\nxx",
+        ] {
+            assert!(
+                parse_response(bad).is_err(),
+                "{}",
+                String::from_utf8_lossy(bad)
+            );
+        }
         let v = |s: &str| negotiate(&[("api-version".into(), s.into())]);
         assert_eq!(v("1.99").as_deref(), Some("v1.54"));
         assert_eq!(v("1.41").as_deref(), Some("v1.41"));
@@ -384,6 +459,28 @@ mod tests {
         let plain = cs.iter().find(|c| c.name == "plain-db").unwrap();
         assert!(!plain.running && plain.published.is_empty() && plain.compose.is_none());
         assert!(cs.iter().any(|c| c.name == "ccc"));
+    }
+
+    /// A real OrbStack reply to Forvi's request: HTTP/1.1, chunked.
+    const ORBSTACK_CHUNKED: &[u8] =
+        include_bytes!("../../tests/fixtures/engines/orbstack-chunked.http");
+
+    #[test]
+    fn orbstack_chunked_container_list() {
+        let (_, body) = parse_response(ORBSTACK_CHUNKED).unwrap();
+        let cs = parse_containers(&body, &|p| PathObs::Live(p.into())).unwrap();
+        assert_eq!(cs.len(), 15);
+        assert!(
+            cs.iter()
+                .all(|c| c.running && c.name.starts_with("forvi-probe-big-"))
+        );
+        // Losing the tail of the stream must fail, not shorten the list.
+        for cut in [ORBSTACK_CHUNKED.len() - 5, ORBSTACK_CHUNKED.len() / 2] {
+            assert!(
+                parse_response(&ORBSTACK_CHUNKED[..cut]).is_err(),
+                "cut at {cut}"
+            );
+        }
     }
 
     #[test]

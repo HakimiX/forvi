@@ -516,7 +516,7 @@ fn collect_docker(
         })
         .into_iter()
         .collect();
-    if engine.socket.is_some() && engine.peer.is_none() && !engine.stopped {
+    if engine.answered && engine.peer.is_none() {
         status = status.note("the process serving the Docker socket could not be identified");
     }
     let others = other_engines(
@@ -547,7 +547,8 @@ struct Engine {
     socket: Option<PathBuf>,
     /// Kernel-reported PID of the process that answered on `socket`.
     peer: Option<u32>,
-    stopped: bool,
+    /// The socket accepted the connection and returned bytes.
+    answered: bool,
 }
 
 /// The engine of the selected Docker context (architecture §7.6).
@@ -563,7 +564,7 @@ fn inspect_engine(
         status: CollectorStatus::new(CoverageState::Unavailable, required),
         socket: None,
         peer: None,
-        stopped: false,
+        answered: false,
     };
     let fail = |mut engine: Engine, note: &str| {
         engine.status = CollectorStatus::new(CoverageState::Unavailable, required).note(note);
@@ -599,7 +600,6 @@ fn inspect_engine(
     let ping = match get("/_ping", docker::HEADER_CAP + 64) {
         Ok(reply) => reply,
         Err(SocketError::Stopped) => {
-            engine.stopped = true;
             engine.status = CollectorStatus::new(CoverageState::Complete, required).note(
                 "engine stopped: no running containers (stopped containers were not inspected)",
             );
@@ -614,6 +614,7 @@ fn inspect_engine(
         Err(_) => return fail(engine, "the Docker engine did not respond"),
     };
     engine.peer = ping.peer;
+    engine.answered = !ping.raw.is_empty();
     if ping.raw.is_empty() {
         // Observed with Colima: its forwarder keeps the socket while the
         // engine inside the VM is down.
@@ -640,7 +641,7 @@ fn inspect_engine(
     };
     let containers = docker::parse_response(&raw)
         .ok()
-        .and_then(|(_, body)| docker::parse_containers(body, &PathObs::classify).ok());
+        .and_then(|(_, body)| docker::parse_containers(&body, &PathObs::classify).ok());
     match containers {
         Some(c) => {
             engine.containers = c;

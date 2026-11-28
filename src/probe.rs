@@ -92,8 +92,14 @@ impl Probe for SystemProbe {
         }
         stream.set_read_timeout(Some(remaining)).map_err(map)?;
         stream.set_write_timeout(Some(remaining)).map_err(map)?;
-        // Constant request line; `path` is built only from fixed strings.
-        write!(stream, "GET {path} HTTP/1.0\r\nHost: docker\r\n\r\n").map_err(map)?;
+        // Constant request; `path` is built only from fixed strings. The
+        // response is read to EOF, so ask for the connection to be closed
+        // explicitly: OrbStack keeps HTTP/1.0 connections open otherwise.
+        write!(
+            stream,
+            "GET {path} HTTP/1.0\r\nHost: docker\r\nConnection: close\r\n\r\n"
+        )
+        .map_err(map)?;
         let mut buf = Vec::new();
         stream
             .take(cap as u64 + 1)
