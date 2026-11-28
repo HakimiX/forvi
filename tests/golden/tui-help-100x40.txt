@@ -1,0 +1,40 @@
+ forvi  app  2 worktrees   ✖ 1 error                                                       ↻ 0s ago
+ checks ports web · database   probes git ✓  config ✓  env ✓  sockets ✓  docker ✓
+╭ 1 Worktrees 2 ───────────────────────────────────────────────────────────────────────────────────╮
+│   WORKTRE╭ Help ──────────────────────────────────────────────────────────────────────╮ING       │
+│▏✖ app ★  │                                                                            │          │
+│ ✖ app.aut│  NAVIGATE                                                                  │          │
+╰──────────│  ↑↓  k j           move selection, or scroll Details                       │──────────╯
+╭ 2 Finding│  PgUp PgDn  ^u ^d  move a page                                             │──────────╮
+│▌ ✖ Databa│  g  G  Home End    first / last                                            │          │
+│  ℹ Port n│  Tab  Shift-Tab    next / previous pane                                    │          │
+│  ℹ Port n│  1 2 3             jump to Worktrees, Findings, Details                    │          │
+╰──────────│  ⏎  → l            inspect the selection in Details                        │──────────╯
+╭ 3 Details│  ←  h  Esc         back from Details                                       │──────────╮
+│ ✖ ERROR  │  mouse             click selects, click again inspects, wheel scrolls      │          │
+│ DB_CROSS_│                                                                            │          │
+│ This work│  FINDINGS                                                                  │ test     │
+│ data will│  /                 filter by code, title, worktree or resource             │          │
+│          │  s                 cycle severity: all → warnings+ → errors                │          │
+│ Resource │  Esc               clear filters                                           │          │
+│ Worktrees│  r                 rescan now (also automatic every 5 s)                   │          │
+│ Expected │                                                                            │          │
+│ Observed │  WORKTREE STATES                                                           │          │
+│          │  ●   running something, no problems found                                  │          │
+│ EVIDENCE │  ○   nothing running, configuration has no conflicts                       │          │
+│   • DATAB│  ✖ ▲ has errors / warnings                                                 │          │
+│   • DATAB│  ◌   stale: directory missing or prunable                                  │          │
+│          │  ⊘   excluded from expectations                                            │          │
+│ WHAT TO D│  ★   primary worktree (holds .forvi.toml)                                  │          │
+│   → point│                                                                            │          │
+│          │  RUNNING COLUMN                                                            │          │
+│          │  N⇅  listening sockets started from the worktree                           │          │
+│          │  N▣  running containers of its Compose stacks                              │          │
+│          │                                                                            │          │
+│          │  Hold ⌥ Option (Terminal, iTerm2) or Shift to select text with the mouse.  │          │
+│          │                                                                            │          │
+│          ╰────────────────────────────────────────────────────────────────────────────╯          │
+│                                                                                                  │
+│                                                                                                  │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+ esc close help  q quit

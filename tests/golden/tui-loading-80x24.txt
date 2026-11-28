@@ -1,5 +1,16 @@
-┌ Forvi ───────────────────────────────────────────────────────────────────────┐
-│Scanning worktrees, ports, env files and containers…                          │
+ forvi
+
+╭ Forvi ───────────────────────────────────────────────────────────────────────╮
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│          ⠋ Scanning worktrees, listeners, env files and containers…          │
+│      Forvi only reads: it never changes files, processes or containers.      │
 │                                                                              │
 │                                                                              │
 │                                                                              │
@@ -9,16 +20,5 @@
 │                                                                              │
 │                                                                              │
 │                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-└──────────────────────────────────────────────────────────────────────────────┘
- ↑↓/jk navigate   Tab switch pane   / filter   r refresh   ? help   q quit
+╰──────────────────────────────────────────────────────────────────────────────╯
+ ↑↓ move  ⇥ pane  ⏎ inspect  / filter  s severity  r refresh  ? help  q quit

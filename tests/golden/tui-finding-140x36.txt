@@ -1,0 +1,36 @@
+ forvi  app  2 worktrees   ✖ 1 error                                                                                               ↻ 0s ago
+ checks ports web · database   probes git ✓  config ✓  env ✓  sockets ✓  docker ✓
+╭ 1 Worktrees 2 ────────────────────────────────────────────────────────────╮╭ 3 Details · DB_CROSS_WORKTREE ──────────────────────────────╮
+│   WORKTREE                        BRANCH                    RUNNING       ││ ✖ ERROR  Database shared across worktrees                   │
+│▏✖ app ★                           app                       idle          ││ DB_CROSS_WORKTREE  ·  confirmed                             │
+│ ✖ app.auth                        app.auth                  idle          ││ This worktree's database URL points at a database another   │
+╰───────────────────────────────────────────────────────────────────────────╯│ worktree uses; migrations and test data will collide.       │
+╭ 2 Findings ✖1 ℹ2 ─────────────────────────────────────────────────────────╮│                                                             │
+│▌ ✖ Database shared across worktrees db 5432/main  app, app.auth           ││ Resource  db:local:5432/main                                │
+│  ℹ Port not in use                  port 3000  app                        ││ Worktrees app, app.auth                                     │
+│  ℹ Port not in use                  port 3001  app.auth                   ││ Expected  a database not used by another worktree           │
+│                                                                           ││ Observed  localhost:5432/main                               │
+│                                                                           ││                                                             │
+│                                                                           ││ EVIDENCE                                                    │
+│                                                                           ││   • DATABASE_URL in .env:2 (app)                            │
+│                                                                           ││   • DATABASE_URL in .env:2 (app.auth)                       │
+│                                                                           ││                                                             │
+│                                                                           ││ WHAT TO DO                                                  │
+│                                                                           ││   → point each worktree's database URL at its own database  │
+│                                                                           ││     before starting the app                                 │
+│                                                                           ││                                                             │
+│                                                                           ││                                                             │
+│                                                                           ││                                                             │
+│                                                                           ││                                                             │
+│                                                                           ││                                                             │
+│                                                                           ││                                                             │
+│                                                                           ││                                                             │
+│                                                                           ││                                                             │
+│                                                                           ││                                                             │
+│                                                                           ││                                                             │
+│                                                                           ││                                                             │
+│                                                                           ││                                                             │
+│                                                                           ││                                                             │
+│                                                                           ││                                                             │
+╰───────────────────────────────────────────────────────────────────────────╯╰─────────────────────────────────────────────────────────────╯
+ ↑↓ move  ⇥ pane  ⏎ inspect  / filter  s severity  r refresh  ? help  q quit

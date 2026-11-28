@@ -5,7 +5,7 @@ use std::time::{Duration, Instant};
 use ratatui::Terminal;
 use ratatui::backend::TestBackend;
 
-use super::app::{App, Effect, Event, Input, Pane};
+use super::app::{App, Effect, Event, Input, Pane, SeverityFilter, Subject};
 use super::view;
 use crate::model::Code;
 use crate::report::Report;
@@ -74,6 +74,7 @@ fn auto_refresh_after_completion_and_blocked_collectors() {
 fn selection_survives_refresh_by_stable_key() {
     let mut app = loaded(true);
     let first = app.selected_finding.clone().unwrap();
+    app.update(Event::Input(Input::Focus(Pane::Findings)), Instant::now());
     app.update(Event::Input(Input::Down), Instant::now());
     let second = app.selected_finding.clone().unwrap();
     assert_ne!(first, second);
@@ -112,9 +113,152 @@ fn filter_help_tab_and_quit() {
     assert!(app.help);
     app.update(Event::Input(Input::Help), now);
     assert!(!app.help);
-    app.update(Event::Input(Input::Tab), now);
-    assert_eq!(app.focus, Pane::Worktrees);
+    assert_eq!(app.focus, Pane::Findings, "filtering focuses Findings");
+    app.update(Event::Input(Input::NextPane), now);
+    assert_eq!(app.focus, Pane::Details);
     assert_eq!(app.update(Event::Input(Input::Quit), now), Effect::Quit);
+}
+
+#[test]
+fn panes_cycle_and_details_follow_the_last_list() {
+    let mut app = loaded(true);
+    let now = Instant::now();
+    let input = |app: &mut App, i: Input| {
+        app.update(Event::Input(i), now);
+    };
+    assert_eq!(
+        (app.focus, app.subject),
+        (Pane::Worktrees, Subject::Worktree)
+    );
+    input(&mut app, Input::NextPane);
+    assert_eq!((app.focus, app.subject), (Pane::Findings, Subject::Finding));
+    input(&mut app, Input::NextPane);
+    assert_eq!(app.focus, Pane::Details);
+    input(&mut app, Input::NextPane);
+    assert_eq!(app.focus, Pane::Worktrees);
+    input(&mut app, Input::PrevPane);
+    assert_eq!(app.focus, Pane::Details);
+    assert_eq!(
+        app.subject,
+        Subject::Worktree,
+        "Details keeps the last subject"
+    );
+    input(&mut app, Input::Esc);
+    assert_eq!(
+        app.focus,
+        Pane::Worktrees,
+        "Esc returns to the subject's list"
+    );
+    input(&mut app, Input::Focus(Pane::Findings));
+    input(&mut app, Input::Enter);
+    assert_eq!((app.focus, app.subject), (Pane::Details, Subject::Finding));
+    input(&mut app, Input::Left);
+    assert_eq!(app.focus, Pane::Findings);
+    input(&mut app, Input::Bottom);
+    let last = app.visible_findings().last().unwrap().key();
+    assert_eq!(app.selected_finding, Some(last));
+    input(&mut app, Input::Top);
+    let first = app.visible_findings()[0].key();
+    assert_eq!(app.selected_finding, Some(first));
+}
+
+#[test]
+fn clicks_map_through_the_layout_to_rows() {
+    let mut app = loaded(true);
+    let area = ratatui::layout::Rect::new(0, 0, 140, 40);
+    let areas = view::layout(area, &app);
+    app.sync_viewport(view::viewport(&areas, &app));
+    let now = Instant::now();
+    // Second worktree row: border, column header, first row, second row.
+    let y = areas.worktrees.y + 3;
+    let click = view::click(&areas, &app, areas.worktrees.x + 4, y).unwrap();
+    assert_eq!(
+        click,
+        Input::Click {
+            pane: Pane::Worktrees,
+            row: Some(1)
+        }
+    );
+    app.update(Event::Input(click.clone()), now);
+    assert_eq!(app.selected_worktree.as_deref(), Some("app.auth"));
+    assert_eq!(app.focus, Pane::Worktrees);
+    app.update(Event::Input(click), now);
+    assert_eq!(
+        app.focus,
+        Pane::Details,
+        "clicking the selection inspects it"
+    );
+    // A finding row, then the empty space below the list.
+    let f = areas.findings;
+    let click = view::click(&areas, &app, f.x + 4, f.y + 2).unwrap();
+    app.update(Event::Input(click), now);
+    assert_eq!(app.focus, Pane::Findings);
+    assert_eq!(app.selected_finding_index(), Some(1));
+    assert_eq!(
+        view::click(&areas, &app, f.x + 4, f.y + f.height - 2),
+        Some(Input::Click {
+            pane: Pane::Findings,
+            row: None
+        })
+    );
+    // Footer hints are clickable.
+    let footer = areas.footer;
+    let hit = (footer.x..footer.x + footer.width)
+        .filter_map(|x| view::click(&areas, &app, x, footer.y))
+        .any(|i| i == Input::Help);
+    assert!(hit);
+}
+
+#[test]
+fn severity_filter_and_detail_scroll_clamp() {
+    let mut app = loaded(true);
+    let now = Instant::now();
+    let all = app.visible_findings().len();
+    app.update(Event::Input(Input::Severity), now);
+    assert_eq!(app.severity, SeverityFilter::Warnings);
+    app.update(Event::Input(Input::Severity), now);
+    assert!(
+        app.visible_findings()
+            .iter()
+            .all(|f| f.severity == crate::model::Severity::Error)
+    );
+    assert!(app.visible_findings().len() < all);
+    app.update(Event::Input(Input::Esc), now);
+    assert_eq!(app.severity, SeverityFilter::All);
+
+    let area = ratatui::layout::Rect::new(0, 0, 80, 24);
+    let areas = view::layout(area, &app);
+    let vp = view::viewport(&areas, &app);
+    app.sync_viewport(vp);
+    app.update(Event::Input(Input::Focus(Pane::Details)), now);
+    for _ in 0..500 {
+        app.update(Event::Input(Input::Down), now);
+    }
+    assert_eq!(
+        app.detail_scroll,
+        vp.details_content.saturating_sub(vp.details),
+        "scrolling stops at the last line"
+    );
+}
+
+#[test]
+fn zero_findings_never_reads_as_verified_without_checks() {
+    let mut r = crate::test_support::report(false);
+    r.findings.clear();
+    r.summary = Default::default();
+    let mut healthy = App::new();
+    healthy.update(Event::ScanDone(Ok(Arc::new(r.clone()))), Instant::now());
+    let out = render(&mut healthy, 120, 30);
+    assert!(out.contains("No isolation problems"), "{out}");
+    assert!(out.contains("✓ isolated"));
+
+    r.checks = Default::default();
+    let mut unconfigured = App::new();
+    unconfigured.update(Event::ScanDone(Ok(Arc::new(r))), Instant::now());
+    let out = render(&mut unconfigured, 120, 30);
+    assert!(out.contains("Nothing to verify yet"), "{out}");
+    assert!(out.contains("nothing configured to verify"));
+    assert!(!out.contains("✓ isolated"));
 }
 
 #[test]
@@ -126,9 +270,12 @@ fn failed_refresh_keeps_previous_snapshot() {
     assert_eq!(app.error.as_deref(), Some("boom"));
 }
 
-fn render(app: &App, w: u16, h: u16) -> String {
+/// Render one frame the way the event loop does: measure, sync, draw.
+fn render(app: &mut App, w: u16, h: u16) -> String {
     let mut term = Terminal::new(TestBackend::new(w, h)).unwrap();
-    let now = app.last_completed.unwrap_or_else(Instant::now);
+    let areas = view::layout(ratatui::layout::Rect::new(0, 0, w, h), app);
+    app.sync_viewport(view::viewport(&areas, app));
+    let now = app.last_completed.unwrap_or(app.born);
     term.draw(|f| view::render(f, app, now)).unwrap();
     let buf = term.backend().buffer().clone();
     let mut out = String::new();
@@ -158,15 +305,18 @@ fn golden(name: &str, actual: &str) {
 
 #[test]
 fn golden_layouts() {
-    golden("tui-loading-80x24.txt", &render(&App::new(), 80, 24));
+    golden("tui-loading-80x24.txt", &render(&mut App::new(), 80, 24));
     let mut app = loaded(true);
-    golden("tui-populated-120x40.txt", &render(&app, 120, 40));
+    golden("tui-populated-120x40.txt", &render(&mut app, 120, 40));
+    golden("tui-populated-100x30.txt", &render(&mut app, 100, 30));
+    app.update(Event::Input(Input::Focus(Pane::Findings)), Instant::now());
+    golden("tui-finding-140x36.txt", &render(&mut app, 140, 36));
     app.help = true;
-    golden("tui-help-80x24.txt", &render(&app, 80, 24));
+    golden("tui-help-100x40.txt", &render(&mut app, 100, 40));
     app.help = false;
     app.scanning = true;
-    golden("tui-refreshing-80x24.txt", &render(&app, 80, 24));
-    golden("tui-small-40x10.txt", &render(&app, 40, 10));
+    golden("tui-refreshing-80x24.txt", &render(&mut app, 80, 24));
+    golden("tui-small-40x10.txt", &render(&mut app, 40, 10));
 }
 
 #[test]

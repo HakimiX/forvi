@@ -1,0 +1,30 @@
+ forvi  app  2 worktrees   ✖ 1 error                                                       ↻ 0s ago
+ checks ports web · database   probes git ✓  config ✓  env ✓  sockets ✓  docker ✓
+╭ 1 Worktrees 2 ───────────────────────────────────────────────────────────────────────────────────╮
+│   WORKTREE                                     BRANCH                              RUNNING       │
+│▌✖ app ★                                        app                                 idle          │
+│ ✖ app.auth                                     app.auth                            idle          │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭ 2 Findings ✖1 ℹ2 ────────────────────────────────────────────────────────────────────────────────╮
+│▏ ✖ Database shared across worktrees db 5432/main  app, app.auth                                  │
+│  ℹ Port not in use                  port 3000  app                                               │
+│  ℹ Port not in use                  port 3001  app.auth                                          │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭ 3 Details · app 1–15/22 ─────────────────────────────────────────────────────────────────────────╮
+│ ✖ app  ★ primary                                                                                 │
+│ Branch    app  @ abc                                                                             │
+│ Path      /w/app                                                                                 │
+│ Status    ✖ 1 error                                                                              │
+│                                                                                                  │
+│ PORTS                                                                                            │
+│   web      3000  env  ○ not running                                                              │
+│                                                                                                  │
+│ LISTENING                                                                                        │
+│   nothing is listening from this worktree                                                        │
+│                                                                                                  │
+│ DATABASE                                                                                         │
+│   localhost:5432/main  ✖ shared with another worktree                                            │
+│   compared across worktrees' env files; never connected to                                       │
+│                                                                                                  │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+ ↑↓ move  ⇥ pane  ⏎ inspect  / filter  s severity  r refresh  ? help  q quit

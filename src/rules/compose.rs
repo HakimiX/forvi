@@ -129,6 +129,27 @@ pub fn check(ctx: &mut Ctx<'_>) {
         let Some(compose) = &c.compose else { continue };
         let project = &compose.project;
         if duplicated.contains(project) {
+            // The project finding explains it; still show where it runs.
+            if let Owner::Worktree { id, strong } = &ctx.attr.containers[i] {
+                ctx.resource(Resource {
+                    id: ResourceId::Container(c.name.clone()),
+                    state: if shared.contains(project) {
+                        ResourceState::Shared
+                    } else {
+                        ResourceState::Conflicting
+                    },
+                    owner: Some(id.clone()),
+                    confidence: if *strong {
+                        Confidence::Confirmed
+                    } else {
+                        Confidence::Inferred
+                    },
+                    detail: format!(
+                        "{project} ({})",
+                        if c.running { "running" } else { "stopped" }
+                    ),
+                });
+            }
             continue;
         }
         let claimants = ctx.res.project_claimants(project);

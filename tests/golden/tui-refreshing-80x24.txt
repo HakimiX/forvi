@@ -1,24 +1,24 @@
- FORVI   2 worktrees · 1 errors · 0 warnings · 0 unverified · complete · scanned
-┌ Worktrees ───────────────────────────────────────────────────────────────────┐
-│Worktree          Branch         Ports     Database      Compose      State   │
-│app               app            3000      main          -            ERROR   │
-│app.auth          app.auth       3001      main          -            ERROR   │
-└──────────────────────────────────────────────────────────────────────────────┘
-┌ Findings [1 errors / 0 warnings] ────────────────────────────────────────────┐
-│> ERROR DB_CROSS_WORKTREE        app, app.auth  db:local:5432/main            │
-│  INFO  PORT_IDLE                app  port:3000                               │
-│  INFO  PORT_IDLE                app.auth  port:3001                          │
+ forvi  app  2 worktrees   ✖ 1 error                               ⠋ refreshing
+ checks ports web · database   probes git ✓  config ✓  env ✓  sockets ✓  docker
+╭ 1 Worktrees 2 ───────────────────────────────────────────────────────────────╮
+│   WORKTREE                          BRANCH                     RUNNING       │
+│▏✖ app ★                             app                        idle          │
+│ ✖ app.auth                          app.auth                   idle          │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭ 2 Findings ✖1 ℹ2 ────────────────────────────────────────────────────────────╮
+│▌ ✖ Database shared across worktrees db 5432/main  app, app.auth              │
+│  ℹ Port not in use                  port 3000  app                           │
+│  ℹ Port not in use                  port 3001  app.auth                      │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭ 3 Details · DB_CROSS_WORKTREE 1–9/17 ────────────────────────────────────────╮
+│ ✖ ERROR  Database shared across worktrees                                    │
+│ DB_CROSS_WORKTREE  ·  confirmed                                              │
+│ This worktree's database URL points at a database another worktree uses;     │
+│ migrations and test data will collide.                                       │
 │                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-└──────────────────────────────────────────────────────────────────────────────┘
- Details ───────────────────────────────────────────────────────────────────────
-Expected: a database not used by another worktree
-Observed: localhost:5432/main
-Evidence: DATABASE_URL in .env:2 (app)
-Evidence: DATABASE_URL in .env:2 (app.auth)
-Confidence: Confirmed · Action: point each worktree's database URL at its own
-database before starting the app
- ↑↓/jk navigate   Tab switch pane   / filter   r refresh   ? help   q quit
+│ Resource  db:local:5432/main                                                 │
+│ Worktrees app, app.auth                                                      │
+│ Expected  a database not used by another worktree                            │
+│ Observed  localhost:5432/main                                                │
+╰──────────────────────────────────────────────────────────────────────────────╯
+ ↑↓ move  ⇥ pane  ⏎ inspect  / filter  s severity  r refresh  ? help  q quit
