@@ -14,6 +14,7 @@ use crate::model::ErrKind;
 
 pub const NETSTAT: &str = "/usr/sbin/netstat";
 pub const LSOF: &str = "/usr/sbin/lsof";
+pub const NETTOP: &str = "/usr/bin/nettop";
 
 const STDOUT_CAP: u64 = 4 << 20;
 const STDERR_CAP: u64 = 64 << 10;

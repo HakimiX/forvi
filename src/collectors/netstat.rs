@@ -20,6 +20,8 @@ pub struct RawListener {
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Parsed {
     pub listeners: Vec<RawListener>,
+    /// False when the output has no table header at all.
+    pub header: bool,
     /// False when the header has no recognisable PID column.
     pub pid_column: bool,
     /// LISTEN rows that could not be parsed.
@@ -50,7 +52,7 @@ pub fn parse(text: &str) -> Parsed {
             "tcp46" => Family::Tcp46,
             _ => continue,
         };
-        let Some((addr, port)) = parse_local(tokens[3]) else {
+        let Some((addr, port)) = parse_endpoint(tokens[3], '.') else {
             out.anomalies += 1;
             continue;
         };
@@ -69,12 +71,14 @@ pub fn parse(text: &str) -> Parsed {
             pid,
         });
     }
+    out.header = seen_header;
     out.pid_column = seen_header && pid_offset.is_some();
     out
 }
 
-fn parse_local(s: &str) -> Option<(Option<IpAddr>, u16)> {
-    let (addr, port) = s.rsplit_once('.')?;
+/// Split `addr<sep>port`; `*` and unspecified addresses mean any address.
+pub(crate) fn parse_endpoint(s: &str, sep: char) -> Option<(Option<IpAddr>, u16)> {
+    let (addr, port) = s.rsplit_once(sep)?;
     let port = port.parse::<u16>().ok().filter(|p| *p > 0)?;
     if addr == "*" {
         return Some((None, port));

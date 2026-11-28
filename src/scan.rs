@@ -6,9 +6,9 @@ use std::sync::{Arc, mpsc};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use crate::bounded;
-use crate::collectors::{docker, env, git, lsof, netstat};
+use crate::collectors::{docker, env, git, lsof, netstat, nettop};
 use crate::config::{self, Config, ConfigError};
-use crate::exec::{self, Cmd, ExecError, LSOF, NETSTAT};
+use crate::exec::{self, Cmd, ExecError, LSOF, NETSTAT, NETTOP};
 use crate::model::{
     CollectorStatus, Container, Coverage, CoverageState, DiskState, ErrKind, Holders, Listener,
     PathObs, Proc, ProcStatus, Worktree, WorktreeEnv, WorktreeId,
@@ -356,20 +356,17 @@ fn collect_ports(
     done: mpsc::Sender<()>,
 ) -> (Vec<Listener>, CollectorStatus) {
     let started = SystemTime::now();
-    let out = probe.run(&Cmd::new(NETSTAT).args(["-anvW", "-p", "tcp"]), deadline);
+    let result = socket_table(probe, deadline);
     let _ = done.send(());
-    let unavailable = |note: String| {
-        (
-            Vec::new(),
-            CollectorStatus::new(CoverageState::Unavailable, required).note(note),
-        )
+    let (parsed, source_note) = match result {
+        Ok(r) => r,
+        Err(note) => {
+            return (
+                Vec::new(),
+                CollectorStatus::new(CoverageState::Unavailable, required).note(note),
+            );
+        }
     };
-    let out = match out {
-        Ok(o) if o.status == Some(0) => o,
-        Ok(o) => return unavailable(format!("netstat exited with status {:?}", o.status)),
-        Err(e) => return unavailable(format!("netstat: {e}")),
-    };
-    let parsed = netstat::parse(&String::from_utf8_lossy(&out.stdout));
     let mut procs: BTreeMap<u32, Proc> = BTreeMap::new();
     for pid in parsed
         .listeners
@@ -392,6 +389,9 @@ fn collect_ports(
         .collect();
     listeners.sort_by_key(|l| (l.port, l.addr, l.family));
     let mut status = CollectorStatus::new(CoverageState::Complete, required);
+    if let Some(note) = source_note {
+        status = status.note(note);
+    }
     if !parsed.pid_column {
         status = CollectorStatus::new(CoverageState::Partial, required)
             .note("netstat output has no process column; ownership unavailable");
@@ -402,6 +402,45 @@ fn collect_ports(
         ));
     }
     (listeners, status)
+}
+
+/// The listening-socket table from netstat, or from nettop when netstat
+/// prints no table at all (macOS 27 hides the socket list from process trees
+/// that include a non-platform binary). The note records the fallback.
+fn socket_table(
+    probe: &dyn Probe,
+    deadline: Instant,
+) -> Result<(netstat::Parsed, Option<&'static str>), String> {
+    let out = match probe.run(&Cmd::new(NETSTAT).args(["-anvW", "-p", "tcp"]), deadline) {
+        Ok(o) if o.status == Some(0) => o,
+        Ok(o) => return Err(format!("netstat exited with status {:?}", o.status)),
+        Err(e) => return Err(format!("netstat: {e}")),
+    };
+    let parsed = netstat::parse(&String::from_utf8_lossy(&out.stdout));
+    if parsed.header {
+        return Ok((parsed, None));
+    }
+    let out = match probe.run(
+        &Cmd::new(NETTOP).args(["-L1", "-m", "tcp", "-n", "-J", "state"]),
+        deadline,
+    ) {
+        Ok(o) if o.status == Some(0) => o,
+        Ok(o) => {
+            return Err(format!(
+                "netstat printed no socket table; nettop exited with status {:?}",
+                o.status
+            ));
+        }
+        Err(e) => return Err(format!("netstat printed no socket table; nettop: {e}")),
+    };
+    let parsed = nettop::parse(&String::from_utf8_lossy(&out.stdout));
+    if !parsed.header {
+        return Err("netstat and nettop printed no socket table".into());
+    }
+    Ok((
+        parsed,
+        Some("socket table from nettop (netstat printed none)"),
+    ))
 }
 
 fn collect_env(worktrees: &[Worktree], config: &Config) -> BTreeMap<WorktreeId, WorktreeEnv> {
@@ -630,6 +669,51 @@ mod tests {
         ) -> Result<Vec<u8>, SocketError> {
             SystemProbe.unix_get(s, p, d, c)
         }
+    }
+
+    /// Delegates to the real system, but netstat prints nothing (macOS 27
+    /// behaviour for process trees with a non-platform binary).
+    struct EmptyNetstat;
+
+    impl Probe for EmptyNetstat {
+        fn run(&self, cmd: &Cmd, deadline: Instant) -> Result<crate::exec::Output, ExecError> {
+            if cmd.program == Path::new(NETSTAT) {
+                return Ok(crate::exec::Output {
+                    status: Some(0),
+                    stdout: Vec::new(),
+                    stderr: Vec::new(),
+                });
+            }
+            SystemProbe.run(cmd, deadline)
+        }
+        fn process(&self, pid: u32) -> ProcFacts {
+            SystemProbe.process(pid)
+        }
+        fn unix_get(
+            &self,
+            s: &Path,
+            p: &str,
+            d: Instant,
+            c: usize,
+        ) -> Result<Vec<u8>, SocketError> {
+            SystemProbe.unix_get(s, p, d, c)
+        }
+    }
+
+    #[test]
+    fn empty_netstat_falls_back_to_nettop() {
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = listener.local_addr().unwrap().port();
+        let (done, _rx) = mpsc::channel();
+        let deadline = Instant::now() + Duration::from_secs(5);
+        let (listeners, status) = collect_ports(&EmptyNetstat, deadline, true, done);
+        assert_eq!(status.state, CoverageState::Complete, "{:?}", status.notes);
+        assert!(status.notes.iter().any(|n| n.contains("nettop")));
+        let own = listeners
+            .iter()
+            .find(|l| l.port == port)
+            .expect("own listener");
+        assert_eq!(own.binder.as_ref().map(|p| p.pid), Some(std::process::id()));
     }
 
     fn repo(config: &str) -> tempfile::TempDir {

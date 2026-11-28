@@ -6,4 +6,5 @@ pub mod env;
 pub mod git;
 pub mod lsof;
 pub mod netstat;
+pub mod nettop;
 pub mod postgres;

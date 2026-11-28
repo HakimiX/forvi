@@ -2,11 +2,16 @@
 # Reproducible end-to-end benchmark (testing.md §8).
 #   scripts/bench.sh                    # 10 worktrees, 30 listeners, no Docker checks
 #   FORVI_BENCH_DOCKER=1 scripts/bench.sh   # + 30 disposable containers (forvi-bench-*)
+#   FORVI_BIN=/path/to/forvi scripts/bench.sh  # measure a prebuilt binary (no Rust needed)
 # Uses hyperfine when installed; otherwise a Perl high-resolution timer.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-cargo build --release --locked --manifest-path "$ROOT/Cargo.toml" >/dev/null
-BIN="$ROOT/target/release/forvi"
+if [ -n "${FORVI_BIN:-}" ]; then
+  BIN="$FORVI_BIN"
+else
+  cargo build --release --locked --manifest-path "$ROOT/Cargo.toml" >/dev/null
+  BIN="$ROOT/target/release/forvi"
+fi
 RUNS="${RUNS:-30}"
 WORK="$(mktemp -d)"
 PIDS=()
@@ -73,4 +78,4 @@ measure "scan" "$BIN" doctor --json
 /usr/bin/time -l "$BIN" doctor --json 2>"$WORK/time.txt" >/dev/null || true
 echo "peak RSS: $(awk '/maximum resident set size/ {printf "%.1f MiB", $1/1048576}' "$WORK/time.txt")"
 echo "exit status of scan: $("$BIN" doctor --json >/dev/null 2>&1; echo $?)"
-echo "binary: $(stat -f %z "$BIN") bytes (stripped release)"
+echo "binary: $(stat -f %z "$BIN") bytes (stripped release), $("$BIN" --version)"
