@@ -57,7 +57,7 @@ The [rule reference](docs/rules.md) lists all 22 codes.
 - **Evidence, not guesses.** Each finding shows what was expected, what was observed, where each value came from and how confident Forvi is. Unknown ownership stays unknown.
 - **Read-only and safe.** Forvi never modifies Git, files, containers or processes, and never connects to a database. It runs no repository scripts, and keeps credentials out of every output.
 - **For people and agents.** Use the live terminal dashboard, readable text, or versioned JSON with stable exit codes for CI and coding agents.
-- **Fast and small.** A full scan takes about 23 ms on an Apple M4, from a 2.5 MB native binary with no runtime dependencies.
+- **Fast and small.** A full scan takes 23 ms on an Apple M4, or under 100 ms with Docker installed, from a 2.5 MB native binary with no runtime dependencies.
 
 ## Install
 
