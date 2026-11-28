@@ -417,7 +417,7 @@ fn socket_table(
         Ok(o) => return Err(format!("netstat exited with status {:?}", o.status)),
         Err(e) => return Err(format!("netstat: {e}")),
     };
-    if netstat.header && netstat.anomalies == 0 {
+    if netstat.header && netstat.pid_column && netstat.anomalies == 0 {
         return Ok((netstat, None));
     }
     let nettop = probe
@@ -438,10 +438,12 @@ fn socket_table(
     match nettop {
         Some(p) if usable(&p) && (p.anomalies == 0 || !netstat.header) => Ok((
             p,
-            Some(if netstat.header {
-                "read with nettop (netstat table incomplete)"
-            } else {
+            Some(if !netstat.header {
                 "read with nettop (netstat table unavailable)"
+            } else if !netstat.pid_column {
+                "read with nettop (netstat shows no PIDs)"
+            } else {
+                "read with nettop (netstat table incomplete)"
             }),
         )),
         _ if netstat.header => Ok((netstat, None)),

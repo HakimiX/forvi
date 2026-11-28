@@ -228,9 +228,9 @@ The input is a borrowed `&str`; the output is `Result<DbTarget, Unverifiable>`.
 1. **netstat.**
    - Locate the header row. Take the first six whitespace columns of each row and keep `LISTEN` rows.
    - Local address: split at the last `.`; `*` is the wildcard.
-   - PID: the `:<digits>` suffix of the token at the header-derived offset of `process:pid`, counted from the right. Names come only from `proc_name` (review L1).
+   - PID: the token at the header-derived offset of `process:pid` (macOS 26 and later, `name:1234`, use the suffix after the last `:`) or `pid` (macOS 15, bare digits), counted from the right. Names come only from `proc_name` (review L1).
    - If the header lacks the PID column, keep the inventory with `binder: None` and set coverage to `partial(AttributionUnavailable)`.
-   - **nettop fallback.** When netstat prints no table, or rows it cannot parse, read the inventory from `nettop -L1 -m tcp -n -J state` instead, and record the fallback in the coverage note. Two observed cases trigger it:
+   - **nettop fallback.** When netstat prints no table, no PID column, or rows it cannot parse, read the inventory from `nettop -L1 -m tcp -n -J state` instead, and record the fallback in the coverage note. Two observed cases trigger it:
      - macOS 27 returns an empty `net.inet.tcp.pcblist_n` to process trees that include a non-platform binary, so netstat spawned by Forvi prints nothing. nettop reads kernel network statistics and still lists every listener with its PID.
      - netstat truncates long IPv6 link-local addresses even with `-W`.
      nettop rows are `tcp4 <addr>:<port><->…,<State>,` or `tcp6 <addr>.<port><->…,<State>,` under `name.pid,,` process lines. Fields are unquoted, so a process line is recognised only by its `.pid,,` suffix, and any unrecognised line resets the PID so a listener is never attributed to the previous process. Dual-stack sockets appear as `tcp6`. nettop prints its header even when it sees nothing, so a fallback with no flows, or with fewer listeners than netstat saw, is not used: the scan stays `partial` or `unavailable`.
@@ -410,7 +410,7 @@ A worktree is **active** when it owns at least one listener or running container
 | L2 | Env verification checks the declared files, not what a running process loaded (shell, direnv, mise, process managers). |
 | L3 | All loopback hosts normalise to one identity, although `localhost` (`::1`) and `127.0.0.1` can reach different servers (E5). |
 | L4 | Stopped containers' intended port bindings are not inspected (D5). While the engine is stopped, stopped-container orphans are invisible. |
-| L5 | Listener collection is verified on macOS 26.4 (netstat) and 27.2 (nettop fallback, §7.5). Other versions rely on header-driven parsing and the CI contract test. nettop reports dual-stack sockets as `tcp6`. |
+| L5 | Listener collection is verified on macOS 15.8 and 26.4 (netstat) and 27.2 (nettop fallback, §7.5). Other versions rely on header-driven parsing and the CI contract test. nettop reports dual-stack sockets as `tcp6`. |
 | L6 | Schema-level DB isolation (`?options=-csearch_path`, Prisma `?schema=`) is not modelled. Declare such databases shared. |
 | L7 | Podman Compose labels (`io.podman.compose.*`) and host-networked containers are not recognised. |
 | L8 | Leftover detection covers *listening* processes only. |

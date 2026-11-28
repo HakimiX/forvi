@@ -50,12 +50,13 @@ pub fn canonicalize_declared(path: &Path) -> PathBuf {
 }
 
 /// Map macOS's fixed system aliases to their targets (`/tmp/x` →
-/// `/private/tmp/x`, likewise `/var` and `/etc`), then normalise lexically.
-/// Other symlinks are never followed.
+/// `/private/tmp/x`, likewise `/var` and `/etc`) where the alias really points
+/// there, then normalise lexically. Other symlinks are never followed.
 pub fn resolve_system_aliases(path: &Path) -> PathBuf {
     let path = lexical_normalize(path);
     for alias in ["/tmp", "/var", "/etc"] {
-        if path.starts_with(alias) {
+        let target = Path::new("/private").join(&alias[1..]);
+        if path.starts_with(alias) && std::fs::canonicalize(alias).is_ok_and(|c| c == target) {
             return Path::new("/private").join(path.strip_prefix("/").unwrap_or(&path));
         }
     }
@@ -99,14 +100,21 @@ mod tests {
 
     #[test]
     fn deleted_paths_resolve_system_aliases_only() {
-        assert_eq!(
-            resolve_system_aliases(Path::new("/tmp/demo/./gone")),
-            PathBuf::from("/private/tmp/demo/gone")
-        );
-        assert_eq!(
-            resolve_system_aliases(Path::new("/var/folders/x")),
-            PathBuf::from("/private/var/folders/x")
-        );
+        if cfg!(target_os = "macos") {
+            assert_eq!(
+                resolve_system_aliases(Path::new("/tmp/demo/./gone")),
+                PathBuf::from("/private/tmp/demo/gone")
+            );
+            assert_eq!(
+                resolve_system_aliases(Path::new("/var/folders/x")),
+                PathBuf::from("/private/var/folders/x")
+            );
+        } else {
+            assert_eq!(
+                resolve_system_aliases(Path::new("/tmp/demo/gone")),
+                PathBuf::from("/tmp/demo/gone")
+            );
+        }
         assert_eq!(
             resolve_system_aliases(Path::new("/tmpfoo/x")),
             PathBuf::from("/tmpfoo/x")

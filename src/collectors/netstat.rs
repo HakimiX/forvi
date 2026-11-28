@@ -40,7 +40,7 @@ pub fn parse(text: &str) -> Parsed {
             let tokens: Vec<&str> = line.split_whitespace().collect();
             pid_offset = tokens
                 .iter()
-                .position(|t| *t == "process:pid")
+                .position(|t| *t == "process:pid" || *t == "pid")
                 .map(|i| tokens.len() - 1 - i);
             continue;
         }
@@ -63,7 +63,9 @@ pub fn parse(text: &str) -> Parsed {
             if idx < 6 {
                 return None;
             }
-            let (_, digits) = tokens[idx].rsplit_once(':')?;
+            // `name:1234` (macOS 26 and later) or a bare `1234` (macOS 15).
+            let token = tokens[idx];
+            let digits = token.rsplit_once(':').map_or(token, |(_, d)| d);
             digits.parse::<u32>().ok().filter(|p| *p > 0)
         });
         out.listeners.push(RawListener {
@@ -126,6 +128,21 @@ mod tests {
             p.listeners.iter().all(|l| l.port != 62000),
             "established rows skipped"
         );
+    }
+
+    #[test]
+    fn macos15_pid_epid_layout() {
+        let text = "Active Internet connections (including servers)
+Proto Recv-Q Send-Q  Local Address          Foreign Address        (state)          rxbytes      txbytes  rhiwat  shiwat    pid   epid state  options           gencnt    flags   flags1 usecnt rtncnt fltrs
+tcp4       0      0  127.0.0.1.47001        *.*                    LISTEN                 0            0  131072  131072  11143      0 00100 00000106 000000000000ab12 00000000 00000800      1      0 000001
+tcp46      0      0  *.47002                *.*                    LISTEN                 0            0  131072  131072    517      0 00100 00000106 000000000000ab13 00000000 00000800      1      0 000001
+";
+        let p = parse(text);
+        assert!(p.pid_column);
+        assert_eq!(p.anomalies, 0);
+        assert_eq!(p.listeners[0].pid, Some(11143));
+        assert_eq!(p.listeners[1].pid, Some(517));
+        assert_eq!(p.listeners[1].addr, None);
     }
 
     #[test]
