@@ -50,6 +50,31 @@ pub struct Summary {
     pub unverified: usize,
 }
 
+/// What the configuration asks Forvi to verify. With nothing declared, a
+/// clean report proves nothing about isolation.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize)]
+#[cfg_attr(test, derive(schemars::JsonSchema))]
+pub struct Checks {
+    /// Names of the declared `[[ports]]` entries.
+    pub ports: Vec<String>,
+    pub database: bool,
+    pub compose: bool,
+}
+
+impl Checks {
+    pub fn from_config(c: &crate::config::Config) -> Self {
+        Self {
+            ports: c.ports.iter().map(|p| p.name.clone()).collect(),
+            database: c.database.is_some() || c.pins.iter().any(|p| p.database.is_some()),
+            compose: c.compose_enabled(),
+        }
+    }
+
+    pub fn any(&self) -> bool {
+        !self.ports.is_empty() || self.database || self.compose
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 #[cfg_attr(test, derive(schemars::JsonSchema))]
 pub struct PortValue {
@@ -89,6 +114,7 @@ pub struct Report {
     pub generated_at: u64,
     pub strict: bool,
     pub summary: Summary,
+    pub checks: Checks,
     pub coverage: Coverage,
     pub worktrees: Vec<WorktreeRow>,
     pub resources: Vec<Resource>,
@@ -197,6 +223,7 @@ pub fn build(snap: &Snapshot, strict: bool, generated_at: u64) -> Report {
         generated_at,
         strict,
         summary,
+        checks: Checks::from_config(&snap.config),
         coverage: snap.coverage.clone(),
         worktrees,
         resources: eval.resources,

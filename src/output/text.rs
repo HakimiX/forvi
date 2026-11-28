@@ -3,7 +3,9 @@
 use std::fmt::Write;
 
 use super::sanitize::line;
-use crate::model::{CoverageState, Evidence, Finding, PathObs, Proc, ProcStatus, Severity};
+use crate::model::{
+    CoverageState, EnvFileState, Evidence, Finding, PathObs, Proc, ProcStatus, Severity,
+};
 use crate::report::Report;
 use crate::scan::FatalError;
 
@@ -75,6 +77,12 @@ pub fn report(r: &Report, color: bool) -> String {
         })
         .collect();
     let _ = writeln!(out, "Coverage: {}", coverage.join(" · "));
+    if !r.checks.any() {
+        let _ = writeln!(
+            out,
+            "Note: no isolation checks are configured. Declare [[ports]], [database] or [compose] in .forvi.toml; until then a clean report verifies nothing."
+        );
+    }
     if r.status == crate::report::Status::Pass && s.unverified > 0 {
         let _ = writeln!(
             out,
@@ -208,10 +216,24 @@ pub fn evidence(ev: &Evidence) -> String {
             worktree,
             file,
             state,
-        } => format!("{worktree}/{file}: {state:?}"),
+        } => {
+            let what = match state {
+                EnvFileState::Absent => "absent".to_owned(),
+                EnvFileState::Read { .. } => "read".to_owned(),
+                EnvFileState::Outside { .. } => "links outside the worktree (not read)".to_owned(),
+                EnvFileState::Rejected { reason } => format!("not read: {}", reason.describe()),
+            };
+            format!("{worktree}/{file}: {what}")
+        }
         Evidence::Association { reason, .. } => format!("repository evidence: {reason}"),
         Evidence::Collector { name, state, notes } => {
-            format!("collector {name} {state:?}: {}", notes.join("; "))
+            let state = match state {
+                CoverageState::Complete => "complete",
+                CoverageState::Partial => "partial",
+                CoverageState::Unavailable => "unavailable",
+                CoverageState::NotApplicable => "n/a",
+            };
+            format!("collector {name} {state}: {}", notes.join("; "))
         }
     }
 }

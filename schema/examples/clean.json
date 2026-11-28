@@ -10,6 +10,13 @@
     "infos": 2,
     "unverified": 0
   },
+  "checks": {
+    "ports": [
+      "web"
+    ],
+    "database": true,
+    "compose": false
+  },
   "coverage": {
     "git": {
       "state": "complete",

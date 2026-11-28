@@ -298,6 +298,28 @@ fn own_listener_clears_and_marks_active() {
 }
 
 #[test]
+fn undeclared_listeners_are_attributed_resources() {
+    let mut s = clean();
+    // Port 4999 is in no worktree's env: still shown as app.auth's server.
+    s.listeners.push(listener(
+        4999,
+        Some(proc_in(7, live("/w/app.auth/services/api"))),
+        Holders::NotChecked,
+    ));
+    let e = evaluate(&s);
+    let r = e
+        .resources
+        .iter()
+        .find(|r| r.id.to_string() == "listener:127.0.0.1:4999")
+        .expect("listener resource");
+    assert_eq!(r.owner, Some(WorktreeId("app.auth".into())));
+    assert_eq!(r.state, ResourceState::Owned);
+    assert_eq!(r.confidence, Confidence::Inferred, "holder not confirmed");
+    assert!(r.detail.contains("PID 7"), "{}", r.detail);
+    assert!(e.findings.iter().all(|f| f.severity == Severity::Info));
+}
+
+#[test]
 fn unknown_owner_for_other_users_and_dead_binders() {
     for status in [ProcStatus::Denied, ProcStatus::Exited, ProcStatus::Reused] {
         let mut s = clean();

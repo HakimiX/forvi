@@ -4,7 +4,8 @@ use std::collections::BTreeMap;
 
 use super::Ctx;
 use crate::model::{
-    Code, Confidence, EnvFileState, Evidence, FileId, Finding, ResourceId, Val, WorktreeId,
+    Code, Confidence, EnvFileState, Evidence, FileId, Finding, ResourceId, Unverifiable, Val,
+    WorktreeId,
 };
 
 pub fn check(ctx: &mut Ctx<'_>) {
@@ -155,7 +156,20 @@ pub fn check(ctx: &mut Ctx<'_>) {
         }
         f.suggestion = match u.reason {
             None => format!("set {} in the worktree's env file", u.key),
-            Some(_) => format!("write {} as a literal value", u.key),
+            Some(Unverifiable::Interpolation) => format!("write {} as a literal value", u.key),
+            Some(Unverifiable::OutsideWorktree) => format!(
+                "replace the linked env file with a regular file in this worktree so {} can be verified",
+                u.key
+            ),
+            Some(
+                Unverifiable::FileTooLarge
+                | Unverifiable::NotRegularFile
+                | Unverifiable::Unreadable,
+            ) => format!(
+                "make the env file holding {} a readable regular file",
+                u.key
+            ),
+            Some(reason) => format!("fix {}: its value {}", u.key, reason.describe()),
         };
         ctx.push_unverified(f, &u.worktree);
     }

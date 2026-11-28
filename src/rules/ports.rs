@@ -7,8 +7,8 @@ use super::Ctx;
 use super::attribution::Owner;
 use super::resolve::PortClaim;
 use crate::model::{
-    Code, Confidence, CoverageState, Evidence, Finding, Holders, Listener, Resource, ResourceId,
-    ResourceState, Val, WorktreeId,
+    Code, Confidence, CoverageState, Evidence, Finding, Holders, Listener, PathObs, Proc, Resource,
+    ResourceId, ResourceState, Val, WorktreeId,
 };
 
 pub fn check(ctx: &mut Ctx<'_>) {
@@ -157,6 +157,35 @@ pub fn check(ctx: &mut Ctx<'_>) {
             detail: assoc.reason.clone(),
         });
     }
+
+    // Every listener attributed to a live worktree, declared or not, so a
+    // worktree's running servers are visible even without a port claim.
+    for (i, l) in ctx.snap.listeners.iter().enumerate() {
+        let Owner::Worktree { id, strong } = &ctx.attr.listeners[i] else {
+            continue;
+        };
+        let detail = match (ctx.attr.joined[i], process(l)) {
+            (Some(ci), _) => format!("container {}", ctx.snap.containers[ci].name),
+            (None, Some(p)) => {
+                format!("{} (PID {})", p.name.as_deref().unwrap_or("process"), p.pid)
+            }
+            (None, None) => "process unknown".into(),
+        };
+        ctx.resource(Resource {
+            id: ResourceId::Listener {
+                addr: l.addr_label(),
+                port: l.port,
+            },
+            state: ResourceState::Owned,
+            owner: Some(id.clone()),
+            confidence: if *strong {
+                Confidence::Confirmed
+            } else {
+                Confidence::Inferred
+            },
+            detail,
+        });
+    }
 }
 
 fn ownership_finding(
@@ -230,12 +259,34 @@ fn ownership_finding(
         Code::PortOwnerSuspected => {
             format!("check which worktree's process is serving port {}", l.port)
         }
-        _ => format!(
-            "identify the process on port {} (it may belong to another user or a system service)",
-            l.port
-        ),
+        _ => match process(l) {
+            Some(
+                p @ Proc {
+                    cwd: Some(PathObs::Live(cwd)),
+                    ..
+                },
+            ) => format!(
+                "port {} is held by {} (PID {}) running from {}, outside this repository's worktrees; stop it or give this worktree another port",
+                l.port,
+                p.name.as_deref().unwrap_or("a process"),
+                p.pid,
+                cwd.display()
+            ),
+            _ => format!(
+                "identify the process on port {} (it may belong to another user or a system service)",
+                l.port
+            ),
+        },
     };
     f
+}
+
+/// The process serving a listener: a confirmed holder, else the binder.
+fn process(l: &Listener) -> Option<&Proc> {
+    match &l.holders {
+        Holders::Confirmed(procs) if !procs.is_empty() => procs.first(),
+        _ => l.binder.as_ref(),
+    }
 }
 
 pub fn listener_evidence(l: &Listener) -> Vec<Evidence> {

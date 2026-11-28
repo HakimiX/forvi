@@ -3,6 +3,9 @@
   "title": "Report",
   "type": "object",
   "properties": {
+    "checks": {
+      "$ref": "#/$defs/Checks"
+    },
     "coverage": {
       "$ref": "#/$defs/Coverage"
     },
@@ -51,12 +54,37 @@
     "generated_at",
     "strict",
     "summary",
+    "checks",
     "coverage",
     "worktrees",
     "resources",
     "findings"
   ],
   "$defs": {
+    "Checks": {
+      "description": "What the configuration asks Forvi to verify. With nothing declared, a\nclean report proves nothing about isolation.",
+      "type": "object",
+      "properties": {
+        "compose": {
+          "type": "boolean"
+        },
+        "database": {
+          "type": "boolean"
+        },
+        "ports": {
+          "description": "Names of the declared `[[ports]]` entries.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "ports",
+        "database",
+        "compose"
+      ]
+    },
     "Code": {
       "description": "Stable rule codes (PRD §6).",
       "type": "string",
