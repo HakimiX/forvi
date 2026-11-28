@@ -1,6 +1,6 @@
 # Forvi — Roadmap
 
-**Status:** Phases 1–4 complete; Phase 5 locally complete, awaiting external verification (see tracker) · Design: [`architecture.md`](architecture.md) · Test criteria: [`testing.md`](testing.md)
+**Status:** Phases 1–4 complete; Phase 5 locally complete, `v0.1.0-rc.1` prepared (see the release checklist) · Design: [`architecture.md`](architecture.md) · Test criteria: [`testing.md`](testing.md)
 
 Each phase ends with working code, passing quality gates (testing §9) and focused local commits. Scope is PRD v1.1; nothing beyond it is pulled forward.
 
@@ -15,7 +15,7 @@ Legend: ☐ todo · ◐ in progress · ☑ done · ⊘ blocked
 | 2 | Env, PostgreSQL, ports, attribution, rules | ☑ |
 | 3 | Docker, report, CLI and JSON | ☑ |
 | 4 | TUI | ☑ |
-| 5 | E2E, hardening, benchmarks, release | ◐ |
+| 5 | E2E, hardening, benchmarks, release | ◐ locally complete; release needs push and tag |
 
 ## 2. Tasks
 
@@ -83,30 +83,42 @@ Size: S ≤ ½ day · M ≈ 1 day · L ≈ 2 days. Acceptance criteria refer to 
 | --- | --- | --- | --- | --- | --- |
 | 5.1 | `tests/e2e_demo.rs` | 3.7, 4.4 | L | Six steps pass | ☑ all six steps pass on Docker Desktop (research host) |
 | 5.2 | Canary sweep; property tests at 10k cases | 5.1 | S | Zero hits | ☑ canary assertions in it, e2e and prop; P1–P6 pass at 10k cases |
-| 5.3 | Benchmarks and `docs/benchmarks.md` (testing §8), measured on the M4 reference host | 3.6 | M | All metrics recorded; misses documented | ◐ research host done (`docs/benchmarks.md`); M4 reference host pending |
+| 5.3 | Benchmarks and `docs/benchmarks.md` (testing §8), measured on the M4 reference host | 3.6 | M | All metrics recorded; misses documented | ☑ two M4 / 16 GB Mac minis (macOS 27.2); every target met |
 | 5.4 | LTO and codegen evaluation | 5.3 | S | Decision recorded with numbers | ☑ LTO not adopted (−24 % size, no latency gain) |
-| 5.5 | README: install (`cargo install`, Homebrew tap planned), quickstart, configuration, rule reference, limitations | 3.6 | M | Five-minute dry run by a non-author | ◐ written, quickstart verified by the author; non-author dry run pending |
-| 5.6 | Release workflow: arm64 binary and checksums | 1.2 | M | Tagged pre-release produces verified artifacts | ◐ hardened (tag/version check, arm64 and checksum verification, pinned actions, draft release); packaging steps dry-run locally; needs a pushed tag |
-| 5.7 | Terminal recording | 5.1 | S | Linked from the README | ☐ needs a human-recorded session |
-| 5.8 | Final audit and v1.0.0 tag | 5.1–5.7 | S | PRD §13 met | ◐ local audit done (MSRV 1.88, `cargo deny`, code review fixes); tag awaits 5.3, 5.5, 5.6 and 5.7 |
+| 5.5 | README: install, quickstart, examples, architecture, performance, limitations | 3.6 | M | Five-minute dry run by a non-author | ◐ README and reference docs done; install and quickstart verified in a clean environment by the author; non-author dry run pending |
+| 5.6 | Release workflow: arm64 binary and checksums | 1.2 | M | Tagged pre-release produces verified artifacts | ◐ tag/version check, release-notes check, arm64 and checksum verification, pinned actions, draft release; packaging reproduced locally; needs a pushed tag |
+| 5.7 | Terminal recording | 5.1 | S | Linked from the README | ☑ animated SVG recorded from `scripts/demo.sh` with `scripts/render_terminal.py` |
+| 5.8 | Final audit and `v0.1.0` | 5.1–5.7 | S | PRD §13 met | ◐ `v0.1.0-rc.1` prepared locally; `v0.1.0` follows a green CI run and a verified release candidate |
+
+Release plan: `v0.1.0-rc.1` exercises the pipeline as a GitHub pre-release; `v0.1.0` is the first stable release. A 1.0 release, which commits to the configuration and JSON contracts, waits for real-world feedback.
 
 ### Phase 5 — Release checklist
 
 Done locally:
-- [x] Full suite, Docker integration and E2E demo pass; clippy and fmt clean.
-- [x] Rust 1.88: all targets build and the full test suite passes (isolated toolchain).
-- [x] Linux pure-module job reproduced in `rust:1.88-slim` (77 tests).
-- [x] `cargo deny check`: advisories, bans, licences and sources ok (duplicate-version warnings only).
-- [x] Workflows pass `actionlint`.
-- [x] Release packaging steps dry-run locally.
+- [x] Full suite (123 tests in the default run, the Docker suites opt-in), Docker integration and E2E demo pass; clippy, fmt and `cargo deny` clean.
+- [x] Rust 1.88: all targets build and the library tests pass (isolated toolchain); Linux pure-module job reproduced in `rust:1.88-slim`.
+- [x] Workflows pass `actionlint`; release packaging and checksum verification reproduced locally.
+- [x] Reference benchmarks on Apple M4 / 16 GB (`docs/benchmarks.md`).
+- [x] Clean-environment install: release tarball (checksum, install, quickstart) with an empty `HOME`, and `cargo install --git` with an empty `CARGO_HOME`.
+- [x] Real terminal recording, banner and social preview (`docs/assets/`).
+- [x] Repository audit: no secrets in the tree or history; machine-specific paths removed from fixtures.
+- [x] Fixed before release: netstat prints no table on macOS 27 (nettop fallback), truncated IPv6 rows, symlinked deleted paths missing orphan containers, truncated TUI database column.
 
 Needs external action:
+- [ ] Decide on commit authorship before the first push (local commits use a work email address).
 - [ ] Push `main` and confirm the CI matrix (macOS 14, 15, latest; MSRV; Linux; deny) is green.
-- [ ] Measure benchmarks on the M4 / 16 GB reference host (`scripts/bench.sh`, with and without `FORVI_BENCH_DOCKER=1`) and update `docs/benchmarks.md`.
+- [ ] Set the repository description, topics and social preview (below).
+- [ ] Push tag `v0.1.0-rc.1`, verify the draft pre-release artifacts and checksum, then publish it.
 - [ ] Have a non-author follow the README quickstart in under five minutes.
-- [ ] Manual OrbStack and Colima check (risk R4).
-- [ ] Record the terminal demo and link it from the README.
-- [ ] Decide the release version, push a pre-release tag, verify the draft release artifacts and checksum, then publish.
+- [ ] OrbStack and Colima check (risk R4); not installed on any available host.
+- [ ] Bump to `0.1.0`, move the changelog entry, add `docs/releases/v0.1.0.md`, tag and publish.
+
+Repository metadata:
+- Description: `Detect problems in development environments with multiple worktrees and AI agents: ports, databases and Docker Compose stacks.`
+- Topics: `git`, `git-worktree`, `worktree`, `developer-tools`, `cli`, `tui`, `rust`, `macos`, `docker`, `docker-compose`, `postgresql`, `ai-agents`, `coding-agents`
+- Social preview: `docs/assets/social-preview.png`
+
+After the first release: Homebrew tap, Worktrunk integration, Intel macOS and Linux probes.
 
 ## 3. Critical path and estimate
 
