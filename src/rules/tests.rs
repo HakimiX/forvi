@@ -419,6 +419,60 @@ fn port_config_mismatch_from_pin() {
 }
 
 #[test]
+fn pinned_port_needs_no_env_value() {
+    let cfg = format!("{CFG}\n[[pin]]\npath = \".\"\nports = {{ web = 3000 }}\n");
+    let mut s = clean();
+    s.config = config::parse(&cfg, &Path::new(BASE).join("app")).unwrap();
+    let app = WorktreeId("app".into());
+    s.env
+        .get_mut(&app)
+        .unwrap()
+        .ports
+        .insert("web".into(), Observed::Missing);
+    let e = evaluate(&s);
+    assert!(
+        !e.findings
+            .iter()
+            .any(|f| f.code == Code::ConfigValueUnverified && f.worktree_ids == vec![app.clone()]),
+        "the pin supplies the port"
+    );
+    assert!(
+        e.resolution
+            .get(&app)
+            .unwrap()
+            .ports
+            .iter()
+            .any(|p| p.port == 3000)
+    );
+    // A fully pinned worktree needs no env file at all.
+    let cfg_db = format!(
+        "{CFG}\n[[pin]]\npath = \".\"\nports = {{ web = 3000 }}\ndatabase = {{ host = \"localhost\", port = 5432, name = \"app_main\" }}\ncompose_project = \"app-main\"\n"
+    );
+    s.config = config::parse(&cfg_db, &Path::new(BASE).join("app")).unwrap();
+    let bare = s.env.get_mut(&app).unwrap();
+    bare.files.clear();
+    bare.ports.insert("web".into(), Observed::Missing);
+    bare.database = Some(Observed::Missing);
+    bare.compose_project = Some(Observed::Missing);
+    let e = evaluate(&s);
+    assert!(
+        !e.findings
+            .iter()
+            .any(|f| f.code == Code::ConfigValueUnverified && f.worktree_ids == vec![app.clone()]),
+        "{:?}",
+        e.findings
+    );
+    // Without the pin, the missing value is reported.
+    s.config = config::parse(CFG, &Path::new(BASE).join("app")).unwrap();
+    assert!(
+        evaluate(&s)
+            .findings
+            .iter()
+            .any(|f| f.code == Code::ConfigValueUnverified)
+    );
+}
+
+#[test]
 fn bind_semantics() {
     let cfg = CFG.replace("env = \"PORT\"", "env = \"PORT\"\nbind = \"127.0.0.2\"");
     let mut s = clean();

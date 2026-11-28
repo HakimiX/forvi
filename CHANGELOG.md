@@ -2,6 +2,12 @@
 
 All notable changes are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/). Before 1.0, minor versions may change the configuration or JSON schema; such changes will be called out here.
 
+## [Unreleased]
+
+### Fixed
+
+- **A pin now satisfies a missing env value for ports and the database**, as it already did for the Compose project. A worktree whose values all come from its pin no longer needs an env file: it got "not set" or "none of .env exists" warnings, and when it was running something the scan was reported incomplete (exit 3).
+
 ## [0.3.0] — 2026-11-28
 
 A dashboard that can be used without reading the documentation. The JSON report gains a `checks` object and more `resources` entries; both are additive and `schema_version` stays 1.

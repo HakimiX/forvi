@@ -134,6 +134,8 @@ pub fn resolve(snap: &Snapshot) -> Resolution {
             });
             if let (Some(key), Some(obs)) = (&spec.env, observed) {
                 match obs {
+                    // A pin supplies the value, as it does for Compose.
+                    Observed::Missing if pinned.is_some() => {}
                     Observed::Missing => note(key, None, None),
                     Observed::Unverified { reason, source } => {
                         note(key, Some(*reason), source.clone())
@@ -187,10 +189,11 @@ pub fn resolve(snap: &Snapshot) -> Resolution {
                 Some(Observed::Value { value, source }) => {
                     claims.db_env = Some((value.clone(), source.clone()))
                 }
-                Some(Observed::Missing) | None => note(key, None, None),
+                Some(Observed::Missing) | None if pinned.is_none() => note(key, None, None),
                 Some(Observed::Unverified { reason, source }) => {
                     note(key, Some(*reason), source.clone())
                 }
+                Some(Observed::Missing) | None => {}
             }
             claims.db_pin = pinned.clone();
             claims.database = match (pinned, &claims.db_env) {
@@ -261,7 +264,10 @@ pub fn resolve(snap: &Snapshot) -> Resolution {
         }
 
         if cfg.declares_env_keys() && !env.any_file_present() {
-            out.no_env_files.push(wt.id.clone());
+            // Pins may supply every value; then no file is needed.
+            if !unresolved.is_empty() {
+                out.no_env_files.push(wt.id.clone());
+            }
         } else {
             out.unresolved.extend(unresolved);
         }
