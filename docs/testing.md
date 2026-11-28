@@ -23,7 +23,7 @@
 | Schema | unit test in `output/json.rs` | yes | `schemars` (dev-only) regenerates and compares `schema/report-v1.schema.json` |
 | Deadline | unit tests in `scan.rs` (a probe that blocks past the deadline) | yes | std |
 | Integration (Git, env, ports, CLI, X3, X5, `PATH` hijack) | `tests/it.rs` | yes (macOS) | `tempfile`, real `git`, `nc -lk`, `perl` |
-| Integration (Docker) | `tests/it_docker.rs` | opt-in (`FORVI_IT_DOCKER=1`) | Docker Desktop, `forvi-it-<pid>-*` projects |
+| Integration (Docker) | `tests/it_docker.rs` | opt-in (`FORVI_IT_DOCKER=1`) | The current context's engine, or `DOCKER_CONTEXT`; `scripts/it-engines.sh` runs each engine in turn (§6.1); `forvi-it-<pid>-*` projects |
 | E2E demonstration | `tests/e2e_demo.rs` | opt-in (`FORVI_E2E=1`), release gate | PRD §11 |
 | Performance | `benches/rules.rs` (`harness = false`), `scripts/bench.sh` | rules bench reported, not gated | std timing, hyperfine or Perl, `/usr/bin/time -l` |
 
@@ -42,11 +42,11 @@
 | PostgreSQL URL | Both schemes, any case. Default port. IPv6. All loopback forms. Non-loopback. Multi-host. Empty host. Empty database. Percent-decoding, including invalid UTF-8 and `%00`. Case preservation. **Every X9 row**: `p@ss@`, `p/ss@`, `p#ss@`, `?dbname=`, `?port=`, `?host=`, `%2Ftmp`. Ignored `sslmode`. |
 | netstat | macOS 26.4 fixture. Header-derived PID. Names with spaces. Empty name with a dead binder (`:35229`). `tcp4`, `tcp6` and `tcp46`. Wildcard, IPv4, IPv6 and `%scope` addresses. Unknown header → `binder: None` plus `partial`. Garbage lines. |
 | lsof `-F` | Several holders, several ports. Exit 1 with empty stderr → `Confirmed([])`. Other failures → `CheckFailed`. |
-| Docker | Endpoint schemes. HTTP status and header parsing. Non-200. Truncated body → parse error. Caps. Version clamp and reject. Extra fields, labels, `Command` and `Mounts` dropped. Missing `working_dir`. Exited container (no published ports). Connect errors `ENOENT`/`ECONNREFUSED` → engine stopped; `EACCES` → unavailable. |
+| Docker | Endpoint schemes. HTTP status and header parsing. Non-200. Truncated body → parse error. `Content-Length` mismatch and incomplete chunked bodies → parse error; a real OrbStack chunked reply decodes. Context list (real `docker context ls` capture): remote, broken, relative and excess contexts skipped. Engine proxies from socket peer PIDs, deduplicated, named context preferred over `default`. Accepted-but-silent socket → unavailable, never stopped. Missing context → unavailable with its own note. Caps. Version clamp and reject. Extra fields, labels, `Command` and `Mounts` dropped. Missing `working_dir`. Exited container (no published ports). Connect errors `ENOENT`/`ECONNREFUSED` → engine stopped; `EACCES` → unavailable. |
 | exec | Success. Non-zero exit. Timeout kill and reap. A grandchild holding a pipe. Output cap. Allowlisted environment. **Executable resolution skips relative entries, entries inside a worktree and entries inside the config directory** (a fake `git` placed in the repository's `bin/` is never selected). |
 | bounded | A closure that blocks forever returns `Timeout` by the deadline, and the abandoned counter increments, then decrements when the closure eventually finishes |
 | Resolution | Pin versus env for each resource. Missing keys, with and without a pin. No env files at all → one finding. Excluded worktrees make no claims. |
-| Attribution | Deepest live root. **X3: a deleted nested worktree path is never attributed to the primary worktree.** Deleted-path association order. Docker join (wildcard and specific; `tcp46` versus `0.0.0.0` plus `::`). Holder confirmation outcomes. **X5: a dead binder is never owned.** **A reused PID's cwd is never read.** Strong versus weak ownership. Names never used. |
+| Attribution | Deepest live root. **X3: a deleted nested worktree path is never attributed to the primary worktree.** Deleted-path association order. Docker join (wildcard and specific; `tcp46` versus `0.0.0.0` plus `::`). Holder confirmation outcomes. **Engine forwarders (D15)**, from real captures of Docker Desktop, OrbStack and Colima (ssh and grpc): published ports join their container whatever the forwarder's cwd; an unjoined forwarder listener is unknown (inspected or other engine), never owned, never an orphan, never sent to lsof; a control case without engine identity shows the misattribution. **X5: a dead binder is never owned.** **A reused PID's cwd is never read.** Strong versus weak ownership. Names never used. |
 | Rules | Each code: positive, negative and every suppression. **H3: secondary projects in one worktree produce no error.** Runtime `COMPOSE_DUPLICATE`. Shared resources. Bind semantics. Idle versus active worktrees for `CONFIG_VALUE_UNVERIFIED`. |
 | Report | Status and exit matrix across collector states × activity × findings × strict, including precedence 2 > 3 > 1 > 0, engine-stopped coverage (complete), and the JSON error document. |
 | Sanitize | C0, C1, DEL, bidi overrides, truncation, wide characters, empty input |
@@ -89,9 +89,28 @@
 | `it_exec` | `sleep`, a grandchild holding a pipe, `yes`, a fake `git` placed in a repository-internal `PATH` entry | Timing bounds within ±100 ms; no leftover processes; the fake is never executed |
 | Deadline (`scan.rs` tests) | A probe whose netstat call blocks for 30 s, ignoring its deadline, with an 800 ms scan deadline. (A FIFO env file is rejected by the regular-file check before any blocking `open`, so it cannot exercise the deadline.) | The scan returns `ports: unavailable` and `incomplete` in under 1.5 s; the abandoned counter is non-zero |
 | `it_cli` | The built binary (`CARGO_BIN_EXE_forvi`) against an `it_git`-style fixture | Exit codes 0, 1, 2 and 3. `forvi` without a TTY runs doctor. `forvi tui` without a TTY fails. `init`. stdout is JSON-only. No ANSI when not a TTY. |
-| `it_docker` (opt-in) | Prefixed Compose projects: running and exited services; published `127.0.0.1` and wildcard ports; a plain `docker run` container; **two projects from one worktree (H3)**; a container started from a since-deleted nested worktree | Canonical labels. Single resource per published port. Exited stack is not an error. H3 raises no error. Orphan detected. Unrelated containers ignored. `DOCKER_HOST=tcp://…` → unavailable. `DOCKER_HOST=unix:///nonexistent` → engine stopped (complete). |
+| `it_docker` (opt-in) | Prefixed Compose projects: running and exited services; published `127.0.0.1` and wildcard ports; a plain `docker run` container; **two projects from one worktree (H3)**; a container started from a since-deleted nested worktree | Canonical labels. Single resource per published port. Exited stack is not an error. H3 raises no error. Orphan detected. Unrelated containers ignored. `DOCKER_HOST=tcp://…` → unavailable. `DOCKER_HOST=unix:///nonexistent` → engine stopped (complete). A host-networked container's forwarded port → `PORT_OWNER_UNKNOWN` naming the forwarder (skipped on engines that do not forward it, such as Docker Desktop without host networking). |
 
 Ports are allocated by binding port 0, never hard-coded.
+
+### 6.1 Docker engines
+
+The Docker suites use whichever engine the `docker` CLI uses: the current context, or `DOCKER_CONTEXT` / `DOCKER_HOST`, which Forvi honours too. Each suite prints the engine it reached.
+
+```sh
+scripts/it-engines.sh desktop-linux orbstack colima   # one engine at a time; each must be running
+DOCKER_CONTEXT=colima FORVI_IT_DOCKER=1 FORVI_E2E=1 cargo test --test it_docker --test e2e_demo
+```
+
+Verified for `0.2.0` on macOS 26.4 (Apple M5 Max), with the other engines running alongside:
+
+| Engine | `it_docker` | E2E | Forwarded host-network port |
+| --- | --- | --- | --- |
+| Docker Desktop 4.75 (Engine 29.5.2) | pass | pass | skipped: not forwarded |
+| OrbStack 2.2.5 (Engine 29.8.2) | pass | pass | pass |
+| Colima 0.10.3, Lima 2.3.0, `ssh` forwarder (Engine 29.5.2) | pass | pass | pass |
+
+Colima's `grpc` forwarder and OrbStack's large chunked replies are covered by captured fixtures and a manual run (architecture §7.6.1). Docker Desktop 4.99 on macOS 27.2 (nettop listener path) was checked with the release binary and one published Compose port.
 
 ## 7. End-to-end demonstration (release gate)
 
@@ -116,9 +135,9 @@ Results are recorded in `docs/benchmarks.md` with hardware, OS, tool versions an
 | Busy host | The same with ≥ 2,000 established loopback sockets | Reported |
 | Rules | `benches/rules.rs`: 100 worktrees, 1,000 resources, 200 measured iterations | p95 ≤ 20 ms |
 | TUI | Structural: `update()` performs no I/O, and collection runs on the worker | — |
-| Peak RSS | `/usr/bin/time -l` on the Docker workload | ≤ 40 MiB |
+| Peak RSS | `/usr/bin/time -l` on the Docker workload; it reports the largest of Forvi and its reaped children, so also measure with no `docker` on `PATH` to isolate Forvi | ≤ 40 MiB (Forvi itself) |
 | Binary | `stat -f %z` on the stripped arm64 binary | ≤ 12 MiB |
-| Subprocesses | `Probe` call counter | git 1, netstat 1, docker ≤ 1, lsof ≤ 1 |
+| Subprocesses | `Probe` call counter | git 1, netstat 1, nettop ≤ 1, docker ≤ 2 (`context inspect`, `context ls`), lsof ≤ 1 |
 | Deadline | `scan.rs` deadline tests (blocked netstat probe) | Partial results returned ≤ deadline + 0.7 s (asserted) |
 
 ## 9. Quality gates

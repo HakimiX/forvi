@@ -27,10 +27,10 @@ The crate is a single package: `src/lib.rs` (public `scan()` API) plus a thin `s
 | --- | --- | --- |
 | D1 | Listener **inventory** from `/usr/sbin/netstat -anvW -p tcp` | E3/E4/X1: complete, sees root and other-user listeners, ~7 ms. `lsof` misses listeners it cannot access. |
 | D2 | Process cwd, name and start time via `libc::proc_pidinfo` and `proc_name` | E4/X10: µs per call; exact `EPERM`/`ESRCH` |
-| D3 | `#![deny(unsafe_code)]` crate-wide, except `src/sys/macos.rs` (two FFI calls, size-checked, each with a `// SAFETY:` comment) | No safe wrapper exists without bindgen (E8/X10) |
+| D3 | `#![deny(unsafe_code)]` crate-wide, except `src/sys/macos.rs` (three libc calls: `proc_pidinfo`, `proc_name` and `getsockopt(LOCAL_PEERPID)`; size-checked, each with a `// SAFETY:` comment) | No safe wrapper exists without bindgen (E8/X10) |
 | D4 | Custom libpq-subset URL parser; **ambiguity is unverified** | E8/E9/X9: `url` adds 28 crates; drivers disagree |
 | D5 | One unfiltered `GET /containers/json?all=1`; **never inspect** | E6/X8: the list is sufficient; inspect returns `Config.Env` |
-| D6 | Endpoint from `docker context inspect`; HTTP/1.0 over `UnixStream` | E6/X7/X8: canonical precedence; EOF-delimited body |
+| D6 | Endpoint from `docker context inspect`; HTTP/1.0 over `UnixStream` with `Connection: close`; the body is decoded per its framing (to EOF, `Content-Length` or chunked) | E6/X7/X8: canonical precedence. OrbStack answers with HTTP/1.1, keeps the connection open without `Connection: close`, and sends chunked bodies above ~16 KiB (§7.6.1) |
 | D7 | Custom literal dotenv parser | E8: `dotenvy` expands from the process env |
 | D8 | Std subprocess runner: reader threads, `recv_timeout`, kill and reap | E7 |
 | D9 | Libpq target-overriding query params (`host`, `hostaddr`, `port`, `dbname`, `service`) → unverified | E9/X9 |
@@ -39,6 +39,7 @@ The crate is a single package: `src/lib.rs` (public `scan()` API) plus a thin `s
 | D12 | Collectors run on **detached** threads behind `recv_timeout(deadline)` | Review M3: `thread::scope` cannot abandon a blocked `stat` or `connect` |
 | D13 | Executables resolved from absolute paths (`/usr/sbin/netstat`, `/usr/sbin/lsof`), or from `PATH` with relative and repository-internal entries skipped | Review M4 |
 | D14 | JSON Schema **generated** from the types (`schemars`, dev-only) and golden-checked | Review L2: the schema cannot drift from the types |
+| D15 | A Docker engine's **port forwarder** is the process the kernel reports as the peer (`LOCAL_PEERPID`) of its endpoint socket. It never establishes ownership: its listeners belong to the container that publishes them, or are unknown | §7.6.1: on Docker Desktop, OrbStack and Colima (ssh and grpc forwarders) the process serving the socket is the one holding published ports, and OrbStack's and Colima's forwarders inherit the working directory of whoever started the engine |
 
 ## 3. Platform and toolchain
 
@@ -49,6 +50,7 @@ The crate is a single package: `src/lib.rs` (public `scan()` API) plus a thin `s
 - **External tools:**
   - `git` ≥ 2.36 and `docker` (optional), resolved per D13;
   - `/usr/sbin/netstat` and `/usr/sbin/lsof`, by absolute path.
+- **Docker engines** (§7.6.1), verified on macOS 26.4 with the integration suite and the E2E demonstration: Docker Desktop 4.75 (Engine 29.5.2), OrbStack 2.2.5 (Engine 29.8.2), and Colima 0.10.3 with Lima 2.3.0 (Engine 29.5.2) using either port forwarder. Docker Desktop 4.99 is also checked on macOS 27.2.
 
 ## 4. Module layout
 
@@ -166,7 +168,8 @@ struct Config {
 ```text
 git (≈6 ms) → config → netstat (≈7 ms) ─┬─ processes: proc_pidinfo for every listener PID (µs each)
                                         ├─ env: every non-excluded live worktree's env_files
-                                        └─ docker: context → /_ping → containers/json   (≈90 ms)
+                                        └─ docker: context → /_ping (+ peer PID) → containers/json
+                                                   → other contexts' socket peers               (≈90 ms)
                                 → confirm: one batched lsof for suspect ports (≈80–110 ms, only when needed)
                                 → Snapshot → rules → Report
 ```
@@ -239,7 +242,7 @@ The input is a borrowed `&str`; the output is `Result<DbTarget, Unverifiable>`.
    - `process_start(pid)`. `ESRCH` → `Exited`. A start time later than `netstat_started` → `Reused`, and the binder's cwd is never read. `EPERM` → `Denied`.
    - Otherwise read `process_cwd(pid)` and classify the path into a `PathObs`.
 3. **Confirmation.**
-   - After env and Docker complete, `attribution::confirmation_ports(&partial_snapshot)` (a pure function) returns the claimed, non-shared ports whose listeners either have an unusable binder (`Exited`, `Reused` or `Denied`), or a binder whose cwd does not resolve to the claiming worktree. Ports joined to a container are excluded.
+   - After env and Docker complete, `attribution::confirmation_ports(&partial_snapshot)` (a pure function) returns the claimed, non-shared ports whose listeners either have an unusable binder (`Exited`, `Reused` or `Denied`), or a binder whose cwd does not resolve to the claiming worktree. Ports published by a running container, and listeners bound by an engine forwarder (D15), are excluded.
    - Up to 32 such ports go into **one** `lsof -nP -a -iTCP:<list> -sTCP:LISTEN -FpcPn` call.
    - Exit 1 with empty stderr means "no same-user holders": `Confirmed([])`, the usual outcome for other users' sockets.
    - Every holder PID goes through step 2.
@@ -249,15 +252,38 @@ The input is a borrowed `&str`; the output is `Result<DbTarget, Unverifiable>`.
 
 The collector runs whenever a local endpoint resolves. It is **required** only when Compose checks are enabled, that is, when a `[compose]` section or a pin `compose_project` exists (D10).
 
-1. **Endpoint.** Run `docker context inspect --format '{{json .Endpoints.docker.Host}}'`. Only `unix://<absolute>` is accepted; any other scheme gives `unavailable(RemoteContext)`.
+1. **Endpoint.** Run `docker context inspect --format '{{json .Endpoints.docker.Host}}'`. Only `unix://<absolute>` is accepted; any other scheme gives `unavailable(RemoteContext)`. A context that does not exist is `unavailable` with its own note: Colima deletes its context when it stops.
 2. **Connect,** under `bounded` with the deadline:
    - `ENOENT` or `ECONNREFUSED` → **engine stopped**: zero containers, coverage `complete` with reason `EngineStopped` (PRD rule 7). Stopped-container orphans cannot be seen, and the coverage note says so.
    - `EACCES` → `unavailable(PermissionDenied)`. A timeout → `unavailable(Timeout)`.
+   - A connection that is accepted but answered with nothing → `unavailable`. Colima's forwarder keeps the socket while the engine inside the VM is down, so only an absent or refusing socket counts as stopped.
+   - The kernel-reported peer PID of this connection is the engine's forwarder (D15).
 3. **Version.** `GET /_ping` returns `Api-Version`. Use `min(server, 1.54)`; a server older than 1.41 is `unavailable(EngineTooOld)`.
-4. **Inventory.** `GET /v{ver}/containers/json?all=1` with a 16 KiB header cap and an 8 MiB body cap. Only status 200 is accepted, and a truncated body is a parse error.
+4. **Inventory.** `GET /v{ver}/containers/json?all=1` with a 16 KiB header cap and an 8 MiB body cap. Only status 200 is accepted. The body is decoded per its framing, and a body that ends early (EOF before `Content-Length` or before the final chunk) is a parse error, never a shorter list.
    - A serde visitor keeps only `Id`, `Names`, `State` and `Ports` (running containers only), plus the labels `com.docker.compose.project`, `.service`, `.project.working_dir` and `.oneoff`.
    - `Command`, `Mounts` and every other label are dropped during deserialisation.
-   - `working_dir` is classified into a `PathObs`.
+   - `working_dir` is classified into a `PathObs`. Compose writes the host path on every engine, including those that run Docker in a VM.
+5. **Other local engines.** Run `docker context ls --format '{{json .}}'` and, for each other context with a local socket (at most 16), connect without sending anything and read the peer PID. Each running engine found this way is a forwarder too (D15) and adds a coverage note naming its context; its containers are not inspected. A named context is preferred over `default`, which is usually a `/var/run/docker.sock` symlink that OrbStack (and optionally Colima or Docker Desktop) installs to its own socket. This step is best effort and never changes the coverage state.
+
+#### 7.6.1 Engine differences (observed)
+
+Measured on macOS 26.4 with one Compose service publishing `127.0.0.1:P1` and `P2` (`0.0.0.0` and `::`). The captures are the fixtures in `tests/fixtures/engines/`.
+
+| | Docker Desktop 4.75 | OrbStack 2.2.5 | Colima 0.10.3, `ssh` forwarder (default) | Colima, `grpc` forwarder |
+| --- | --- | --- | --- | --- |
+| Context and socket | `desktop-linux`, `~/.docker/run/docker.sock` | `orbstack`, `~/.orbstack/run/docker.sock`; also `/var/run/docker.sock` (root-owned symlink) | `colima` (`colima-<profile>`), `<colima home>/<profile>/docker.sock` (observed under `~/Library/preferences/colima`; `~/.colima` is also common). Forvi reads the path from the context, never assumes it | same |
+| Process serving the socket and holding published ports | `com.docker.backend` | `OrbStack Helper` (`vmgr`) | `ssh` ControlMaster (`ssh: …/ssh.sock [mux]`) | `limactl hostagent` |
+| Forwarder's working directory | `~/Library/Containers/com.docker.docker/Data` | where OrbStack was started | where `colima start` ran | where `colima start` ran |
+| Rows for `127.0.0.1:P1` | `tcp4 127.0.0.1` | `tcp4 127.0.0.1` | `tcp4 127.0.0.1` | `tcp4 127.0.0.1` |
+| Rows for wildcard `P2` | `tcp46 *` | `tcp4 *` and `tcp46 *` | `tcp4 *` | `tcp46 *` |
+| HTTP reply to Forvi's HTTP/1.0 request | HTTP/1.0, closed at EOF | HTTP/1.1; open until `Connection: close`; chunked above ~16 KiB | HTTP/1.0, closed at EOF | HTTP/1.0, closed at EOF |
+| Stopped | not tested (the host's working engine stayed up) | socket removed | socket and context removed | same |
+| Host-networked container ports | not forwarded (opt-in setting) | forwarded by the helper | forwarded by the ssh mux | forwarded by the hostagent |
+| Switches the current context on start | not observed | sets `orbstack` current on start (`docker.set_context`) | sets `colima` current on start | same |
+
+Consequences:
+- Every engine's published-port listeners join their container by `(port, address)` (§8.3), whatever their family pair.
+- Because OrbStack's and Colima's forwarders take the working directory of whoever started the engine, a developer who runs `orb start` or `colima start` inside a worktree would otherwise make that worktree appear to own every forwarded port, or leave an `ORPHAN_PROCESS` once it is removed. D15 prevents both.
 
 ## 8. Resolution, attribution and rules (pure)
 
@@ -289,6 +315,7 @@ A declared key that is not `Value` yields `CONFIG_VALUE_UNVERIFIED`, one per (wo
 | Observation | Owner | Strength |
 | --- | --- | --- |
 | Listener `(port, addr)` matches a running container's published binding (wildcard ↔ wildcard of any family; specific ↔ equal address) | The container's owner; the listener and container form one resource | The container's strength |
+| Unjoined listener whose binder or any confirmed holder is an engine forwarder (D15) | unknown: the reason says whether the inspected engine or another local engine forwards it | — |
 | Container `working_dir` `Live` under W | W | **strong** (path-corroborated) |
 | Container without `working_dir`; project in exactly one worktree's project set | That worktree | weak |
 | Listener with `Holders::Confirmed(h)`, h non-empty, every holder's cwd `Live` under the same W | W | **strong** |
@@ -361,7 +388,7 @@ A worktree is **active** when it owns at least one listener or running container
 
 ## 10. Security
 
-- **Read-only.** The only write is `init`, via `create_new`. No root, no SQL, no network except the local Docker Unix socket with constant `GET` request lines, no telemetry.
+- **Read-only.** The only write is `init`, via `create_new`. No root, no SQL, no network except local Docker Unix sockets, no telemetry. The selected endpoint receives only constant `GET` request lines; other contexts' sockets are connected to without sending a byte, only to learn which process serves them.
 - **No repository code execution.** No shell, `core.fsmonitor=false`, and executable resolution per D13.
 - **Untrusted inputs:**
   - Every reader is size-capped.
@@ -412,6 +439,8 @@ A worktree is **active** when it owns at least one listener or running container
 | L4 | Stopped containers' intended port bindings are not inspected (D5). While the engine is stopped, stopped-container orphans are invisible. |
 | L5 | Listener collection is verified on macOS 15.8 and 26.4 (netstat) and 27.2 (nettop fallback, §7.5). Other versions rely on header-driven parsing and the CI contract test. nettop reports dual-stack sockets as `tcp6`. |
 | L6 | Schema-level DB isolation (`?options=-csearch_path`, Prisma `?schema=`) is not modelled. Declare such databases shared. |
-| L7 | Podman Compose labels (`io.podman.compose.*`) and host-networked containers are not recognised. |
+| L7 | Podman Compose labels (`io.podman.compose.*`) and host-networked containers are not recognised. On OrbStack and Colima a host-networked container's port is forwarded to the Mac and reported as unknown (D15). |
 | L8 | Leftover detection covers *listening* processes only. |
 | L9 | A process in a live worktree whose cwd subdirectory was deleted is reported as `ORPHAN_PROCESS`, because ownership is never inferred from a deleted path. |
+| L10 | Only the selected context's engine is inventoried. Another running local engine is named in a coverage note and its forwarded ports are never attributed, but its containers are not checked. |
+| L11 | Engine forwarders are recognised only when Forvi reaches their socket: the `docker` CLI must be on a trusted `PATH` entry and the engine must have a local context. Recognition is by PID at scan time. |

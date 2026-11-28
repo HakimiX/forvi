@@ -209,7 +209,7 @@ flowchart LR
 ```
 
 1. **Collect.** Collectors run concurrently under one 5-second deadline. Each reports its coverage as `complete`, `partial` or `unavailable`.
-2. **Attribute.** Forvi attributes resources only with evidence: a listener's confirmed holder process and its working directory, or Compose labels corroborated by paths. It never guesses from names. Docker Desktop proxies are never assigned to a branch.
+2. **Attribute.** Forvi attributes resources only with evidence: a listener's confirmed holder process and its working directory, or Compose labels corroborated by paths. It never guesses from names. A Docker engine's port forwarder (Docker Desktop, OrbStack or Colima) is never assigned to a branch, even when the engine was started from inside a worktree.
 3. **Evaluate.** Pure rules turn the snapshot into findings, with one finding per root cause and deterministic ordering.
 4. **Report.** The TUI, text and JSON outputs all render the same report.
 
@@ -232,7 +232,7 @@ The binary is 2.5 MB. The [benchmarks](docs/benchmarks.md) give hosts, load and 
 ## Platform support and limitations
 
 - **macOS 15 or later on Apple Silicon.** Verified on macOS 15.8 (CI), 26.4 and 27.2. Linux and Intel Macs are not supported in v0.1; their OS probes report "unsupported OS".
-- **Docker:** verified with Docker Desktop. OrbStack and Colima are expected to work through the same local socket but are not yet verified.
+- **Docker:** verified with Docker Desktop, OrbStack and Colima (both port forwarders), using the engine of the current Docker context. Another running local engine is named in the coverage notes; its containers are not checked, and the ports it forwards are never attributed to a worktree.
 - **Your processes only.** Holder confirmation sees processes of the invoking user. Other users' sockets and launchd-activated listeners stay unknown, never guessed.
 - **Files, not runtime environments.** Forvi checks the declared env files, not what a running process loaded from its shell, direnv or a process manager. A clean report means no conflict was found within completed checks.
 - **Local TCP resources only:** TCP listeners, PostgreSQL TCP URLs and Docker Compose. Schema-level database isolation and Podman labels are not modelled.

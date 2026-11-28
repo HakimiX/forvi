@@ -35,7 +35,7 @@ One root cause produces one finding: a `PORT_DUPLICATE`, for example, suppresses
 
 - **`PORT_WRONG_OWNER` needs strong evidence.** Either a corroborated Compose identity, or confirmed holder processes whose working directory lies under another worktree. Weaker evidence produces `PORT_OWNER_SUSPECTED`.
 - **A process working directory is evidence of probable ownership, not proof of the app's runtime environment.** Before accusing a worktree, Forvi confirms the current holders of the socket with `lsof`, and detects reused PIDs by process start time.
-- **Docker publishing metadata wins** for Docker-owned listeners. Docker Desktop proxy processes are never assigned to a branch.
+- **Docker publishing metadata wins** for Docker-owned listeners. A Docker engine's port forwarder (the process serving its socket: Docker Desktop's backend, OrbStack Helper, Colima's ssh mux or Lima hostagent) is never assigned to a branch; a listener it holds without a publishing container is unknown.
 - **Leftovers need repository evidence.** Forvi reports an orphan only when the deleted directory was under the primary worktree, matched a stale pin or `worktree_roots`, or belonged to a prunable worktree. Unrelated stacks are ignored.
 - **Confidence** is `confirmed`, `inferred` or `unknown`. `confirmed` refers to the specific observation, not to overall isolation.
 

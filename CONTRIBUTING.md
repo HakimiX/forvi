@@ -4,7 +4,7 @@ Thanks for helping. Forvi aims to be a small, trustworthy tool, so changes are j
 
 ## Before you start
 
-- **Bugs:** open an issue with the command you ran, the exit code, your macOS and Docker versions, and `forvi doctor --json` output if possible. Remove anything you consider private first.
+- **Bugs:** open an issue with the command you ran, the exit code, your macOS version, your Docker engine (Docker Desktop, OrbStack or Colima) and its version, and `forvi doctor --json` output if possible. Remove anything you consider private first.
 - **Features:** open an issue to discuss first. Out of scope for v0.1 are automatic remediation, SQL queries, remote Docker engines, Linux and Windows support (see [the architecture](docs/architecture.md)).
 - **Security issues:** do not open a public issue. Follow [SECURITY.md](SECURITY.md).
 
@@ -29,6 +29,7 @@ cargo test --locked
 cargo deny check
 FORVI_IT_DOCKER=1 cargo test --locked --test it_docker   # Docker integration
 FORVI_E2E=1 cargo test --locked --test e2e_demo         # end-to-end demonstration
+scripts/it-engines.sh desktop-linux orbstack colima     # both suites on each running engine
 ```
 
 - Golden files for text, TUI and JSON Schema output are regenerated with `FORVI_BLESS=1 cargo test`. Review the diff before committing.
