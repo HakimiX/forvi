@@ -2,6 +2,31 @@
 
 All notable changes are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/). Before 1.0, minor versions may change the configuration or JSON schema; such changes will be called out here.
 
+## [Unreleased]
+
+A dashboard that can be used without reading the documentation. The JSON report gains a `checks` object and more `resources` entries; both are additive and `schema_version` stays 1.
+
+### Added
+
+- **Mouse support.** Click a pane or row to select it, click the selection again to inspect it, scroll with the wheel, and click footer hints.
+- **Worktree inspector.** Selecting a worktree shows its declared ports and their state, every listener and running container attributed to it (declared or not), its database and Compose verdicts, and its issues. Listener attribution is marked verified or inferred.
+- **Navigation.** Tab/Shift-Tab, `1`–`3`, `h`/`l` and arrow keys move between panes; `g`/`G`, Home/End, PgUp/PgDn and Ctrl-U/Ctrl-D move within them; Enter inspects and Esc returns. `s` cycles a severity filter.
+- **Plain-language findings.** Each finding has a title, a one-sentence meaning, evidence and a suggested action; rows for unverified values name the env key.
+- Setup guidance when `.forvi.toml` is missing or invalid; the dashboard picks up the fixed file on its next refresh.
+- `checks` in the JSON report, and listeners attributed to a worktree in `resources` even when their port is not declared.
+- `NO_COLOR` support, and a "terminal too small" notice below 60×16.
+
+### Fixed
+
+- **A configuration that checks nothing no longer looks verified.** `forvi init`'s template declares no ports, database or Compose project; the report then said `complete` with zero findings. The dashboard now says "nothing configured to verify" and the text report adds a note.
+- Worktree names were cut from the right, so every `.claude/worktrees/agent-*` worktree looked identical. Names keep their distinguishing last component and branches are shortened in the middle.
+- Both lists highlighted a row at once, so the focused pane was unclear. The focused pane now has an accent border and the only strong selection.
+- The Details pane could not scroll and showed nothing for worktrees.
+- Containers of a duplicated Compose project disappeared from their worktree.
+- `ENV_FILE_SHARED` evidence printed Rust debug output (`Read { id: FileId { … } }`).
+- An invalid value such as `API_PORT=4021x` suggested "write API_PORT as a literal value"; suggestions now match the cause.
+- `PORT_OWNER_UNKNOWN` names the process and directory when the holder is a readable process outside the repository, instead of suggesting another user or a system service.
+
 ## [0.2.0] — 2026-11-28
 
 OrbStack and Colima support, verified alongside Docker Desktop. No configuration or JSON schema changes (`schema_version` stays 1).

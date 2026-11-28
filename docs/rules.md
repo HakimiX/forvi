@@ -58,7 +58,10 @@ When several apply, the precedence is 2 > 3 > 1 > 0.
 
 ## JSON
 
-`forvi doctor --json` prints one versioned document: `schema_version`, `status` (`pass`, `fail`, `incomplete` or `error`), `coverage`, `worktrees`, `resources` and `findings`.
+`forvi doctor --json` prints one versioned document: `schema_version`, `status` (`pass`, `fail`, `incomplete` or `error`), `checks`, `coverage`, `worktrees`, `resources` and `findings`.
+
+- `checks` lists what `.forvi.toml` asks Forvi to verify (`ports` names, `database`, `compose`). When all are empty, nothing was verified, whatever the status says; the text report and dashboard say so.
+- `resources` includes every listening socket attributed to a live worktree, declared or not, with `confidence` `confirmed` (holder verified) or `inferred` (from the process's working directory).
 
 - The JSON Schema is generated from the Rust types: [`schema/report-v1.schema.json`](../schema/report-v1.schema.json). Examples: [`schema/examples`](../schema/examples).
 - Findings are ordered by severity, code, worktree ID and resource ID. Resource IDs are stable strings such as `port:3000`, `listener:127.0.0.1:3101`, `db:local:5432/app_main` and `container:app-agent-3-db-1`.

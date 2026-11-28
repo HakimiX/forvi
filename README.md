@@ -114,7 +114,7 @@ Then check every worktree at once:
 
 ```sh
 forvi doctor        # readable report
-forvi               # live dashboard: ↑↓/jk navigate, Tab switch pane, / filter, r refresh, ? help, q quit
+forvi               # live dashboard: click or ↑↓/jk to select, Tab or 1–3 for panes, ⏎ inspect, / filter, ? help
 ```
 
 <details>
