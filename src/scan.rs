@@ -433,9 +433,9 @@ fn socket_table(
         Some(p) if p.anomalies == 0 || !netstat.header => Ok((
             p,
             Some(if netstat.header {
-                "socket table from nettop (netstat rows could not be parsed)"
+                "read with nettop (netstat table incomplete)"
             } else {
-                "socket table from nettop (netstat printed none)"
+                "read with nettop (netstat table unavailable)"
             }),
         )),
         _ if netstat.header => Ok((netstat, None)),

@@ -86,7 +86,7 @@ pub fn render(f: &mut Frame, app: &App, now: Instant) {
             Span::raw(line(&w.id.0, 30)),
             Span::raw(line(w.branch.as_deref().unwrap_or("(detached)"), 24)),
             Span::raw(ports),
-            Span::raw(line(w.database.as_deref().unwrap_or("-"), 28)),
+            Span::raw(line(w.database.as_deref().map_or("-", short_db), 28)),
             Span::raw(line(w.compose_project.as_deref().unwrap_or("-"), 20)),
             state,
         ])
@@ -152,7 +152,14 @@ pub fn render(f: &mut Frame, app: &App, now: Instant) {
                     sev_style(fd.severity),
                 ),
                 Span::raw(format!("{:<24} ", fd.code)),
-                Span::raw(line(&format!("{who}  {res}"), 120)),
+                Span::raw(line(
+                    &[who, res]
+                        .into_iter()
+                        .filter(|s| !s.is_empty())
+                        .collect::<Vec<_>>()
+                        .join("  "),
+                    120,
+                )),
             ]))
         })
         .collect();
@@ -250,6 +257,14 @@ pub fn render(f: &mut Frame, app: &App, now: Instant) {
             popup,
         );
     }
+}
+
+/// Every database target is local, so the table shows the name, plus the
+/// port when it is not PostgreSQL's default.
+fn short_db(db: &str) -> &str {
+    db.strip_prefix("localhost:5432/")
+        .or_else(|| db.strip_prefix("localhost"))
+        .unwrap_or(db)
 }
 
 fn header_line(app: &App, now: Instant) -> Line<'static> {

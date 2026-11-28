@@ -1,8 +1,8 @@
  FORVI   2 worktrees · 1 errors · 0 warnings · 0 unverified · complete · scanned
 ┌ Worktrees ───────────────────────────────────────────────────────────────────┐
 │Worktree          Branch         Ports     Database      Compose      State   │
-│app               app            3000      localhost:543 -            ERROR   │
-│app.auth          app.auth       3001      localhost:543 -            ERROR   │
+│app               app            3000      main          -            ERROR   │
+│app.auth          app.auth       3001      main          -            ERROR   │
 └───────┌ Help ────────────────────────────────────────────────────────┐───────┘
 ┌ Findin│↑/↓ or k/j   move selection                                   │───────┐
 │> ERROR│Tab          switch between worktrees and findings            │       │
