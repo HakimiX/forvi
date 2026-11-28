@@ -351,3 +351,31 @@ fn findings_sharing_code_worktree_and_resource_have_distinct_keys() {
     });
     assert_ne!(a.key(), b.key());
 }
+
+#[test]
+fn every_terminal_size_renders_without_panicking() {
+    let mut app = loaded(true);
+    let now = Instant::now();
+    for state in 0..4 {
+        match state {
+            1 => {
+                app.update(Event::Input(Input::Focus(Pane::Findings)), now);
+            }
+            2 => {
+                app.update(Event::Input(Input::Focus(Pane::Details)), now);
+            }
+            3 => app.help = true,
+            _ => {}
+        }
+        for w in (1..=200).step_by(13) {
+            for h in (1..=60).step_by(3) {
+                let out = render(&mut app, w, h);
+                assert!(!out.is_empty());
+                let areas = view::layout(ratatui::layout::Rect::new(0, 0, w, h), &app);
+                for (x, y) in [(0, 0), (w / 2, h / 2), (w - 1, h - 1)] {
+                    let _ = view::click(&areas, &app, x, y);
+                }
+            }
+        }
+    }
+}
