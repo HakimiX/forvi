@@ -1,252 +1,881 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="981" height="558" viewBox="0 0 981 558" role="img" aria-label="forvi — scripts/demo.sh">
-<title>forvi — scripts/demo.sh</title>
+<svg xmlns="http://www.w3.org/2000/svg" width="1149" height="710" viewBox="0 0 1149 710" role="img" aria-label="forvi">
+<title>forvi</title>
 <style>text{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;font-size:14px;white-space:pre}
 @keyframes f0{0%,0.00%{opacity:0}0.01%,25.00%{opacity:1}25.01%,100%{opacity:0}}.f0{opacity:0;animation:f0 12.0s step-end infinite}
 @keyframes f1{0%,25.00%{opacity:0}25.01%,50.00%{opacity:1}50.01%,100%{opacity:0}}.f1{opacity:0;animation:f1 12.0s step-end infinite}
 @keyframes f2{0%,50.00%{opacity:0}50.01%,75.00%{opacity:1}75.01%,100%{opacity:0}}.f2{opacity:0;animation:f2 12.0s step-end infinite}
 @keyframes f3{0%,75.00%{opacity:0}75.01%,100.00%{opacity:1}100.01%,100%{opacity:0}}.f3{opacity:0;animation:f3 12.0s step-end infinite}
 </style>
-<rect width="981" height="558" rx="10" fill="#0d1117"/>
-<rect x="0.5" y="0.5" width="980" height="557" rx="10" fill="none" stroke="#30363d"/>
+<rect width="1149" height="710" rx="10" fill="#0d1117"/>
+<rect x="0.5" y="0.5" width="1148" height="709" rx="10" fill="none" stroke="#30363d"/>
 <circle cx="20" cy="20" r="6" fill="#ff5f57"/>
 <circle cx="40" cy="20" r="6" fill="#febc2e"/>
 <circle cx="60" cy="20" r="6" fill="#28c840"/>
-<text x="490" y="25" fill="#7d8590" text-anchor="middle" style="font-size:12px">forvi — scripts/demo.sh</text>
+<text x="574" y="25" fill="#7d8590" text-anchor="middle" style="font-size:12px">forvi</text>
 <g class="f0">
-<rect x="20.0" y="46.0" width="58.8" height="19" fill="#d6dbe1"/>
-<text x="20.0" y="60.0" fill="#0d1117" font-weight="700" textLength="58.8" lengthAdjust="spacingAndGlyphs"> FORVI </text>
-<text x="78.8" y="60.0" fill="#d6dbe1" textLength="134.4" lengthAdjust="spacingAndGlyphs">  3 worktrees · </text>
-<text x="213.2" y="60.0" fill="#cd0000" font-weight="700" textLength="67.2" lengthAdjust="spacingAndGlyphs">2 errors</text>
-<text x="280.4" y="60.0" fill="#d6dbe1" textLength="25.2" lengthAdjust="spacingAndGlyphs"> · </text>
-<text x="305.6" y="60.0" fill="#cdcd00" font-weight="700" textLength="84.0" lengthAdjust="spacingAndGlyphs">2 warnings</text>
-<text x="389.6" y="60.0" fill="#d6dbe1" textLength="571.2" lengthAdjust="spacingAndGlyphs"> · 0 unverified · complete · scanned 2s ago                         </text>
-<text x="20.0" y="79.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">┌ Worktrees ───────────────────────────────────────────────────────────────────────────────────────────────────┐</text>
-<text x="20.0" y="98.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">│Worktree                 Branch               Ports         Database            Compose            State      │</text>
-<text x="20.0" y="117.0" fill="#d6dbe1" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
-<rect x="28.4" y="103.0" width="924.0" height="19" fill="#d6dbe1"/>
-<text x="28.4" y="117.0" fill="#0d1117" textLength="924.0" lengthAdjust="spacingAndGlyphs">shop                     main                 3100          shop_main           shop-main          IDLE       </text>
-<text x="952.4" y="117.0" fill="#d6dbe1" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
-<text x="20.0" y="136.0" fill="#d6dbe1" textLength="840.0" lengthAdjust="spacingAndGlyphs">│shop.auth                auth                 3101          shop_payments       shop-auth          </text>
-<text x="860.0" y="136.0" fill="#cd0000" font-weight="700" textLength="42.0" lengthAdjust="spacingAndGlyphs">ERROR</text>
-<text x="902.0" y="136.0" fill="#d6dbe1" textLength="58.8" lengthAdjust="spacingAndGlyphs">      │</text>
-<text x="20.0" y="155.0" fill="#d6dbe1" textLength="840.0" lengthAdjust="spacingAndGlyphs">│shop.payments            payments             3102          shop_payments       shop-payments      </text>
-<text x="860.0" y="155.0" fill="#cd0000" font-weight="700" textLength="42.0" lengthAdjust="spacingAndGlyphs">ERROR</text>
-<text x="902.0" y="155.0" fill="#d6dbe1" textLength="58.8" lengthAdjust="spacingAndGlyphs">      │</text>
-<text x="20.0" y="174.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">└──────────────────────────────────────────────────────────────────────────────────────────────────────────────┘</text>
-<text x="20.0" y="193.0" fill="#d6dbe1" textLength="8.4" lengthAdjust="spacingAndGlyphs">┌</text>
-<text x="28.4" y="193.0" fill="#d6dbe1" font-weight="700" textLength="285.6" lengthAdjust="spacingAndGlyphs"> Findings [2 errors / 2 warnings] </text>
-<text x="314.0" y="193.0" fill="#d6dbe1" textLength="646.8" lengthAdjust="spacingAndGlyphs">────────────────────────────────────────────────────────────────────────────┐</text>
-<text x="20.0" y="212.0" fill="#d6dbe1" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
-<rect x="28.4" y="198.0" width="16.8" height="19" fill="#d6dbe1"/>
-<text x="28.4" y="212.0" fill="#0d1117" textLength="16.8" lengthAdjust="spacingAndGlyphs">&gt; </text>
-<rect x="45.2" y="198.0" width="50.4" height="19" fill="#cd0000"/>
-<text x="45.2" y="212.0" fill="#0d1117" font-weight="700" textLength="50.4" lengthAdjust="spacingAndGlyphs">ERROR </text>
-<rect x="95.6" y="198.0" width="856.8" height="19" fill="#d6dbe1"/>
-<text x="95.6" y="212.0" fill="#0d1117" textLength="856.8" lengthAdjust="spacingAndGlyphs">PORT_WRONG_OWNER         shop.auth, shop.payments  listener:127.0.0.1:3101                            </text>
-<text x="952.4" y="212.0" fill="#d6dbe1" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
-<text x="20.0" y="231.0" fill="#d6dbe1" textLength="25.2" lengthAdjust="spacingAndGlyphs">│  </text>
-<text x="45.2" y="231.0" fill="#cd0000" font-weight="700" textLength="50.4" lengthAdjust="spacingAndGlyphs">ERROR </text>
-<text x="95.6" y="231.0" fill="#d6dbe1" textLength="865.2" lengthAdjust="spacingAndGlyphs">DB_CROSS_WORKTREE        shop.auth, shop.payments  db:local:5432/shop_payments                        │</text>
-<text x="20.0" y="250.0" fill="#d6dbe1" textLength="25.2" lengthAdjust="spacingAndGlyphs">│  </text>
-<text x="45.2" y="250.0" fill="#cdcd00" font-weight="700" textLength="50.4" lengthAdjust="spacingAndGlyphs">WARN  </text>
-<text x="95.6" y="250.0" fill="#d6dbe1" textLength="865.2" lengthAdjust="spacingAndGlyphs">ORPHAN_CONTAINER         container:shop-agent-3-db-1                                                  │</text>
-<text x="20.0" y="269.0" fill="#d6dbe1" textLength="25.2" lengthAdjust="spacingAndGlyphs">│  </text>
-<text x="45.2" y="269.0" fill="#cdcd00" font-weight="700" textLength="50.4" lengthAdjust="spacingAndGlyphs">WARN  </text>
-<text x="95.6" y="269.0" fill="#d6dbe1" textLength="865.2" lengthAdjust="spacingAndGlyphs">ORPHAN_PROCESS           listener:127.0.0.1:3103                                                      │</text>
-<text x="20.0" y="288.0" fill="#d6dbe1" textLength="25.2" lengthAdjust="spacingAndGlyphs">│  </text>
-<text x="45.2" y="288.0" fill="#00cdcd" textLength="50.4" lengthAdjust="spacingAndGlyphs">INFO  </text>
-<text x="95.6" y="288.0" fill="#d6dbe1" textLength="865.2" lengthAdjust="spacingAndGlyphs">PORT_IDLE                shop  port:3100                                                              │</text>
-<text x="20.0" y="307.0" fill="#d6dbe1" textLength="25.2" lengthAdjust="spacingAndGlyphs">│  </text>
-<text x="45.2" y="307.0" fill="#00cdcd" textLength="50.4" lengthAdjust="spacingAndGlyphs">INFO  </text>
-<text x="95.6" y="307.0" fill="#d6dbe1" textLength="865.2" lengthAdjust="spacingAndGlyphs">PORT_IDLE                shop.payments  port:3102                                                     │</text>
-<text x="20.0" y="326.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">│                                                                                                              │</text>
-<text x="20.0" y="345.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">│                                                                                                              │</text>
-<text x="20.0" y="364.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">│                                                                                                              │</text>
-<text x="20.0" y="383.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">└──────────────────────────────────────────────────────────────────────────────────────────────────────────────┘</text>
-<text x="20.0" y="402.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs"> Details ───────────────────────────────────────────────────────────────────────────────────────────────────────</text>
-<text x="20.0" y="421.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">Expected: owned by shop.auth                                                                                    </text>
-<text x="20.0" y="440.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">Observed: owned by shop.payments                                                                                </text>
-<text x="20.0" y="459.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">Evidence: PORT in .env:1 (shop.auth)                                                                            </text>
-<text x="20.0" y="478.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">Evidence: listener 127.0.0.1:3101 Tcp4, bound by PID 40316 nc cwd=/private/tmp/forvi-demo/shop.payments         </text>
-<text x="20.0" y="497.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">Evidence: holder PID 40316 nc cwd=/private/tmp/forvi-demo/shop.payments (confirmed)                             </text>
-<text x="20.0" y="516.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">Confidence: Inferred · Action: another worktree&#x27;s process holds port 3101; stop it or fix that worktree&#x27;s port  </text>
-<text x="20.0" y="535.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs"> ↑↓/jk navigate   Tab switch pane   / filter   r refresh   ? help   q quit                                      </text>
+<rect x="20.0" y="46.0" width="58.8" height="19" fill="#00cdcd"/>
+<text x="20.0" y="60.0" fill="#000000" font-weight="700" textLength="58.8" lengthAdjust="spacingAndGlyphs"> forvi </text>
+<text x="87.2" y="60.0" fill="#d6dbe1" font-weight="700" textLength="33.6" lengthAdjust="spacingAndGlyphs">shop</text>
+<text x="120.8" y="60.0" fill="#7f7f7f" textLength="134.4" lengthAdjust="spacingAndGlyphs">  3 worktrees   </text>
+<text x="255.2" y="60.0" fill="#cd0000" font-weight="700" textLength="100.8" lengthAdjust="spacingAndGlyphs">✖ 2 errors  </text>
+<text x="356.0" y="60.0" fill="#cdcd00" font-weight="700" textLength="117.6" lengthAdjust="spacingAndGlyphs">▲ 2 warnings  </text>
+<text x="1053.2" y="60.0" fill="#7f7f7f" textLength="75.6" lengthAdjust="spacingAndGlyphs">↻ 2s ago </text>
+<text x="20.0" y="79.0" fill="#7f7f7f" textLength="67.2" lengthAdjust="spacingAndGlyphs"> checks </text>
+<text x="87.2" y="79.0" fill="#d6dbe1" textLength="252.0" lengthAdjust="spacingAndGlyphs">ports web · database · compose</text>
+<text x="339.2" y="79.0" fill="#7f7f7f" textLength="84.0" lengthAdjust="spacingAndGlyphs">   probes </text>
+<text x="423.2" y="79.0" fill="#d6dbe1" textLength="33.6" lengthAdjust="spacingAndGlyphs">git </text>
+<text x="456.8" y="79.0" fill="#00cd00" textLength="25.2" lengthAdjust="spacingAndGlyphs">✓  </text>
+<text x="482.0" y="79.0" fill="#d6dbe1" textLength="58.8" lengthAdjust="spacingAndGlyphs">config </text>
+<text x="540.8" y="79.0" fill="#00cd00" textLength="25.2" lengthAdjust="spacingAndGlyphs">✓  </text>
+<text x="566.0" y="79.0" fill="#d6dbe1" textLength="33.6" lengthAdjust="spacingAndGlyphs">env </text>
+<text x="599.6" y="79.0" fill="#00cd00" textLength="25.2" lengthAdjust="spacingAndGlyphs">✓  </text>
+<text x="624.8" y="79.0" fill="#d6dbe1" textLength="67.2" lengthAdjust="spacingAndGlyphs">sockets </text>
+<text x="692.0" y="79.0" fill="#00cd00" textLength="25.2" lengthAdjust="spacingAndGlyphs">✓  </text>
+<text x="717.2" y="79.0" fill="#d6dbe1" textLength="58.8" lengthAdjust="spacingAndGlyphs">docker </text>
+<text x="776.0" y="79.0" fill="#00cd00" textLength="25.2" lengthAdjust="spacingAndGlyphs">✓  </text>
+<text x="20.0" y="98.0" fill="#00cdcd" textLength="16.8" lengthAdjust="spacingAndGlyphs">╭ </text>
+<text x="36.8" y="98.0" fill="#00cdcd" font-weight="700" textLength="8.4" lengthAdjust="spacingAndGlyphs">1</text>
+<text x="53.6" y="98.0" fill="#00cdcd" font-weight="700" textLength="75.6" lengthAdjust="spacingAndGlyphs">Worktrees</text>
+<text x="129.2" y="98.0" fill="#7f7f7f" textLength="16.8" lengthAdjust="spacingAndGlyphs"> 3</text>
+<text x="146.0" y="98.0" fill="#00cdcd" textLength="478.8" lengthAdjust="spacingAndGlyphs"> ───────────────────────────────────────────────────────╮</text>
+<text x="624.8" y="98.0" fill="#7f7f7f" textLength="33.6" lengthAdjust="spacingAndGlyphs">╭ 3 </text>
+<text x="658.4" y="98.0" fill="#d6dbe1" textLength="58.8" lengthAdjust="spacingAndGlyphs">Details</text>
+<text x="717.2" y="98.0" fill="#7f7f7f" textLength="411.6" lengthAdjust="spacingAndGlyphs"> · shop ────────────────────────────────────────╮</text>
+<text x="20.0" y="117.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="28.4" y="117.0" fill="#7f7f7f" textLength="588.0" lengthAdjust="spacingAndGlyphs">   WORKTREE                     BRANCH                  RUNNING       </text>
+<text x="616.4" y="117.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="624.8" y="117.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="641.6" y="117.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">○</text>
+<text x="658.4" y="117.0" fill="#d6dbe1" font-weight="700" textLength="33.6" lengthAdjust="spacingAndGlyphs">shop</text>
+<text x="692.0" y="117.0" fill="#cdcd00" textLength="92.4" lengthAdjust="spacingAndGlyphs">  ★ primary</text>
+<text x="1120.4" y="117.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="136.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<rect x="28.4" y="122.0" width="8.4" height="19" fill="#d6dbe1"/>
+<text x="28.4" y="136.0" fill="#0d1117" font-weight="700" textLength="8.4" lengthAdjust="spacingAndGlyphs">▌</text>
+<rect x="36.8" y="122.0" width="8.4" height="19" fill="#7f7f7f"/>
+<text x="36.8" y="136.0" fill="#0d1117" font-weight="700" textLength="8.4" lengthAdjust="spacingAndGlyphs">○</text>
+<rect x="45.2" y="122.0" width="42.0" height="19" fill="#d6dbe1"/>
+<text x="45.2" y="136.0" fill="#0d1117" font-weight="700" textLength="42.0" lengthAdjust="spacingAndGlyphs"> shop</text>
+<rect x="87.2" y="122.0" width="16.8" height="19" fill="#cdcd00"/>
+<text x="87.2" y="136.0" fill="#0d1117" font-weight="700" textLength="16.8" lengthAdjust="spacingAndGlyphs"> ★</text>
+<rect x="104.0" y="122.0" width="394.8" height="19" fill="#d6dbe1"/>
+<text x="104.0" y="136.0" fill="#0d1117" font-weight="700" textLength="394.8" lengthAdjust="spacingAndGlyphs">                       main                    </text>
+<rect x="498.8" y="122.0" width="33.6" height="19" fill="#7f7f7f"/>
+<text x="498.8" y="136.0" fill="#0d1117" font-weight="700" textLength="33.6" lengthAdjust="spacingAndGlyphs">idle</text>
+<rect x="532.4" y="122.0" width="84.0" height="19" fill="#d6dbe1"/>
+<text x="616.4" y="136.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="624.8" y="136.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="641.6" y="136.0" fill="#7f7f7f" textLength="84.0" lengthAdjust="spacingAndGlyphs">Branch    </text>
+<text x="725.6" y="136.0" fill="#00cdcd" textLength="33.6" lengthAdjust="spacingAndGlyphs">main</text>
+<text x="759.2" y="136.0" fill="#7f7f7f" textLength="134.4" lengthAdjust="spacingAndGlyphs">  @ a83e831d912e</text>
+<text x="1120.4" y="136.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="155.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="36.8" y="155.0" fill="#cd0000" font-weight="700" textLength="8.4" lengthAdjust="spacingAndGlyphs">✖</text>
+<text x="45.2" y="155.0" fill="#d6dbe1" textLength="453.6" lengthAdjust="spacingAndGlyphs"> shop.auth                    auth                    </text>
+<text x="498.8" y="155.0" fill="#7f7f7f" textLength="33.6" lengthAdjust="spacingAndGlyphs">idle</text>
+<text x="616.4" y="155.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="624.8" y="155.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="641.6" y="155.0" fill="#7f7f7f" textLength="84.0" lengthAdjust="spacingAndGlyphs">Path      </text>
+<text x="725.6" y="155.0" fill="#d6dbe1" textLength="394.8" lengthAdjust="spacingAndGlyphs">/private/tmp/forvi-demo/shop                   </text>
+<text x="1120.4" y="155.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="174.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="36.8" y="174.0" fill="#cd0000" font-weight="700" textLength="8.4" lengthAdjust="spacingAndGlyphs">✖</text>
+<text x="45.2" y="174.0" fill="#d6dbe1" textLength="453.6" lengthAdjust="spacingAndGlyphs"> shop.payments                payments                </text>
+<text x="498.8" y="174.0" fill="#00cd00" textLength="16.8" lengthAdjust="spacingAndGlyphs">1⇅</text>
+<text x="616.4" y="174.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="624.8" y="174.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="641.6" y="174.0" fill="#7f7f7f" textLength="428.4" lengthAdjust="spacingAndGlyphs">Status    ○ idle, no conflicts in its configuration</text>
+<text x="1120.4" y="174.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="193.0" fill="#00cdcd" textLength="604.8" lengthAdjust="spacingAndGlyphs">╰──────────────────────────────────────────────────────────────────────╯</text>
+<text x="624.8" y="193.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="1120.4" y="193.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="212.0" fill="#7f7f7f" textLength="33.6" lengthAdjust="spacingAndGlyphs">╭ 2 </text>
+<text x="53.6" y="212.0" fill="#d6dbe1" textLength="67.2" lengthAdjust="spacingAndGlyphs">Findings</text>
+<text x="129.2" y="212.0" fill="#cd0000" font-weight="700" textLength="16.8" lengthAdjust="spacingAndGlyphs">✖2</text>
+<text x="154.4" y="212.0" fill="#cdcd00" font-weight="700" textLength="16.8" lengthAdjust="spacingAndGlyphs">▲2</text>
+<text x="171.2" y="212.0" fill="#7f7f7f" textLength="462.0" lengthAdjust="spacingAndGlyphs"> •2 ─────────────────────────────────────────────────╮│</text>
+<text x="641.6" y="212.0" fill="#00cdcd" font-weight="700" textLength="42.0" lengthAdjust="spacingAndGlyphs">PORTS</text>
+<text x="1120.4" y="212.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="231.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="28.4" y="231.0" fill="#d6dbe1" font-weight="700" textLength="16.8" lengthAdjust="spacingAndGlyphs">▏ </text>
+<text x="45.2" y="231.0" fill="#cd0000" font-weight="700" textLength="8.4" lengthAdjust="spacingAndGlyphs">✖</text>
+<text x="53.6" y="231.0" fill="#d6dbe1" font-weight="700" textLength="403.2" lengthAdjust="spacingAndGlyphs"> Port held by another worktree    127.0.0.1:3101</text>
+<text x="456.8" y="231.0" fill="#7f7f7f" font-weight="700" textLength="159.6" lengthAdjust="spacingAndGlyphs">  shop.auth, shop.…</text>
+<text x="616.4" y="231.0" fill="#7f7f7f" textLength="16.8" lengthAdjust="spacingAndGlyphs">││</text>
+<text x="633.2" y="231.0" fill="#d6dbe1" textLength="100.8" lengthAdjust="spacingAndGlyphs">   web      </text>
+<text x="734.0" y="231.0" fill="#d6dbe1" font-weight="700" textLength="50.4" lengthAdjust="spacingAndGlyphs">3100  </text>
+<text x="784.4" y="231.0" fill="#7f7f7f" textLength="151.2" lengthAdjust="spacingAndGlyphs">env  ○ not running</text>
+<text x="1120.4" y="231.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="250.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="45.2" y="250.0" fill="#cd0000" font-weight="700" textLength="8.4" lengthAdjust="spacingAndGlyphs">✖</text>
+<text x="53.6" y="250.0" fill="#d6dbe1" textLength="462.0" lengthAdjust="spacingAndGlyphs"> Database shared across worktrees db 5432/shop_payments</text>
+<text x="515.6" y="250.0" fill="#7f7f7f" textLength="117.6" lengthAdjust="spacingAndGlyphs">  shop.auth…││</text>
+<text x="1120.4" y="250.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="269.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="45.2" y="269.0" fill="#cdcd00" font-weight="700" textLength="8.4" lengthAdjust="spacingAndGlyphs">▲</text>
+<text x="53.6" y="269.0" fill="#d6dbe1" textLength="562.8" lengthAdjust="spacingAndGlyphs"> Leftover container               container shop-agent-3-db-1      </text>
+<text x="616.4" y="269.0" fill="#7f7f7f" textLength="16.8" lengthAdjust="spacingAndGlyphs">││</text>
+<text x="641.6" y="269.0" fill="#00cdcd" font-weight="700" textLength="75.6" lengthAdjust="spacingAndGlyphs">LISTENING</text>
+<text x="1120.4" y="269.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="288.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="45.2" y="288.0" fill="#cdcd00" font-weight="700" textLength="8.4" lengthAdjust="spacingAndGlyphs">▲</text>
+<text x="53.6" y="288.0" fill="#d6dbe1" textLength="562.8" lengthAdjust="spacingAndGlyphs"> Leftover process                 127.0.0.1:3103                   </text>
+<text x="616.4" y="288.0" fill="#7f7f7f" textLength="16.8" lengthAdjust="spacingAndGlyphs">││</text>
+<text x="641.6" y="288.0" fill="#7f7f7f" textLength="344.4" lengthAdjust="spacingAndGlyphs">  nothing is listening from this worktree</text>
+<text x="1120.4" y="288.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="307.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="45.2" y="307.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">•</text>
+<text x="62.0" y="307.0" fill="#7f7f7f" textLength="268.8" lengthAdjust="spacingAndGlyphs">Port not in use                 </text>
+<text x="330.8" y="307.0" fill="#d6dbe1" textLength="84.0" lengthAdjust="spacingAndGlyphs"> port 3100</text>
+<text x="414.8" y="307.0" fill="#7f7f7f" textLength="50.4" lengthAdjust="spacingAndGlyphs">  shop</text>
+<text x="616.4" y="307.0" fill="#7f7f7f" textLength="16.8" lengthAdjust="spacingAndGlyphs">││</text>
+<text x="1120.4" y="307.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="326.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="45.2" y="326.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">•</text>
+<text x="62.0" y="326.0" fill="#7f7f7f" textLength="268.8" lengthAdjust="spacingAndGlyphs">Port not in use                 </text>
+<text x="330.8" y="326.0" fill="#d6dbe1" textLength="84.0" lengthAdjust="spacingAndGlyphs"> port 3102</text>
+<text x="414.8" y="326.0" fill="#7f7f7f" textLength="126.0" lengthAdjust="spacingAndGlyphs">  shop.payments</text>
+<text x="616.4" y="326.0" fill="#7f7f7f" textLength="16.8" lengthAdjust="spacingAndGlyphs">││</text>
+<text x="641.6" y="326.0" fill="#00cdcd" font-weight="700" textLength="67.2" lengthAdjust="spacingAndGlyphs">DATABASE</text>
+<text x="1120.4" y="326.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="345.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="616.4" y="345.0" fill="#7f7f7f" textLength="16.8" lengthAdjust="spacingAndGlyphs">││</text>
+<text x="633.2" y="345.0" fill="#d6dbe1" textLength="243.6" lengthAdjust="spacingAndGlyphs">   localhost:5432/shop_main  </text>
+<text x="876.8" y="345.0" fill="#00cd00" textLength="84.0" lengthAdjust="spacingAndGlyphs">✓ isolated</text>
+<text x="1120.4" y="345.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="364.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="616.4" y="364.0" fill="#7f7f7f" textLength="16.8" lengthAdjust="spacingAndGlyphs">││</text>
+<text x="641.6" y="364.0" fill="#7f7f7f" textLength="462.0" lengthAdjust="spacingAndGlyphs">  compared across worktrees&#x27; env files; never connected</text>
+<text x="1120.4" y="364.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="383.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="616.4" y="383.0" fill="#7f7f7f" textLength="16.8" lengthAdjust="spacingAndGlyphs">││</text>
+<text x="641.6" y="383.0" fill="#7f7f7f" textLength="16.8" lengthAdjust="spacingAndGlyphs">to</text>
+<text x="1120.4" y="383.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="402.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="616.4" y="402.0" fill="#7f7f7f" textLength="16.8" lengthAdjust="spacingAndGlyphs">││</text>
+<text x="1120.4" y="402.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="421.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="616.4" y="421.0" fill="#7f7f7f" textLength="16.8" lengthAdjust="spacingAndGlyphs">││</text>
+<text x="641.6" y="421.0" fill="#00cdcd" font-weight="700" textLength="58.8" lengthAdjust="spacingAndGlyphs">COMPOSE</text>
+<text x="1120.4" y="421.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="440.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="616.4" y="440.0" fill="#7f7f7f" textLength="16.8" lengthAdjust="spacingAndGlyphs">││</text>
+<text x="633.2" y="440.0" fill="#d6dbe1" textLength="184.8" lengthAdjust="spacingAndGlyphs">   project shop-main  </text>
+<text x="818.0" y="440.0" fill="#00cd00" textLength="67.2" lengthAdjust="spacingAndGlyphs">✓ unique</text>
+<text x="1120.4" y="440.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="459.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="616.4" y="459.0" fill="#7f7f7f" textLength="16.8" lengthAdjust="spacingAndGlyphs">││</text>
+<text x="641.6" y="459.0" fill="#7f7f7f" textLength="126.0" lengthAdjust="spacingAndGlyphs">  no containers</text>
+<text x="1120.4" y="459.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="478.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="616.4" y="478.0" fill="#7f7f7f" textLength="16.8" lengthAdjust="spacingAndGlyphs">││</text>
+<text x="1120.4" y="478.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="497.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="616.4" y="497.0" fill="#7f7f7f" textLength="16.8" lengthAdjust="spacingAndGlyphs">││</text>
+<text x="641.6" y="497.0" fill="#00cdcd" font-weight="700" textLength="84.0" lengthAdjust="spacingAndGlyphs">ISSUES (1)</text>
+<text x="1120.4" y="497.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="516.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="616.4" y="516.0" fill="#7f7f7f" textLength="16.8" lengthAdjust="spacingAndGlyphs">││</text>
+<text x="658.4" y="516.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">•</text>
+<text x="666.8" y="516.0" fill="#d6dbe1" textLength="134.4" lengthAdjust="spacingAndGlyphs"> Port not in use</text>
+<text x="801.2" y="516.0" fill="#7f7f7f" textLength="92.4" lengthAdjust="spacingAndGlyphs">  port 3100</text>
+<text x="1120.4" y="516.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="535.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="616.4" y="535.0" fill="#7f7f7f" textLength="16.8" lengthAdjust="spacingAndGlyphs">││</text>
+<text x="1120.4" y="535.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="554.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="616.4" y="554.0" fill="#7f7f7f" textLength="16.8" lengthAdjust="spacingAndGlyphs">││</text>
+<text x="1120.4" y="554.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="573.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="616.4" y="573.0" fill="#7f7f7f" textLength="16.8" lengthAdjust="spacingAndGlyphs">││</text>
+<text x="1120.4" y="573.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="592.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="616.4" y="592.0" fill="#7f7f7f" textLength="16.8" lengthAdjust="spacingAndGlyphs">││</text>
+<text x="1120.4" y="592.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="611.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="616.4" y="611.0" fill="#7f7f7f" textLength="16.8" lengthAdjust="spacingAndGlyphs">││</text>
+<text x="1120.4" y="611.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="630.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="616.4" y="630.0" fill="#7f7f7f" textLength="16.8" lengthAdjust="spacingAndGlyphs">││</text>
+<text x="1120.4" y="630.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="649.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="616.4" y="649.0" fill="#7f7f7f" textLength="16.8" lengthAdjust="spacingAndGlyphs">││</text>
+<text x="1120.4" y="649.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="668.0" fill="#7f7f7f" textLength="1108.8" lengthAdjust="spacingAndGlyphs">╰──────────────────────────────────────────────────────────────────────╯╰──────────────────────────────────────────────────────────╯</text>
+<text x="20.0" y="687.0" fill="#00cdcd" font-weight="700" textLength="25.2" lengthAdjust="spacingAndGlyphs"> ↑↓</text>
+<text x="45.2" y="687.0" fill="#7f7f7f" textLength="50.4" lengthAdjust="spacingAndGlyphs"> move </text>
+<text x="95.6" y="687.0" fill="#00cdcd" font-weight="700" textLength="16.8" lengthAdjust="spacingAndGlyphs"> ⇥</text>
+<text x="112.4" y="687.0" fill="#7f7f7f" textLength="50.4" lengthAdjust="spacingAndGlyphs"> pane </text>
+<text x="162.8" y="687.0" fill="#00cdcd" font-weight="700" textLength="16.8" lengthAdjust="spacingAndGlyphs"> ⏎</text>
+<text x="179.6" y="687.0" fill="#7f7f7f" textLength="75.6" lengthAdjust="spacingAndGlyphs"> inspect </text>
+<text x="255.2" y="687.0" fill="#00cdcd" font-weight="700" textLength="16.8" lengthAdjust="spacingAndGlyphs"> /</text>
+<text x="272.0" y="687.0" fill="#7f7f7f" textLength="67.2" lengthAdjust="spacingAndGlyphs"> filter </text>
+<text x="339.2" y="687.0" fill="#00cdcd" font-weight="700" textLength="16.8" lengthAdjust="spacingAndGlyphs"> s</text>
+<text x="356.0" y="687.0" fill="#7f7f7f" textLength="84.0" lengthAdjust="spacingAndGlyphs"> severity </text>
+<text x="440.0" y="687.0" fill="#00cdcd" font-weight="700" textLength="16.8" lengthAdjust="spacingAndGlyphs"> r</text>
+<text x="456.8" y="687.0" fill="#7f7f7f" textLength="75.6" lengthAdjust="spacingAndGlyphs"> refresh </text>
+<text x="532.4" y="687.0" fill="#00cdcd" font-weight="700" textLength="16.8" lengthAdjust="spacingAndGlyphs"> ?</text>
+<text x="549.2" y="687.0" fill="#7f7f7f" textLength="50.4" lengthAdjust="spacingAndGlyphs"> help </text>
+<text x="599.6" y="687.0" fill="#00cdcd" font-weight="700" textLength="16.8" lengthAdjust="spacingAndGlyphs"> q</text>
+<text x="616.4" y="687.0" fill="#7f7f7f" textLength="50.4" lengthAdjust="spacingAndGlyphs"> quit </text>
 </g>
 <g class="f1">
-<rect x="20.0" y="46.0" width="58.8" height="19" fill="#d6dbe1"/>
-<text x="20.0" y="60.0" fill="#0d1117" font-weight="700" textLength="58.8" lengthAdjust="spacingAndGlyphs"> FORVI </text>
-<text x="78.8" y="60.0" fill="#d6dbe1" textLength="134.4" lengthAdjust="spacingAndGlyphs">  3 worktrees · </text>
-<text x="213.2" y="60.0" fill="#cd0000" font-weight="700" textLength="67.2" lengthAdjust="spacingAndGlyphs">2 errors</text>
-<text x="280.4" y="60.0" fill="#d6dbe1" textLength="25.2" lengthAdjust="spacingAndGlyphs"> · </text>
-<text x="305.6" y="60.0" fill="#cdcd00" font-weight="700" textLength="84.0" lengthAdjust="spacingAndGlyphs">2 warnings</text>
-<text x="389.6" y="60.0" fill="#d6dbe1" textLength="571.2" lengthAdjust="spacingAndGlyphs"> · 0 unverified · complete · scanned 3s ago                         </text>
-<text x="20.0" y="79.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">┌ Worktrees ───────────────────────────────────────────────────────────────────────────────────────────────────┐</text>
-<text x="20.0" y="98.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">│Worktree                 Branch               Ports         Database            Compose            State      │</text>
-<text x="20.0" y="117.0" fill="#d6dbe1" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
-<rect x="28.4" y="103.0" width="924.0" height="19" fill="#d6dbe1"/>
-<text x="28.4" y="117.0" fill="#0d1117" textLength="924.0" lengthAdjust="spacingAndGlyphs">shop                     main                 3100          shop_main           shop-main          IDLE       </text>
-<text x="952.4" y="117.0" fill="#d6dbe1" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
-<text x="20.0" y="136.0" fill="#d6dbe1" textLength="840.0" lengthAdjust="spacingAndGlyphs">│shop.auth                auth                 3101          shop_payments       shop-auth          </text>
-<text x="860.0" y="136.0" fill="#cd0000" font-weight="700" textLength="42.0" lengthAdjust="spacingAndGlyphs">ERROR</text>
-<text x="902.0" y="136.0" fill="#d6dbe1" textLength="58.8" lengthAdjust="spacingAndGlyphs">      │</text>
-<text x="20.0" y="155.0" fill="#d6dbe1" textLength="840.0" lengthAdjust="spacingAndGlyphs">│shop.payments            payments             3102          shop_payments       shop-payments      </text>
-<text x="860.0" y="155.0" fill="#cd0000" font-weight="700" textLength="42.0" lengthAdjust="spacingAndGlyphs">ERROR</text>
-<text x="902.0" y="155.0" fill="#d6dbe1" textLength="58.8" lengthAdjust="spacingAndGlyphs">      │</text>
-<text x="20.0" y="174.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">└──────────────────────────────────────────────────────────────────────────────────────────────────────────────┘</text>
-<text x="20.0" y="193.0" fill="#d6dbe1" textLength="8.4" lengthAdjust="spacingAndGlyphs">┌</text>
-<text x="28.4" y="193.0" fill="#d6dbe1" font-weight="700" textLength="285.6" lengthAdjust="spacingAndGlyphs"> Findings [2 errors / 2 warnings] </text>
-<text x="314.0" y="193.0" fill="#d6dbe1" textLength="646.8" lengthAdjust="spacingAndGlyphs">────────────────────────────────────────────────────────────────────────────┐</text>
-<text x="20.0" y="212.0" fill="#d6dbe1" textLength="25.2" lengthAdjust="spacingAndGlyphs">│  </text>
-<text x="45.2" y="212.0" fill="#cd0000" font-weight="700" textLength="50.4" lengthAdjust="spacingAndGlyphs">ERROR </text>
-<text x="95.6" y="212.0" fill="#d6dbe1" textLength="865.2" lengthAdjust="spacingAndGlyphs">PORT_WRONG_OWNER         shop.auth, shop.payments  listener:127.0.0.1:3101                            │</text>
-<text x="20.0" y="231.0" fill="#d6dbe1" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<rect x="20.0" y="46.0" width="58.8" height="19" fill="#00cdcd"/>
+<text x="20.0" y="60.0" fill="#000000" font-weight="700" textLength="58.8" lengthAdjust="spacingAndGlyphs"> forvi </text>
+<text x="87.2" y="60.0" fill="#d6dbe1" font-weight="700" textLength="33.6" lengthAdjust="spacingAndGlyphs">shop</text>
+<text x="120.8" y="60.0" fill="#7f7f7f" textLength="134.4" lengthAdjust="spacingAndGlyphs">  3 worktrees   </text>
+<text x="255.2" y="60.0" fill="#cd0000" font-weight="700" textLength="100.8" lengthAdjust="spacingAndGlyphs">✖ 2 errors  </text>
+<text x="356.0" y="60.0" fill="#cdcd00" font-weight="700" textLength="117.6" lengthAdjust="spacingAndGlyphs">▲ 2 warnings  </text>
+<text x="1053.2" y="60.0" fill="#7f7f7f" textLength="75.6" lengthAdjust="spacingAndGlyphs">↻ 2s ago </text>
+<text x="20.0" y="79.0" fill="#7f7f7f" textLength="67.2" lengthAdjust="spacingAndGlyphs"> checks </text>
+<text x="87.2" y="79.0" fill="#d6dbe1" textLength="252.0" lengthAdjust="spacingAndGlyphs">ports web · database · compose</text>
+<text x="339.2" y="79.0" fill="#7f7f7f" textLength="84.0" lengthAdjust="spacingAndGlyphs">   probes </text>
+<text x="423.2" y="79.0" fill="#d6dbe1" textLength="33.6" lengthAdjust="spacingAndGlyphs">git </text>
+<text x="456.8" y="79.0" fill="#00cd00" textLength="25.2" lengthAdjust="spacingAndGlyphs">✓  </text>
+<text x="482.0" y="79.0" fill="#d6dbe1" textLength="58.8" lengthAdjust="spacingAndGlyphs">config </text>
+<text x="540.8" y="79.0" fill="#00cd00" textLength="25.2" lengthAdjust="spacingAndGlyphs">✓  </text>
+<text x="566.0" y="79.0" fill="#d6dbe1" textLength="33.6" lengthAdjust="spacingAndGlyphs">env </text>
+<text x="599.6" y="79.0" fill="#00cd00" textLength="25.2" lengthAdjust="spacingAndGlyphs">✓  </text>
+<text x="624.8" y="79.0" fill="#d6dbe1" textLength="67.2" lengthAdjust="spacingAndGlyphs">sockets </text>
+<text x="692.0" y="79.0" fill="#00cd00" textLength="25.2" lengthAdjust="spacingAndGlyphs">✓  </text>
+<text x="717.2" y="79.0" fill="#d6dbe1" textLength="58.8" lengthAdjust="spacingAndGlyphs">docker </text>
+<text x="776.0" y="79.0" fill="#00cd00" textLength="25.2" lengthAdjust="spacingAndGlyphs">✓  </text>
+<text x="20.0" y="98.0" fill="#7f7f7f" textLength="33.6" lengthAdjust="spacingAndGlyphs">╭ 1 </text>
+<text x="53.6" y="98.0" fill="#d6dbe1" textLength="75.6" lengthAdjust="spacingAndGlyphs">Worktrees</text>
+<text x="129.2" y="98.0" fill="#7f7f7f" textLength="529.2" lengthAdjust="spacingAndGlyphs"> 3 ───────────────────────────────────────────────────────╮╭ 3 </text>
+<text x="658.4" y="98.0" fill="#d6dbe1" textLength="58.8" lengthAdjust="spacingAndGlyphs">Details</text>
+<text x="717.2" y="98.0" fill="#7f7f7f" textLength="411.6" lengthAdjust="spacingAndGlyphs"> · PORT_WRONG_OWNER ────────────────────────────╮</text>
+<text x="20.0" y="117.0" fill="#7f7f7f" textLength="613.2" lengthAdjust="spacingAndGlyphs">│   WORKTREE                     BRANCH                  RUNNING       ││</text>
+<text x="641.6" y="117.0" fill="#cd0000" font-weight="700" textLength="58.8" lengthAdjust="spacingAndGlyphs">✖ ERROR</text>
+<text x="717.2" y="117.0" fill="#d6dbe1" font-weight="700" textLength="243.6" lengthAdjust="spacingAndGlyphs">Port held by another worktree</text>
+<text x="1120.4" y="117.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="136.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="28.4" y="136.0" fill="#d6dbe1" font-weight="700" textLength="8.4" lengthAdjust="spacingAndGlyphs">▏</text>
+<text x="36.8" y="136.0" fill="#7f7f7f" font-weight="700" textLength="8.4" lengthAdjust="spacingAndGlyphs">○</text>
+<text x="45.2" y="136.0" fill="#d6dbe1" font-weight="700" textLength="42.0" lengthAdjust="spacingAndGlyphs"> shop</text>
+<text x="87.2" y="136.0" fill="#cdcd00" font-weight="700" textLength="16.8" lengthAdjust="spacingAndGlyphs"> ★</text>
+<text x="104.0" y="136.0" fill="#d6dbe1" font-weight="700" textLength="394.8" lengthAdjust="spacingAndGlyphs">                       main                    </text>
+<text x="498.8" y="136.0" fill="#7f7f7f" font-weight="700" textLength="33.6" lengthAdjust="spacingAndGlyphs">idle</text>
+<text x="616.4" y="136.0" fill="#7f7f7f" textLength="16.8" lengthAdjust="spacingAndGlyphs">││</text>
+<text x="641.6" y="136.0" fill="#00cdcd" textLength="134.4" lengthAdjust="spacingAndGlyphs">PORT_WRONG_OWNER</text>
+<text x="776.0" y="136.0" fill="#7f7f7f" textLength="42.0" lengthAdjust="spacingAndGlyphs">  ·  </text>
+<text x="818.0" y="136.0" fill="#cdcd00" textLength="67.2" lengthAdjust="spacingAndGlyphs">inferred</text>
+<text x="1120.4" y="136.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="155.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="36.8" y="155.0" fill="#cd0000" font-weight="700" textLength="8.4" lengthAdjust="spacingAndGlyphs">✖</text>
+<text x="45.2" y="155.0" fill="#d6dbe1" textLength="453.6" lengthAdjust="spacingAndGlyphs"> shop.auth                    auth                    </text>
+<text x="498.8" y="155.0" fill="#7f7f7f" textLength="33.6" lengthAdjust="spacingAndGlyphs">idle</text>
+<text x="616.4" y="155.0" fill="#7f7f7f" textLength="16.8" lengthAdjust="spacingAndGlyphs">││</text>
+<text x="641.6" y="155.0" fill="#7f7f7f" textLength="428.4" lengthAdjust="spacingAndGlyphs">A process or Compose stack from another worktree is</text>
+<text x="1120.4" y="155.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="174.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="36.8" y="174.0" fill="#cd0000" font-weight="700" textLength="8.4" lengthAdjust="spacingAndGlyphs">✖</text>
+<text x="45.2" y="174.0" fill="#d6dbe1" textLength="453.6" lengthAdjust="spacingAndGlyphs"> shop.payments                payments                </text>
+<text x="498.8" y="174.0" fill="#00cd00" textLength="16.8" lengthAdjust="spacingAndGlyphs">1⇅</text>
+<text x="616.4" y="174.0" fill="#7f7f7f" textLength="16.8" lengthAdjust="spacingAndGlyphs">││</text>
+<text x="641.6" y="174.0" fill="#7f7f7f" textLength="285.6" lengthAdjust="spacingAndGlyphs">listening on this worktree&#x27;s port.</text>
+<text x="1120.4" y="174.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="193.0" fill="#7f7f7f" textLength="613.2" lengthAdjust="spacingAndGlyphs">╰──────────────────────────────────────────────────────────────────────╯│</text>
+<text x="1120.4" y="193.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="212.0" fill="#00cdcd" textLength="16.8" lengthAdjust="spacingAndGlyphs">╭ </text>
+<text x="36.8" y="212.0" fill="#00cdcd" font-weight="700" textLength="8.4" lengthAdjust="spacingAndGlyphs">2</text>
+<text x="53.6" y="212.0" fill="#00cdcd" font-weight="700" textLength="67.2" lengthAdjust="spacingAndGlyphs">Findings</text>
+<text x="129.2" y="212.0" fill="#cd0000" font-weight="700" textLength="16.8" lengthAdjust="spacingAndGlyphs">✖2</text>
+<text x="154.4" y="212.0" fill="#cdcd00" font-weight="700" textLength="16.8" lengthAdjust="spacingAndGlyphs">▲2</text>
+<text x="179.6" y="212.0" fill="#7f7f7f" textLength="16.8" lengthAdjust="spacingAndGlyphs">•2</text>
+<text x="196.4" y="212.0" fill="#00cdcd" textLength="428.4" lengthAdjust="spacingAndGlyphs"> ─────────────────────────────────────────────────╮</text>
+<text x="624.8" y="212.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="641.6" y="212.0" fill="#7f7f7f" textLength="84.0" lengthAdjust="spacingAndGlyphs">Resource  </text>
+<text x="725.6" y="212.0" fill="#d6dbe1" textLength="394.8" lengthAdjust="spacingAndGlyphs">listener:127.0.0.1:3101                        </text>
+<text x="1120.4" y="212.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="231.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
 <rect x="28.4" y="217.0" width="16.8" height="19" fill="#d6dbe1"/>
-<text x="28.4" y="231.0" fill="#0d1117" textLength="16.8" lengthAdjust="spacingAndGlyphs">&gt; </text>
-<rect x="45.2" y="217.0" width="50.4" height="19" fill="#cd0000"/>
-<text x="45.2" y="231.0" fill="#0d1117" font-weight="700" textLength="50.4" lengthAdjust="spacingAndGlyphs">ERROR </text>
-<rect x="95.6" y="217.0" width="856.8" height="19" fill="#d6dbe1"/>
-<text x="95.6" y="231.0" fill="#0d1117" textLength="856.8" lengthAdjust="spacingAndGlyphs">DB_CROSS_WORKTREE        shop.auth, shop.payments  db:local:5432/shop_payments                        </text>
-<text x="952.4" y="231.0" fill="#d6dbe1" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
-<text x="20.0" y="250.0" fill="#d6dbe1" textLength="25.2" lengthAdjust="spacingAndGlyphs">│  </text>
-<text x="45.2" y="250.0" fill="#cdcd00" font-weight="700" textLength="50.4" lengthAdjust="spacingAndGlyphs">WARN  </text>
-<text x="95.6" y="250.0" fill="#d6dbe1" textLength="865.2" lengthAdjust="spacingAndGlyphs">ORPHAN_CONTAINER         container:shop-agent-3-db-1                                                  │</text>
-<text x="20.0" y="269.0" fill="#d6dbe1" textLength="25.2" lengthAdjust="spacingAndGlyphs">│  </text>
-<text x="45.2" y="269.0" fill="#cdcd00" font-weight="700" textLength="50.4" lengthAdjust="spacingAndGlyphs">WARN  </text>
-<text x="95.6" y="269.0" fill="#d6dbe1" textLength="865.2" lengthAdjust="spacingAndGlyphs">ORPHAN_PROCESS           listener:127.0.0.1:3103                                                      │</text>
-<text x="20.0" y="288.0" fill="#d6dbe1" textLength="25.2" lengthAdjust="spacingAndGlyphs">│  </text>
-<text x="45.2" y="288.0" fill="#00cdcd" textLength="50.4" lengthAdjust="spacingAndGlyphs">INFO  </text>
-<text x="95.6" y="288.0" fill="#d6dbe1" textLength="865.2" lengthAdjust="spacingAndGlyphs">PORT_IDLE                shop  port:3100                                                              │</text>
-<text x="20.0" y="307.0" fill="#d6dbe1" textLength="25.2" lengthAdjust="spacingAndGlyphs">│  </text>
-<text x="45.2" y="307.0" fill="#00cdcd" textLength="50.4" lengthAdjust="spacingAndGlyphs">INFO  </text>
-<text x="95.6" y="307.0" fill="#d6dbe1" textLength="865.2" lengthAdjust="spacingAndGlyphs">PORT_IDLE                shop.payments  port:3102                                                     │</text>
-<text x="20.0" y="326.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">│                                                                                                              │</text>
-<text x="20.0" y="345.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">│                                                                                                              │</text>
-<text x="20.0" y="364.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">│                                                                                                              │</text>
-<text x="20.0" y="383.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">└──────────────────────────────────────────────────────────────────────────────────────────────────────────────┘</text>
-<text x="20.0" y="402.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs"> Details ───────────────────────────────────────────────────────────────────────────────────────────────────────</text>
-<text x="20.0" y="421.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">Expected: a database not used by another worktree                                                               </text>
-<text x="20.0" y="440.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">Observed: localhost:5432/shop_payments                                                                          </text>
-<text x="20.0" y="459.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">Evidence: DATABASE_URL in .env:2 (shop.auth)                                                                    </text>
-<text x="20.0" y="478.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">Evidence: DATABASE_URL in .env:2 (shop.payments)                                                                </text>
-<text x="20.0" y="497.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">Confidence: Confirmed · Action: point each worktree&#x27;s database URL at its own database before starting the app  </text>
-<text x="20.0" y="535.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs"> ↑↓/jk navigate   Tab switch pane   / filter   r refresh   ? help   q quit                                      </text>
+<text x="28.4" y="231.0" fill="#0d1117" font-weight="700" textLength="16.8" lengthAdjust="spacingAndGlyphs">▌ </text>
+<rect x="45.2" y="217.0" width="8.4" height="19" fill="#cd0000"/>
+<text x="45.2" y="231.0" fill="#0d1117" font-weight="700" textLength="8.4" lengthAdjust="spacingAndGlyphs">✖</text>
+<rect x="53.6" y="217.0" width="403.2" height="19" fill="#d6dbe1"/>
+<text x="53.6" y="231.0" fill="#0d1117" font-weight="700" textLength="403.2" lengthAdjust="spacingAndGlyphs"> Port held by another worktree    127.0.0.1:3101</text>
+<rect x="456.8" y="217.0" width="159.6" height="19" fill="#7f7f7f"/>
+<text x="456.8" y="231.0" fill="#0d1117" font-weight="700" textLength="159.6" lengthAdjust="spacingAndGlyphs">  shop.auth, shop.…</text>
+<text x="616.4" y="231.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="624.8" y="231.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="641.6" y="231.0" fill="#7f7f7f" textLength="84.0" lengthAdjust="spacingAndGlyphs">Worktrees </text>
+<text x="725.6" y="231.0" fill="#d6dbe1" textLength="394.8" lengthAdjust="spacingAndGlyphs">shop.auth, shop.payments                       </text>
+<text x="1120.4" y="231.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="250.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="45.2" y="250.0" fill="#cd0000" font-weight="700" textLength="8.4" lengthAdjust="spacingAndGlyphs">✖</text>
+<text x="53.6" y="250.0" fill="#d6dbe1" textLength="462.0" lengthAdjust="spacingAndGlyphs"> Database shared across worktrees db 5432/shop_payments</text>
+<text x="515.6" y="250.0" fill="#7f7f7f" textLength="100.8" lengthAdjust="spacingAndGlyphs">  shop.auth…</text>
+<text x="616.4" y="250.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="624.8" y="250.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="641.6" y="250.0" fill="#7f7f7f" textLength="84.0" lengthAdjust="spacingAndGlyphs">Expected  </text>
+<text x="725.6" y="250.0" fill="#d6dbe1" textLength="394.8" lengthAdjust="spacingAndGlyphs">owned by shop.auth                             </text>
+<text x="1120.4" y="250.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="269.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="45.2" y="269.0" fill="#cdcd00" font-weight="700" textLength="8.4" lengthAdjust="spacingAndGlyphs">▲</text>
+<text x="53.6" y="269.0" fill="#d6dbe1" textLength="562.8" lengthAdjust="spacingAndGlyphs"> Leftover container               container shop-agent-3-db-1      </text>
+<text x="616.4" y="269.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="624.8" y="269.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="641.6" y="269.0" fill="#7f7f7f" textLength="84.0" lengthAdjust="spacingAndGlyphs">Observed  </text>
+<text x="725.6" y="269.0" fill="#cd0000" font-weight="700" textLength="184.8" lengthAdjust="spacingAndGlyphs">owned by shop.payments</text>
+<text x="1120.4" y="269.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="288.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="45.2" y="288.0" fill="#cdcd00" font-weight="700" textLength="8.4" lengthAdjust="spacingAndGlyphs">▲</text>
+<text x="53.6" y="288.0" fill="#d6dbe1" textLength="562.8" lengthAdjust="spacingAndGlyphs"> Leftover process                 127.0.0.1:3103                   </text>
+<text x="616.4" y="288.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="624.8" y="288.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="1120.4" y="288.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="307.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="45.2" y="307.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">•</text>
+<text x="62.0" y="307.0" fill="#7f7f7f" textLength="268.8" lengthAdjust="spacingAndGlyphs">Port not in use                 </text>
+<text x="330.8" y="307.0" fill="#d6dbe1" textLength="84.0" lengthAdjust="spacingAndGlyphs"> port 3100</text>
+<text x="414.8" y="307.0" fill="#7f7f7f" textLength="50.4" lengthAdjust="spacingAndGlyphs">  shop</text>
+<text x="616.4" y="307.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="624.8" y="307.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="641.6" y="307.0" fill="#00cdcd" font-weight="700" textLength="67.2" lengthAdjust="spacingAndGlyphs">EVIDENCE</text>
+<text x="1120.4" y="307.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="326.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="45.2" y="326.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">•</text>
+<text x="62.0" y="326.0" fill="#7f7f7f" textLength="268.8" lengthAdjust="spacingAndGlyphs">Port not in use                 </text>
+<text x="330.8" y="326.0" fill="#d6dbe1" textLength="84.0" lengthAdjust="spacingAndGlyphs"> port 3102</text>
+<text x="414.8" y="326.0" fill="#7f7f7f" textLength="126.0" lengthAdjust="spacingAndGlyphs">  shop.payments</text>
+<text x="616.4" y="326.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="624.8" y="326.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="641.6" y="326.0" fill="#7f7f7f" textLength="33.6" lengthAdjust="spacingAndGlyphs">  • </text>
+<text x="675.2" y="326.0" fill="#d6dbe1" textLength="445.2" lengthAdjust="spacingAndGlyphs">PORT in .env:1 (shop.auth)                           </text>
+<text x="1120.4" y="326.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="345.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="616.4" y="345.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="624.8" y="345.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="641.6" y="345.0" fill="#7f7f7f" textLength="33.6" lengthAdjust="spacingAndGlyphs">  • </text>
+<text x="675.2" y="345.0" fill="#d6dbe1" textLength="445.2" lengthAdjust="spacingAndGlyphs">listener 127.0.0.1:3101 Tcp4, bound by PID 20948 nc  </text>
+<text x="1120.4" y="345.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="364.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="616.4" y="364.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="624.8" y="364.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="633.2" y="364.0" fill="#d6dbe1" textLength="487.2" lengthAdjust="spacingAndGlyphs">     cwd=/private/tmp/forvi-demo/shop.payments            </text>
+<text x="1120.4" y="364.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="383.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="616.4" y="383.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="624.8" y="383.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="641.6" y="383.0" fill="#7f7f7f" textLength="33.6" lengthAdjust="spacingAndGlyphs">  • </text>
+<text x="675.2" y="383.0" fill="#d6dbe1" textLength="445.2" lengthAdjust="spacingAndGlyphs">holder PID 20948 nc                                  </text>
+<text x="1120.4" y="383.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="402.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="616.4" y="402.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="624.8" y="402.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="633.2" y="402.0" fill="#d6dbe1" textLength="487.2" lengthAdjust="spacingAndGlyphs">     cwd=/private/tmp/forvi-demo/shop.payments            </text>
+<text x="1120.4" y="402.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="421.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="616.4" y="421.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="624.8" y="421.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="633.2" y="421.0" fill="#d6dbe1" textLength="487.2" lengthAdjust="spacingAndGlyphs">     (confirmed)                                          </text>
+<text x="1120.4" y="421.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="440.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="616.4" y="440.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="624.8" y="440.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="1120.4" y="440.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="459.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="616.4" y="459.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="624.8" y="459.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="641.6" y="459.0" fill="#00cdcd" font-weight="700" textLength="84.0" lengthAdjust="spacingAndGlyphs">WHAT TO DO</text>
+<text x="1120.4" y="459.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="478.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="616.4" y="478.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="624.8" y="478.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="641.6" y="478.0" fill="#00cdcd" textLength="33.6" lengthAdjust="spacingAndGlyphs">  → </text>
+<text x="675.2" y="478.0" fill="#d6dbe1" textLength="445.2" lengthAdjust="spacingAndGlyphs">another worktree&#x27;s process holds port 3101; stop it  </text>
+<text x="1120.4" y="478.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="497.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="616.4" y="497.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="624.8" y="497.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="633.2" y="497.0" fill="#d6dbe1" textLength="487.2" lengthAdjust="spacingAndGlyphs">     or fix that worktree&#x27;s port                          </text>
+<text x="1120.4" y="497.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="516.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="616.4" y="516.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="624.8" y="516.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="1120.4" y="516.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="535.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="616.4" y="535.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="624.8" y="535.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="1120.4" y="535.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="554.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="616.4" y="554.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="624.8" y="554.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="1120.4" y="554.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="573.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="616.4" y="573.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="624.8" y="573.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="1120.4" y="573.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="592.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="616.4" y="592.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="624.8" y="592.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="1120.4" y="592.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="611.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="616.4" y="611.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="624.8" y="611.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="1120.4" y="611.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="630.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="616.4" y="630.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="624.8" y="630.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="1120.4" y="630.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="649.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="616.4" y="649.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="624.8" y="649.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="1120.4" y="649.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="668.0" fill="#00cdcd" textLength="604.8" lengthAdjust="spacingAndGlyphs">╰──────────────────────────────────────────────────────────────────────╯</text>
+<text x="624.8" y="668.0" fill="#7f7f7f" textLength="504.0" lengthAdjust="spacingAndGlyphs">╰──────────────────────────────────────────────────────────╯</text>
+<text x="20.0" y="687.0" fill="#00cdcd" font-weight="700" textLength="25.2" lengthAdjust="spacingAndGlyphs"> ↑↓</text>
+<text x="45.2" y="687.0" fill="#7f7f7f" textLength="50.4" lengthAdjust="spacingAndGlyphs"> move </text>
+<text x="95.6" y="687.0" fill="#00cdcd" font-weight="700" textLength="16.8" lengthAdjust="spacingAndGlyphs"> ⇥</text>
+<text x="112.4" y="687.0" fill="#7f7f7f" textLength="50.4" lengthAdjust="spacingAndGlyphs"> pane </text>
+<text x="162.8" y="687.0" fill="#00cdcd" font-weight="700" textLength="16.8" lengthAdjust="spacingAndGlyphs"> ⏎</text>
+<text x="179.6" y="687.0" fill="#7f7f7f" textLength="75.6" lengthAdjust="spacingAndGlyphs"> inspect </text>
+<text x="255.2" y="687.0" fill="#00cdcd" font-weight="700" textLength="16.8" lengthAdjust="spacingAndGlyphs"> /</text>
+<text x="272.0" y="687.0" fill="#7f7f7f" textLength="67.2" lengthAdjust="spacingAndGlyphs"> filter </text>
+<text x="339.2" y="687.0" fill="#00cdcd" font-weight="700" textLength="16.8" lengthAdjust="spacingAndGlyphs"> s</text>
+<text x="356.0" y="687.0" fill="#7f7f7f" textLength="84.0" lengthAdjust="spacingAndGlyphs"> severity </text>
+<text x="440.0" y="687.0" fill="#00cdcd" font-weight="700" textLength="16.8" lengthAdjust="spacingAndGlyphs"> r</text>
+<text x="456.8" y="687.0" fill="#7f7f7f" textLength="75.6" lengthAdjust="spacingAndGlyphs"> refresh </text>
+<text x="532.4" y="687.0" fill="#00cdcd" font-weight="700" textLength="16.8" lengthAdjust="spacingAndGlyphs"> ?</text>
+<text x="549.2" y="687.0" fill="#7f7f7f" textLength="50.4" lengthAdjust="spacingAndGlyphs"> help </text>
+<text x="599.6" y="687.0" fill="#00cdcd" font-weight="700" textLength="16.8" lengthAdjust="spacingAndGlyphs"> q</text>
+<text x="616.4" y="687.0" fill="#7f7f7f" textLength="50.4" lengthAdjust="spacingAndGlyphs"> quit </text>
 </g>
 <g class="f2">
-<rect x="20.0" y="46.0" width="58.8" height="19" fill="#d6dbe1"/>
-<text x="20.0" y="60.0" fill="#0d1117" font-weight="700" textLength="58.8" lengthAdjust="spacingAndGlyphs"> FORVI </text>
-<text x="78.8" y="60.0" fill="#d6dbe1" textLength="134.4" lengthAdjust="spacingAndGlyphs">  3 worktrees · </text>
-<text x="213.2" y="60.0" fill="#cd0000" font-weight="700" textLength="67.2" lengthAdjust="spacingAndGlyphs">2 errors</text>
-<text x="280.4" y="60.0" fill="#d6dbe1" textLength="25.2" lengthAdjust="spacingAndGlyphs"> · </text>
-<text x="305.6" y="60.0" fill="#cdcd00" font-weight="700" textLength="84.0" lengthAdjust="spacingAndGlyphs">2 warnings</text>
-<text x="389.6" y="60.0" fill="#d6dbe1" textLength="571.2" lengthAdjust="spacingAndGlyphs"> · 0 unverified · complete · scanned 3s ago                         </text>
-<text x="20.0" y="79.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">┌ Worktrees ───────────────────────────────────────────────────────────────────────────────────────────────────┐</text>
-<text x="20.0" y="98.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">│Worktree                 Branch               Ports         Database            Compose            State      │</text>
-<text x="20.0" y="117.0" fill="#d6dbe1" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
-<rect x="28.4" y="103.0" width="924.0" height="19" fill="#d6dbe1"/>
-<text x="28.4" y="117.0" fill="#0d1117" textLength="924.0" lengthAdjust="spacingAndGlyphs">shop                     main                 3100          shop_main           shop-main          IDLE       </text>
-<text x="952.4" y="117.0" fill="#d6dbe1" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
-<text x="20.0" y="136.0" fill="#d6dbe1" textLength="840.0" lengthAdjust="spacingAndGlyphs">│shop.auth                auth                 3101          shop_payments       shop-auth          </text>
-<text x="860.0" y="136.0" fill="#cd0000" font-weight="700" textLength="42.0" lengthAdjust="spacingAndGlyphs">ERROR</text>
-<text x="902.0" y="136.0" fill="#d6dbe1" textLength="58.8" lengthAdjust="spacingAndGlyphs">      │</text>
-<text x="20.0" y="155.0" fill="#d6dbe1" textLength="840.0" lengthAdjust="spacingAndGlyphs">│shop.payments            payments             3102          shop_payments       shop-payments      </text>
-<text x="860.0" y="155.0" fill="#cd0000" font-weight="700" textLength="42.0" lengthAdjust="spacingAndGlyphs">ERROR</text>
-<text x="902.0" y="155.0" fill="#d6dbe1" textLength="58.8" lengthAdjust="spacingAndGlyphs">      │</text>
-<text x="20.0" y="174.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">└──────────────────────────────────────────────────────────────────────────────────────────────────────────────┘</text>
-<text x="20.0" y="193.0" fill="#d6dbe1" textLength="8.4" lengthAdjust="spacingAndGlyphs">┌</text>
-<text x="28.4" y="193.0" fill="#d6dbe1" font-weight="700" textLength="285.6" lengthAdjust="spacingAndGlyphs"> Findings [2 errors / 2 warnings] </text>
-<text x="314.0" y="193.0" fill="#d6dbe1" textLength="646.8" lengthAdjust="spacingAndGlyphs">────────────────────────────────────────────────────────────────────────────┐</text>
-<text x="20.0" y="212.0" fill="#d6dbe1" textLength="25.2" lengthAdjust="spacingAndGlyphs">│  </text>
-<text x="45.2" y="212.0" fill="#cd0000" font-weight="700" textLength="50.4" lengthAdjust="spacingAndGlyphs">ERROR </text>
-<text x="95.6" y="212.0" fill="#d6dbe1" textLength="865.2" lengthAdjust="spacingAndGlyphs">PORT_WRONG_OWNER         shop.auth, shop.payments  listener:127.0.0.1:3101                            │</text>
-<text x="20.0" y="231.0" fill="#d6dbe1" textLength="25.2" lengthAdjust="spacingAndGlyphs">│  </text>
-<text x="45.2" y="231.0" fill="#cd0000" font-weight="700" textLength="50.4" lengthAdjust="spacingAndGlyphs">ERROR </text>
-<text x="95.6" y="231.0" fill="#d6dbe1" textLength="865.2" lengthAdjust="spacingAndGlyphs">DB_CROSS_WORKTREE        shop.auth, shop.payments  db:local:5432/shop_payments                        │</text>
-<text x="20.0" y="250.0" fill="#d6dbe1" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<rect x="20.0" y="46.0" width="58.8" height="19" fill="#00cdcd"/>
+<text x="20.0" y="60.0" fill="#000000" font-weight="700" textLength="58.8" lengthAdjust="spacingAndGlyphs"> forvi </text>
+<text x="87.2" y="60.0" fill="#d6dbe1" font-weight="700" textLength="33.6" lengthAdjust="spacingAndGlyphs">shop</text>
+<text x="120.8" y="60.0" fill="#7f7f7f" textLength="134.4" lengthAdjust="spacingAndGlyphs">  3 worktrees   </text>
+<text x="255.2" y="60.0" fill="#cd0000" font-weight="700" textLength="100.8" lengthAdjust="spacingAndGlyphs">✖ 2 errors  </text>
+<text x="356.0" y="60.0" fill="#cdcd00" font-weight="700" textLength="117.6" lengthAdjust="spacingAndGlyphs">▲ 2 warnings  </text>
+<text x="1053.2" y="60.0" fill="#7f7f7f" textLength="75.6" lengthAdjust="spacingAndGlyphs">↻ 3s ago </text>
+<text x="20.0" y="79.0" fill="#7f7f7f" textLength="67.2" lengthAdjust="spacingAndGlyphs"> checks </text>
+<text x="87.2" y="79.0" fill="#d6dbe1" textLength="252.0" lengthAdjust="spacingAndGlyphs">ports web · database · compose</text>
+<text x="339.2" y="79.0" fill="#7f7f7f" textLength="84.0" lengthAdjust="spacingAndGlyphs">   probes </text>
+<text x="423.2" y="79.0" fill="#d6dbe1" textLength="33.6" lengthAdjust="spacingAndGlyphs">git </text>
+<text x="456.8" y="79.0" fill="#00cd00" textLength="25.2" lengthAdjust="spacingAndGlyphs">✓  </text>
+<text x="482.0" y="79.0" fill="#d6dbe1" textLength="58.8" lengthAdjust="spacingAndGlyphs">config </text>
+<text x="540.8" y="79.0" fill="#00cd00" textLength="25.2" lengthAdjust="spacingAndGlyphs">✓  </text>
+<text x="566.0" y="79.0" fill="#d6dbe1" textLength="33.6" lengthAdjust="spacingAndGlyphs">env </text>
+<text x="599.6" y="79.0" fill="#00cd00" textLength="25.2" lengthAdjust="spacingAndGlyphs">✓  </text>
+<text x="624.8" y="79.0" fill="#d6dbe1" textLength="67.2" lengthAdjust="spacingAndGlyphs">sockets </text>
+<text x="692.0" y="79.0" fill="#00cd00" textLength="25.2" lengthAdjust="spacingAndGlyphs">✓  </text>
+<text x="717.2" y="79.0" fill="#d6dbe1" textLength="58.8" lengthAdjust="spacingAndGlyphs">docker </text>
+<text x="776.0" y="79.0" fill="#00cd00" textLength="25.2" lengthAdjust="spacingAndGlyphs">✓  </text>
+<text x="20.0" y="98.0" fill="#7f7f7f" textLength="33.6" lengthAdjust="spacingAndGlyphs">╭ 1 </text>
+<text x="53.6" y="98.0" fill="#d6dbe1" textLength="75.6" lengthAdjust="spacingAndGlyphs">Worktrees</text>
+<text x="129.2" y="98.0" fill="#7f7f7f" textLength="529.2" lengthAdjust="spacingAndGlyphs"> 3 ───────────────────────────────────────────────────────╮╭ 3 </text>
+<text x="658.4" y="98.0" fill="#d6dbe1" textLength="58.8" lengthAdjust="spacingAndGlyphs">Details</text>
+<text x="717.2" y="98.0" fill="#7f7f7f" textLength="411.6" lengthAdjust="spacingAndGlyphs"> · DB_CROSS_WORKTREE ───────────────────────────╮</text>
+<text x="20.0" y="117.0" fill="#7f7f7f" textLength="613.2" lengthAdjust="spacingAndGlyphs">│   WORKTREE                     BRANCH                  RUNNING       ││</text>
+<text x="641.6" y="117.0" fill="#cd0000" font-weight="700" textLength="58.8" lengthAdjust="spacingAndGlyphs">✖ ERROR</text>
+<text x="717.2" y="117.0" fill="#d6dbe1" font-weight="700" textLength="268.8" lengthAdjust="spacingAndGlyphs">Database shared across worktrees</text>
+<text x="1120.4" y="117.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="136.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="28.4" y="136.0" fill="#d6dbe1" font-weight="700" textLength="8.4" lengthAdjust="spacingAndGlyphs">▏</text>
+<text x="36.8" y="136.0" fill="#7f7f7f" font-weight="700" textLength="8.4" lengthAdjust="spacingAndGlyphs">○</text>
+<text x="45.2" y="136.0" fill="#d6dbe1" font-weight="700" textLength="42.0" lengthAdjust="spacingAndGlyphs"> shop</text>
+<text x="87.2" y="136.0" fill="#cdcd00" font-weight="700" textLength="16.8" lengthAdjust="spacingAndGlyphs"> ★</text>
+<text x="104.0" y="136.0" fill="#d6dbe1" font-weight="700" textLength="394.8" lengthAdjust="spacingAndGlyphs">                       main                    </text>
+<text x="498.8" y="136.0" fill="#7f7f7f" font-weight="700" textLength="33.6" lengthAdjust="spacingAndGlyphs">idle</text>
+<text x="616.4" y="136.0" fill="#7f7f7f" textLength="16.8" lengthAdjust="spacingAndGlyphs">││</text>
+<text x="641.6" y="136.0" fill="#00cdcd" textLength="142.8" lengthAdjust="spacingAndGlyphs">DB_CROSS_WORKTREE</text>
+<text x="784.4" y="136.0" fill="#7f7f7f" textLength="42.0" lengthAdjust="spacingAndGlyphs">  ·  </text>
+<text x="826.4" y="136.0" fill="#00cd00" textLength="75.6" lengthAdjust="spacingAndGlyphs">confirmed</text>
+<text x="1120.4" y="136.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="155.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="36.8" y="155.0" fill="#cd0000" font-weight="700" textLength="8.4" lengthAdjust="spacingAndGlyphs">✖</text>
+<text x="45.2" y="155.0" fill="#d6dbe1" textLength="453.6" lengthAdjust="spacingAndGlyphs"> shop.auth                    auth                    </text>
+<text x="498.8" y="155.0" fill="#7f7f7f" textLength="33.6" lengthAdjust="spacingAndGlyphs">idle</text>
+<text x="616.4" y="155.0" fill="#7f7f7f" textLength="16.8" lengthAdjust="spacingAndGlyphs">││</text>
+<text x="641.6" y="155.0" fill="#7f7f7f" textLength="411.6" lengthAdjust="spacingAndGlyphs">This worktree&#x27;s database URL points at a database</text>
+<text x="1120.4" y="155.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="174.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="36.8" y="174.0" fill="#cd0000" font-weight="700" textLength="8.4" lengthAdjust="spacingAndGlyphs">✖</text>
+<text x="45.2" y="174.0" fill="#d6dbe1" textLength="453.6" lengthAdjust="spacingAndGlyphs"> shop.payments                payments                </text>
+<text x="498.8" y="174.0" fill="#00cd00" textLength="16.8" lengthAdjust="spacingAndGlyphs">1⇅</text>
+<text x="616.4" y="174.0" fill="#7f7f7f" textLength="16.8" lengthAdjust="spacingAndGlyphs">││</text>
+<text x="641.6" y="174.0" fill="#7f7f7f" textLength="436.8" lengthAdjust="spacingAndGlyphs">another worktree uses; migrations and test data will</text>
+<text x="1120.4" y="174.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="193.0" fill="#7f7f7f" textLength="613.2" lengthAdjust="spacingAndGlyphs">╰──────────────────────────────────────────────────────────────────────╯│</text>
+<text x="641.6" y="193.0" fill="#7f7f7f" textLength="67.2" lengthAdjust="spacingAndGlyphs">collide.</text>
+<text x="1120.4" y="193.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="212.0" fill="#00cdcd" textLength="16.8" lengthAdjust="spacingAndGlyphs">╭ </text>
+<text x="36.8" y="212.0" fill="#00cdcd" font-weight="700" textLength="8.4" lengthAdjust="spacingAndGlyphs">2</text>
+<text x="53.6" y="212.0" fill="#00cdcd" font-weight="700" textLength="67.2" lengthAdjust="spacingAndGlyphs">Findings</text>
+<text x="129.2" y="212.0" fill="#cd0000" font-weight="700" textLength="16.8" lengthAdjust="spacingAndGlyphs">✖2</text>
+<text x="154.4" y="212.0" fill="#cdcd00" font-weight="700" textLength="16.8" lengthAdjust="spacingAndGlyphs">▲2</text>
+<text x="179.6" y="212.0" fill="#7f7f7f" textLength="16.8" lengthAdjust="spacingAndGlyphs">•2</text>
+<text x="196.4" y="212.0" fill="#00cdcd" textLength="428.4" lengthAdjust="spacingAndGlyphs"> ─────────────────────────────────────────────────╮</text>
+<text x="624.8" y="212.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="1120.4" y="212.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="231.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="45.2" y="231.0" fill="#cd0000" font-weight="700" textLength="8.4" lengthAdjust="spacingAndGlyphs">✖</text>
+<text x="53.6" y="231.0" fill="#d6dbe1" textLength="403.2" lengthAdjust="spacingAndGlyphs"> Port held by another worktree    127.0.0.1:3101</text>
+<text x="456.8" y="231.0" fill="#7f7f7f" textLength="159.6" lengthAdjust="spacingAndGlyphs">  shop.auth, shop.…</text>
+<text x="616.4" y="231.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="624.8" y="231.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="641.6" y="231.0" fill="#7f7f7f" textLength="84.0" lengthAdjust="spacingAndGlyphs">Resource  </text>
+<text x="725.6" y="231.0" fill="#d6dbe1" textLength="394.8" lengthAdjust="spacingAndGlyphs">db:local:5432/shop_payments                    </text>
+<text x="1120.4" y="231.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="250.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
 <rect x="28.4" y="236.0" width="16.8" height="19" fill="#d6dbe1"/>
-<text x="28.4" y="250.0" fill="#0d1117" textLength="16.8" lengthAdjust="spacingAndGlyphs">&gt; </text>
-<rect x="45.2" y="236.0" width="50.4" height="19" fill="#cdcd00"/>
-<text x="45.2" y="250.0" fill="#0d1117" font-weight="700" textLength="50.4" lengthAdjust="spacingAndGlyphs">WARN  </text>
-<rect x="95.6" y="236.0" width="856.8" height="19" fill="#d6dbe1"/>
-<text x="95.6" y="250.0" fill="#0d1117" textLength="856.8" lengthAdjust="spacingAndGlyphs">ORPHAN_CONTAINER         container:shop-agent-3-db-1                                                  </text>
-<text x="952.4" y="250.0" fill="#d6dbe1" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
-<text x="20.0" y="269.0" fill="#d6dbe1" textLength="25.2" lengthAdjust="spacingAndGlyphs">│  </text>
-<text x="45.2" y="269.0" fill="#cdcd00" font-weight="700" textLength="50.4" lengthAdjust="spacingAndGlyphs">WARN  </text>
-<text x="95.6" y="269.0" fill="#d6dbe1" textLength="865.2" lengthAdjust="spacingAndGlyphs">ORPHAN_PROCESS           listener:127.0.0.1:3103                                                      │</text>
-<text x="20.0" y="288.0" fill="#d6dbe1" textLength="25.2" lengthAdjust="spacingAndGlyphs">│  </text>
-<text x="45.2" y="288.0" fill="#00cdcd" textLength="50.4" lengthAdjust="spacingAndGlyphs">INFO  </text>
-<text x="95.6" y="288.0" fill="#d6dbe1" textLength="865.2" lengthAdjust="spacingAndGlyphs">PORT_IDLE                shop  port:3100                                                              │</text>
-<text x="20.0" y="307.0" fill="#d6dbe1" textLength="25.2" lengthAdjust="spacingAndGlyphs">│  </text>
-<text x="45.2" y="307.0" fill="#00cdcd" textLength="50.4" lengthAdjust="spacingAndGlyphs">INFO  </text>
-<text x="95.6" y="307.0" fill="#d6dbe1" textLength="865.2" lengthAdjust="spacingAndGlyphs">PORT_IDLE                shop.payments  port:3102                                                     │</text>
-<text x="20.0" y="326.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">│                                                                                                              │</text>
-<text x="20.0" y="345.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">│                                                                                                              │</text>
-<text x="20.0" y="364.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">│                                                                                                              │</text>
-<text x="20.0" y="383.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">└──────────────────────────────────────────────────────────────────────────────────────────────────────────────┘</text>
-<text x="20.0" y="402.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs"> Details ───────────────────────────────────────────────────────────────────────────────────────────────────────</text>
-<text x="20.0" y="421.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">Observed: Compose working directory /private/tmp/forvi-demo/shop/.claude/worktrees/agent-3 no longer exists     </text>
-<text x="20.0" y="440.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">Evidence: container shop-agent-3-db-1 (project shop-agent-3, working dir                                        </text>
-<text x="20.0" y="459.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">/private/tmp/forvi-demo/shop/.claude/worktrees/agent-3 (deleted), running)                                      </text>
-<text x="20.0" y="478.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">Evidence: repository evidence: was inside worktree shop                                                         </text>
-<text x="20.0" y="497.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">Confidence: Inferred · Action: verify the retired stack before removing it manually                             </text>
-<text x="20.0" y="535.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs"> ↑↓/jk navigate   Tab switch pane   / filter   r refresh   ? help   q quit                                      </text>
+<text x="28.4" y="250.0" fill="#0d1117" font-weight="700" textLength="16.8" lengthAdjust="spacingAndGlyphs">▌ </text>
+<rect x="45.2" y="236.0" width="8.4" height="19" fill="#cd0000"/>
+<text x="45.2" y="250.0" fill="#0d1117" font-weight="700" textLength="8.4" lengthAdjust="spacingAndGlyphs">✖</text>
+<rect x="53.6" y="236.0" width="462.0" height="19" fill="#d6dbe1"/>
+<text x="53.6" y="250.0" fill="#0d1117" font-weight="700" textLength="462.0" lengthAdjust="spacingAndGlyphs"> Database shared across worktrees db 5432/shop_payments</text>
+<rect x="515.6" y="236.0" width="100.8" height="19" fill="#7f7f7f"/>
+<text x="515.6" y="250.0" fill="#0d1117" font-weight="700" textLength="100.8" lengthAdjust="spacingAndGlyphs">  shop.auth…</text>
+<text x="616.4" y="250.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="624.8" y="250.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="641.6" y="250.0" fill="#7f7f7f" textLength="84.0" lengthAdjust="spacingAndGlyphs">Worktrees </text>
+<text x="725.6" y="250.0" fill="#d6dbe1" textLength="394.8" lengthAdjust="spacingAndGlyphs">shop.auth, shop.payments                       </text>
+<text x="1120.4" y="250.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="269.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="45.2" y="269.0" fill="#cdcd00" font-weight="700" textLength="8.4" lengthAdjust="spacingAndGlyphs">▲</text>
+<text x="53.6" y="269.0" fill="#d6dbe1" textLength="562.8" lengthAdjust="spacingAndGlyphs"> Leftover container               container shop-agent-3-db-1      </text>
+<text x="616.4" y="269.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="624.8" y="269.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="641.6" y="269.0" fill="#7f7f7f" textLength="84.0" lengthAdjust="spacingAndGlyphs">Expected  </text>
+<text x="725.6" y="269.0" fill="#d6dbe1" textLength="394.8" lengthAdjust="spacingAndGlyphs">a database not used by another worktree        </text>
+<text x="1120.4" y="269.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="288.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="45.2" y="288.0" fill="#cdcd00" font-weight="700" textLength="8.4" lengthAdjust="spacingAndGlyphs">▲</text>
+<text x="53.6" y="288.0" fill="#d6dbe1" textLength="562.8" lengthAdjust="spacingAndGlyphs"> Leftover process                 127.0.0.1:3103                   </text>
+<text x="616.4" y="288.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="624.8" y="288.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="641.6" y="288.0" fill="#7f7f7f" textLength="84.0" lengthAdjust="spacingAndGlyphs">Observed  </text>
+<text x="725.6" y="288.0" fill="#cd0000" font-weight="700" textLength="235.2" lengthAdjust="spacingAndGlyphs">localhost:5432/shop_payments</text>
+<text x="1120.4" y="288.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="307.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="45.2" y="307.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">•</text>
+<text x="62.0" y="307.0" fill="#7f7f7f" textLength="268.8" lengthAdjust="spacingAndGlyphs">Port not in use                 </text>
+<text x="330.8" y="307.0" fill="#d6dbe1" textLength="84.0" lengthAdjust="spacingAndGlyphs"> port 3100</text>
+<text x="414.8" y="307.0" fill="#7f7f7f" textLength="50.4" lengthAdjust="spacingAndGlyphs">  shop</text>
+<text x="616.4" y="307.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="624.8" y="307.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="1120.4" y="307.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="326.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="45.2" y="326.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">•</text>
+<text x="62.0" y="326.0" fill="#7f7f7f" textLength="268.8" lengthAdjust="spacingAndGlyphs">Port not in use                 </text>
+<text x="330.8" y="326.0" fill="#d6dbe1" textLength="84.0" lengthAdjust="spacingAndGlyphs"> port 3102</text>
+<text x="414.8" y="326.0" fill="#7f7f7f" textLength="126.0" lengthAdjust="spacingAndGlyphs">  shop.payments</text>
+<text x="616.4" y="326.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="624.8" y="326.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="641.6" y="326.0" fill="#00cdcd" font-weight="700" textLength="67.2" lengthAdjust="spacingAndGlyphs">EVIDENCE</text>
+<text x="1120.4" y="326.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="345.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="616.4" y="345.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="624.8" y="345.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="641.6" y="345.0" fill="#7f7f7f" textLength="33.6" lengthAdjust="spacingAndGlyphs">  • </text>
+<text x="675.2" y="345.0" fill="#d6dbe1" textLength="445.2" lengthAdjust="spacingAndGlyphs">DATABASE_URL in .env:2 (shop.auth)                   </text>
+<text x="1120.4" y="345.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="364.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="616.4" y="364.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="624.8" y="364.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="641.6" y="364.0" fill="#7f7f7f" textLength="33.6" lengthAdjust="spacingAndGlyphs">  • </text>
+<text x="675.2" y="364.0" fill="#d6dbe1" textLength="445.2" lengthAdjust="spacingAndGlyphs">DATABASE_URL in .env:2 (shop.payments)               </text>
+<text x="1120.4" y="364.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="383.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="616.4" y="383.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="624.8" y="383.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="1120.4" y="383.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="402.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="616.4" y="402.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="624.8" y="402.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="641.6" y="402.0" fill="#00cdcd" font-weight="700" textLength="84.0" lengthAdjust="spacingAndGlyphs">WHAT TO DO</text>
+<text x="1120.4" y="402.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="421.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="616.4" y="421.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="624.8" y="421.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="641.6" y="421.0" fill="#00cdcd" textLength="33.6" lengthAdjust="spacingAndGlyphs">  → </text>
+<text x="675.2" y="421.0" fill="#d6dbe1" textLength="445.2" lengthAdjust="spacingAndGlyphs">point each worktree&#x27;s database URL at its own        </text>
+<text x="1120.4" y="421.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="440.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="616.4" y="440.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="624.8" y="440.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="633.2" y="440.0" fill="#d6dbe1" textLength="487.2" lengthAdjust="spacingAndGlyphs">     database before starting the app                     </text>
+<text x="1120.4" y="440.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="459.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="616.4" y="459.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="624.8" y="459.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="1120.4" y="459.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="478.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="616.4" y="478.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="624.8" y="478.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="1120.4" y="478.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="497.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="616.4" y="497.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="624.8" y="497.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="1120.4" y="497.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="516.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="616.4" y="516.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="624.8" y="516.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="1120.4" y="516.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="535.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="616.4" y="535.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="624.8" y="535.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="1120.4" y="535.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="554.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="616.4" y="554.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="624.8" y="554.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="1120.4" y="554.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="573.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="616.4" y="573.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="624.8" y="573.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="1120.4" y="573.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="592.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="616.4" y="592.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="624.8" y="592.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="1120.4" y="592.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="611.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="616.4" y="611.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="624.8" y="611.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="1120.4" y="611.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="630.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="616.4" y="630.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="624.8" y="630.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="1120.4" y="630.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="649.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="616.4" y="649.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="624.8" y="649.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="1120.4" y="649.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="668.0" fill="#00cdcd" textLength="604.8" lengthAdjust="spacingAndGlyphs">╰──────────────────────────────────────────────────────────────────────╯</text>
+<text x="624.8" y="668.0" fill="#7f7f7f" textLength="504.0" lengthAdjust="spacingAndGlyphs">╰──────────────────────────────────────────────────────────╯</text>
+<text x="20.0" y="687.0" fill="#00cdcd" font-weight="700" textLength="25.2" lengthAdjust="spacingAndGlyphs"> ↑↓</text>
+<text x="45.2" y="687.0" fill="#7f7f7f" textLength="50.4" lengthAdjust="spacingAndGlyphs"> move </text>
+<text x="95.6" y="687.0" fill="#00cdcd" font-weight="700" textLength="16.8" lengthAdjust="spacingAndGlyphs"> ⇥</text>
+<text x="112.4" y="687.0" fill="#7f7f7f" textLength="50.4" lengthAdjust="spacingAndGlyphs"> pane </text>
+<text x="162.8" y="687.0" fill="#00cdcd" font-weight="700" textLength="16.8" lengthAdjust="spacingAndGlyphs"> ⏎</text>
+<text x="179.6" y="687.0" fill="#7f7f7f" textLength="75.6" lengthAdjust="spacingAndGlyphs"> inspect </text>
+<text x="255.2" y="687.0" fill="#00cdcd" font-weight="700" textLength="16.8" lengthAdjust="spacingAndGlyphs"> /</text>
+<text x="272.0" y="687.0" fill="#7f7f7f" textLength="67.2" lengthAdjust="spacingAndGlyphs"> filter </text>
+<text x="339.2" y="687.0" fill="#00cdcd" font-weight="700" textLength="16.8" lengthAdjust="spacingAndGlyphs"> s</text>
+<text x="356.0" y="687.0" fill="#7f7f7f" textLength="84.0" lengthAdjust="spacingAndGlyphs"> severity </text>
+<text x="440.0" y="687.0" fill="#00cdcd" font-weight="700" textLength="16.8" lengthAdjust="spacingAndGlyphs"> r</text>
+<text x="456.8" y="687.0" fill="#7f7f7f" textLength="75.6" lengthAdjust="spacingAndGlyphs"> refresh </text>
+<text x="532.4" y="687.0" fill="#00cdcd" font-weight="700" textLength="16.8" lengthAdjust="spacingAndGlyphs"> ?</text>
+<text x="549.2" y="687.0" fill="#7f7f7f" textLength="50.4" lengthAdjust="spacingAndGlyphs"> help </text>
+<text x="599.6" y="687.0" fill="#00cdcd" font-weight="700" textLength="16.8" lengthAdjust="spacingAndGlyphs"> q</text>
+<text x="616.4" y="687.0" fill="#7f7f7f" textLength="50.4" lengthAdjust="spacingAndGlyphs"> quit </text>
 </g>
 <g class="f3">
-<rect x="20.0" y="46.0" width="58.8" height="19" fill="#d6dbe1"/>
-<text x="20.0" y="60.0" fill="#0d1117" font-weight="700" textLength="58.8" lengthAdjust="spacingAndGlyphs"> FORVI </text>
-<text x="78.8" y="60.0" fill="#d6dbe1" textLength="134.4" lengthAdjust="spacingAndGlyphs">  3 worktrees · </text>
-<text x="213.2" y="60.0" fill="#cd0000" font-weight="700" textLength="67.2" lengthAdjust="spacingAndGlyphs">2 errors</text>
-<text x="280.4" y="60.0" fill="#d6dbe1" textLength="25.2" lengthAdjust="spacingAndGlyphs"> · </text>
-<text x="305.6" y="60.0" fill="#cdcd00" font-weight="700" textLength="84.0" lengthAdjust="spacingAndGlyphs">2 warnings</text>
-<text x="389.6" y="60.0" fill="#d6dbe1" textLength="571.2" lengthAdjust="spacingAndGlyphs"> · 0 unverified · complete · scanned 4s ago                         </text>
-<text x="20.0" y="79.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">┌ Worktrees ───────────────────────────────────────────────────────────────────────────────────────────────────┐</text>
-<text x="20.0" y="98.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">│Worktree                 Branch               Ports         Database            Compose            State      │</text>
-<text x="20.0" y="117.0" fill="#d6dbe1" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
-<rect x="28.4" y="103.0" width="924.0" height="19" fill="#d6dbe1"/>
-<text x="28.4" y="117.0" fill="#0d1117" textLength="924.0" lengthAdjust="spacingAndGlyphs">shop                     main                 3100          shop_main           shop-main          IDLE       </text>
-<text x="952.4" y="117.0" fill="#d6dbe1" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
-<text x="20.0" y="136.0" fill="#d6dbe1" textLength="840.0" lengthAdjust="spacingAndGlyphs">│shop.auth                auth                 3101          shop_payments       shop-auth          </text>
-<text x="860.0" y="136.0" fill="#cd0000" font-weight="700" textLength="42.0" lengthAdjust="spacingAndGlyphs">ERROR</text>
-<text x="902.0" y="136.0" fill="#d6dbe1" textLength="58.8" lengthAdjust="spacingAndGlyphs">      │</text>
-<text x="20.0" y="155.0" fill="#d6dbe1" textLength="840.0" lengthAdjust="spacingAndGlyphs">│shop.payments            payments             3102          shop_payments       shop-payments      </text>
-<text x="860.0" y="155.0" fill="#cd0000" font-weight="700" textLength="42.0" lengthAdjust="spacingAndGlyphs">ERROR</text>
-<text x="902.0" y="155.0" fill="#d6dbe1" textLength="58.8" lengthAdjust="spacingAndGlyphs">      │</text>
-<text x="20.0" y="174.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">└──────────────────────────────────────────────────────────────────────────────────────────────────────────────┘</text>
-<text x="20.0" y="193.0" fill="#d6dbe1" textLength="8.4" lengthAdjust="spacingAndGlyphs">┌</text>
-<text x="28.4" y="193.0" fill="#d6dbe1" font-weight="700" textLength="285.6" lengthAdjust="spacingAndGlyphs"> Findings [2 errors / 2 warnings] </text>
-<text x="314.0" y="193.0" fill="#d6dbe1" textLength="646.8" lengthAdjust="spacingAndGlyphs">────────────────────────────────────────────────────────────────────────────┐</text>
-<text x="20.0" y="212.0" fill="#d6dbe1" textLength="25.2" lengthAdjust="spacingAndGlyphs">│  </text>
-<text x="45.2" y="212.0" fill="#cd0000" font-weight="700" textLength="50.4" lengthAdjust="spacingAndGlyphs">ERROR </text>
-<text x="95.6" y="212.0" fill="#d6dbe1" textLength="865.2" lengthAdjust="spacingAndGlyphs">PORT_WRONG_OWNER         shop.auth, shop.payments  listener:127.0.0.1:3101                            │</text>
-<text x="20.0" y="231.0" fill="#d6dbe1" textLength="25.2" lengthAdjust="spacingAndGlyphs">│  </text>
-<text x="45.2" y="231.0" fill="#cd0000" font-weight="700" textLength="50.4" lengthAdjust="spacingAndGlyphs">ERROR </text>
-<text x="95.6" y="231.0" fill="#d6dbe1" textLength="865.2" lengthAdjust="spacingAndGlyphs">DB_CROSS_WORKTREE        shop.auth, shop.payments  db:local:5432/shop_payments                        │</text>
-<text x="20.0" y="250.0" fill="#d6dbe1" textLength="25.2" lengthAdjust="spacingAndGlyphs">│  </text>
-<text x="45.2" y="250.0" fill="#cdcd00" font-weight="700" textLength="50.4" lengthAdjust="spacingAndGlyphs">WARN  </text>
-<text x="95.6" y="250.0" fill="#d6dbe1" textLength="865.2" lengthAdjust="spacingAndGlyphs">ORPHAN_CONTAINER         container:shop-agent-3-db-1                                                  │</text>
-<text x="20.0" y="269.0" fill="#d6dbe1" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<rect x="20.0" y="46.0" width="58.8" height="19" fill="#00cdcd"/>
+<text x="20.0" y="60.0" fill="#000000" font-weight="700" textLength="58.8" lengthAdjust="spacingAndGlyphs"> forvi </text>
+<text x="87.2" y="60.0" fill="#d6dbe1" font-weight="700" textLength="33.6" lengthAdjust="spacingAndGlyphs">shop</text>
+<text x="120.8" y="60.0" fill="#7f7f7f" textLength="134.4" lengthAdjust="spacingAndGlyphs">  3 worktrees   </text>
+<text x="255.2" y="60.0" fill="#cd0000" font-weight="700" textLength="100.8" lengthAdjust="spacingAndGlyphs">✖ 2 errors  </text>
+<text x="356.0" y="60.0" fill="#cdcd00" font-weight="700" textLength="117.6" lengthAdjust="spacingAndGlyphs">▲ 2 warnings  </text>
+<text x="1053.2" y="60.0" fill="#7f7f7f" textLength="75.6" lengthAdjust="spacingAndGlyphs">↻ 4s ago </text>
+<text x="20.0" y="79.0" fill="#7f7f7f" textLength="67.2" lengthAdjust="spacingAndGlyphs"> checks </text>
+<text x="87.2" y="79.0" fill="#d6dbe1" textLength="252.0" lengthAdjust="spacingAndGlyphs">ports web · database · compose</text>
+<text x="339.2" y="79.0" fill="#7f7f7f" textLength="84.0" lengthAdjust="spacingAndGlyphs">   probes </text>
+<text x="423.2" y="79.0" fill="#d6dbe1" textLength="33.6" lengthAdjust="spacingAndGlyphs">git </text>
+<text x="456.8" y="79.0" fill="#00cd00" textLength="25.2" lengthAdjust="spacingAndGlyphs">✓  </text>
+<text x="482.0" y="79.0" fill="#d6dbe1" textLength="58.8" lengthAdjust="spacingAndGlyphs">config </text>
+<text x="540.8" y="79.0" fill="#00cd00" textLength="25.2" lengthAdjust="spacingAndGlyphs">✓  </text>
+<text x="566.0" y="79.0" fill="#d6dbe1" textLength="33.6" lengthAdjust="spacingAndGlyphs">env </text>
+<text x="599.6" y="79.0" fill="#00cd00" textLength="25.2" lengthAdjust="spacingAndGlyphs">✓  </text>
+<text x="624.8" y="79.0" fill="#d6dbe1" textLength="67.2" lengthAdjust="spacingAndGlyphs">sockets </text>
+<text x="692.0" y="79.0" fill="#00cd00" textLength="25.2" lengthAdjust="spacingAndGlyphs">✓  </text>
+<text x="717.2" y="79.0" fill="#d6dbe1" textLength="58.8" lengthAdjust="spacingAndGlyphs">docker </text>
+<text x="776.0" y="79.0" fill="#00cd00" textLength="25.2" lengthAdjust="spacingAndGlyphs">✓  </text>
+<text x="20.0" y="98.0" fill="#7f7f7f" textLength="33.6" lengthAdjust="spacingAndGlyphs">╭ 1 </text>
+<text x="53.6" y="98.0" fill="#d6dbe1" textLength="75.6" lengthAdjust="spacingAndGlyphs">Worktrees</text>
+<text x="129.2" y="98.0" fill="#7f7f7f" textLength="529.2" lengthAdjust="spacingAndGlyphs"> 3 ───────────────────────────────────────────────────────╮╭ 3 </text>
+<text x="658.4" y="98.0" fill="#d6dbe1" textLength="58.8" lengthAdjust="spacingAndGlyphs">Details</text>
+<text x="717.2" y="98.0" fill="#7f7f7f" textLength="411.6" lengthAdjust="spacingAndGlyphs"> · ORPHAN_CONTAINER ────────────────────────────╮</text>
+<text x="20.0" y="117.0" fill="#7f7f7f" textLength="613.2" lengthAdjust="spacingAndGlyphs">│   WORKTREE                     BRANCH                  RUNNING       ││</text>
+<text x="641.6" y="117.0" fill="#cdcd00" font-weight="700" textLength="50.4" lengthAdjust="spacingAndGlyphs">▲ WARN</text>
+<text x="708.8" y="117.0" fill="#d6dbe1" font-weight="700" textLength="151.2" lengthAdjust="spacingAndGlyphs">Leftover container</text>
+<text x="1120.4" y="117.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="136.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="28.4" y="136.0" fill="#d6dbe1" font-weight="700" textLength="8.4" lengthAdjust="spacingAndGlyphs">▏</text>
+<text x="36.8" y="136.0" fill="#7f7f7f" font-weight="700" textLength="8.4" lengthAdjust="spacingAndGlyphs">○</text>
+<text x="45.2" y="136.0" fill="#d6dbe1" font-weight="700" textLength="42.0" lengthAdjust="spacingAndGlyphs"> shop</text>
+<text x="87.2" y="136.0" fill="#cdcd00" font-weight="700" textLength="16.8" lengthAdjust="spacingAndGlyphs"> ★</text>
+<text x="104.0" y="136.0" fill="#d6dbe1" font-weight="700" textLength="394.8" lengthAdjust="spacingAndGlyphs">                       main                    </text>
+<text x="498.8" y="136.0" fill="#7f7f7f" font-weight="700" textLength="33.6" lengthAdjust="spacingAndGlyphs">idle</text>
+<text x="616.4" y="136.0" fill="#7f7f7f" textLength="16.8" lengthAdjust="spacingAndGlyphs">││</text>
+<text x="641.6" y="136.0" fill="#00cdcd" textLength="134.4" lengthAdjust="spacingAndGlyphs">ORPHAN_CONTAINER</text>
+<text x="776.0" y="136.0" fill="#7f7f7f" textLength="42.0" lengthAdjust="spacingAndGlyphs">  ·  </text>
+<text x="818.0" y="136.0" fill="#cdcd00" textLength="67.2" lengthAdjust="spacingAndGlyphs">inferred</text>
+<text x="1120.4" y="136.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="155.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="36.8" y="155.0" fill="#cd0000" font-weight="700" textLength="8.4" lengthAdjust="spacingAndGlyphs">✖</text>
+<text x="45.2" y="155.0" fill="#d6dbe1" textLength="453.6" lengthAdjust="spacingAndGlyphs"> shop.auth                    auth                    </text>
+<text x="498.8" y="155.0" fill="#7f7f7f" textLength="33.6" lengthAdjust="spacingAndGlyphs">idle</text>
+<text x="616.4" y="155.0" fill="#7f7f7f" textLength="16.8" lengthAdjust="spacingAndGlyphs">││</text>
+<text x="641.6" y="155.0" fill="#7f7f7f" textLength="428.4" lengthAdjust="spacingAndGlyphs">A container keeps running after the worktree it was</text>
+<text x="1120.4" y="155.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="174.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="36.8" y="174.0" fill="#cd0000" font-weight="700" textLength="8.4" lengthAdjust="spacingAndGlyphs">✖</text>
+<text x="45.2" y="174.0" fill="#d6dbe1" textLength="453.6" lengthAdjust="spacingAndGlyphs"> shop.payments                payments                </text>
+<text x="498.8" y="174.0" fill="#00cd00" textLength="16.8" lengthAdjust="spacingAndGlyphs">1⇅</text>
+<text x="616.4" y="174.0" fill="#7f7f7f" textLength="16.8" lengthAdjust="spacingAndGlyphs">││</text>
+<text x="641.6" y="174.0" fill="#7f7f7f" textLength="210.0" lengthAdjust="spacingAndGlyphs">started from was deleted.</text>
+<text x="1120.4" y="174.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="193.0" fill="#7f7f7f" textLength="613.2" lengthAdjust="spacingAndGlyphs">╰──────────────────────────────────────────────────────────────────────╯│</text>
+<text x="1120.4" y="193.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="212.0" fill="#00cdcd" textLength="16.8" lengthAdjust="spacingAndGlyphs">╭ </text>
+<text x="36.8" y="212.0" fill="#00cdcd" font-weight="700" textLength="8.4" lengthAdjust="spacingAndGlyphs">2</text>
+<text x="53.6" y="212.0" fill="#00cdcd" font-weight="700" textLength="67.2" lengthAdjust="spacingAndGlyphs">Findings</text>
+<text x="129.2" y="212.0" fill="#cd0000" font-weight="700" textLength="16.8" lengthAdjust="spacingAndGlyphs">✖2</text>
+<text x="154.4" y="212.0" fill="#cdcd00" font-weight="700" textLength="16.8" lengthAdjust="spacingAndGlyphs">▲2</text>
+<text x="179.6" y="212.0" fill="#7f7f7f" textLength="16.8" lengthAdjust="spacingAndGlyphs">•2</text>
+<text x="196.4" y="212.0" fill="#00cdcd" textLength="428.4" lengthAdjust="spacingAndGlyphs"> ─────────────────────────────────────────────────╮</text>
+<text x="624.8" y="212.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="641.6" y="212.0" fill="#7f7f7f" textLength="84.0" lengthAdjust="spacingAndGlyphs">Resource  </text>
+<text x="725.6" y="212.0" fill="#d6dbe1" textLength="394.8" lengthAdjust="spacingAndGlyphs">container:shop-agent-3-db-1                    </text>
+<text x="1120.4" y="212.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="231.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="45.2" y="231.0" fill="#cd0000" font-weight="700" textLength="8.4" lengthAdjust="spacingAndGlyphs">✖</text>
+<text x="53.6" y="231.0" fill="#d6dbe1" textLength="403.2" lengthAdjust="spacingAndGlyphs"> Port held by another worktree    127.0.0.1:3101</text>
+<text x="456.8" y="231.0" fill="#7f7f7f" textLength="159.6" lengthAdjust="spacingAndGlyphs">  shop.auth, shop.…</text>
+<text x="616.4" y="231.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="624.8" y="231.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="641.6" y="231.0" fill="#7f7f7f" textLength="84.0" lengthAdjust="spacingAndGlyphs">Observed  </text>
+<text x="725.6" y="231.0" fill="#cdcd00" font-weight="700" textLength="210.0" lengthAdjust="spacingAndGlyphs">Compose working directory</text>
+<text x="1120.4" y="231.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="250.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="45.2" y="250.0" fill="#cd0000" font-weight="700" textLength="8.4" lengthAdjust="spacingAndGlyphs">✖</text>
+<text x="53.6" y="250.0" fill="#d6dbe1" textLength="462.0" lengthAdjust="spacingAndGlyphs"> Database shared across worktrees db 5432/shop_payments</text>
+<text x="515.6" y="250.0" fill="#7f7f7f" textLength="100.8" lengthAdjust="spacingAndGlyphs">  shop.auth…</text>
+<text x="616.4" y="250.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="624.8" y="250.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="641.6" y="250.0" fill="#cdcd00" font-weight="700" textLength="453.6" lengthAdjust="spacingAndGlyphs">/private/tmp/forvi-demo/shop/.claude/worktrees/agent-3</text>
+<text x="1120.4" y="250.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="269.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
 <rect x="28.4" y="255.0" width="16.8" height="19" fill="#d6dbe1"/>
-<text x="28.4" y="269.0" fill="#0d1117" textLength="16.8" lengthAdjust="spacingAndGlyphs">&gt; </text>
-<rect x="45.2" y="255.0" width="50.4" height="19" fill="#cdcd00"/>
-<text x="45.2" y="269.0" fill="#0d1117" font-weight="700" textLength="50.4" lengthAdjust="spacingAndGlyphs">WARN  </text>
-<rect x="95.6" y="255.0" width="856.8" height="19" fill="#d6dbe1"/>
-<text x="95.6" y="269.0" fill="#0d1117" textLength="856.8" lengthAdjust="spacingAndGlyphs">ORPHAN_PROCESS           listener:127.0.0.1:3103                                                      </text>
-<text x="952.4" y="269.0" fill="#d6dbe1" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
-<text x="20.0" y="288.0" fill="#d6dbe1" textLength="25.2" lengthAdjust="spacingAndGlyphs">│  </text>
-<text x="45.2" y="288.0" fill="#00cdcd" textLength="50.4" lengthAdjust="spacingAndGlyphs">INFO  </text>
-<text x="95.6" y="288.0" fill="#d6dbe1" textLength="865.2" lengthAdjust="spacingAndGlyphs">PORT_IDLE                shop  port:3100                                                              │</text>
-<text x="20.0" y="307.0" fill="#d6dbe1" textLength="25.2" lengthAdjust="spacingAndGlyphs">│  </text>
-<text x="45.2" y="307.0" fill="#00cdcd" textLength="50.4" lengthAdjust="spacingAndGlyphs">INFO  </text>
-<text x="95.6" y="307.0" fill="#d6dbe1" textLength="865.2" lengthAdjust="spacingAndGlyphs">PORT_IDLE                shop.payments  port:3102                                                     │</text>
-<text x="20.0" y="326.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">│                                                                                                              │</text>
-<text x="20.0" y="345.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">│                                                                                                              │</text>
-<text x="20.0" y="364.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">│                                                                                                              │</text>
-<text x="20.0" y="383.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">└──────────────────────────────────────────────────────────────────────────────────────────────────────────────┘</text>
-<text x="20.0" y="402.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs"> Details ───────────────────────────────────────────────────────────────────────────────────────────────────────</text>
-<text x="20.0" y="421.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">Observed: working directory /private/tmp/forvi-demo/shop/.claude/worktrees/agent-3 no longer exists             </text>
-<text x="20.0" y="440.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">Evidence: listener 127.0.0.1:3103 Tcp4, bound by PID 40317 nc                                                   </text>
-<text x="20.0" y="459.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">cwd=/private/tmp/forvi-demo/shop/.claude/worktrees/agent-3 (deleted)                                            </text>
-<text x="20.0" y="478.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">Evidence: repository evidence: was inside worktree shop                                                         </text>
-<text x="20.0" y="497.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs">Confidence: Inferred · Action: verify the leftover process and stop it manually                                 </text>
-<text x="20.0" y="535.0" fill="#d6dbe1" textLength="940.8" lengthAdjust="spacingAndGlyphs"> ↑↓/jk navigate   Tab switch pane   / filter   r refresh   ? help   q quit                                      </text>
+<text x="28.4" y="269.0" fill="#0d1117" font-weight="700" textLength="16.8" lengthAdjust="spacingAndGlyphs">▌ </text>
+<rect x="45.2" y="255.0" width="8.4" height="19" fill="#cdcd00"/>
+<text x="45.2" y="269.0" fill="#0d1117" font-weight="700" textLength="8.4" lengthAdjust="spacingAndGlyphs">▲</text>
+<rect x="53.6" y="255.0" width="562.8" height="19" fill="#d6dbe1"/>
+<text x="53.6" y="269.0" fill="#0d1117" font-weight="700" textLength="562.8" lengthAdjust="spacingAndGlyphs"> Leftover container               container shop-agent-3-db-1      </text>
+<text x="616.4" y="269.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="624.8" y="269.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="641.6" y="269.0" fill="#cdcd00" font-weight="700" textLength="134.4" lengthAdjust="spacingAndGlyphs">no longer exists</text>
+<text x="1120.4" y="269.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="288.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="45.2" y="288.0" fill="#cdcd00" font-weight="700" textLength="8.4" lengthAdjust="spacingAndGlyphs">▲</text>
+<text x="53.6" y="288.0" fill="#d6dbe1" textLength="562.8" lengthAdjust="spacingAndGlyphs"> Leftover process                 127.0.0.1:3103                   </text>
+<text x="616.4" y="288.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="624.8" y="288.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="1120.4" y="288.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="307.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="45.2" y="307.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">•</text>
+<text x="62.0" y="307.0" fill="#7f7f7f" textLength="268.8" lengthAdjust="spacingAndGlyphs">Port not in use                 </text>
+<text x="330.8" y="307.0" fill="#d6dbe1" textLength="84.0" lengthAdjust="spacingAndGlyphs"> port 3100</text>
+<text x="414.8" y="307.0" fill="#7f7f7f" textLength="50.4" lengthAdjust="spacingAndGlyphs">  shop</text>
+<text x="616.4" y="307.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="624.8" y="307.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="641.6" y="307.0" fill="#00cdcd" font-weight="700" textLength="67.2" lengthAdjust="spacingAndGlyphs">EVIDENCE</text>
+<text x="1120.4" y="307.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="326.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="45.2" y="326.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">•</text>
+<text x="62.0" y="326.0" fill="#7f7f7f" textLength="268.8" lengthAdjust="spacingAndGlyphs">Port not in use                 </text>
+<text x="330.8" y="326.0" fill="#d6dbe1" textLength="84.0" lengthAdjust="spacingAndGlyphs"> port 3102</text>
+<text x="414.8" y="326.0" fill="#7f7f7f" textLength="126.0" lengthAdjust="spacingAndGlyphs">  shop.payments</text>
+<text x="616.4" y="326.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="624.8" y="326.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="641.6" y="326.0" fill="#7f7f7f" textLength="33.6" lengthAdjust="spacingAndGlyphs">  • </text>
+<text x="675.2" y="326.0" fill="#d6dbe1" textLength="445.2" lengthAdjust="spacingAndGlyphs">container shop-agent-3-db-1 (project shop-agent-3,   </text>
+<text x="1120.4" y="326.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="345.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="616.4" y="345.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="624.8" y="345.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="633.2" y="345.0" fill="#d6dbe1" textLength="487.2" lengthAdjust="spacingAndGlyphs">     working dir                                          </text>
+<text x="1120.4" y="345.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="364.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="616.4" y="364.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="624.8" y="364.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="633.2" y="364.0" fill="#d6dbe1" textLength="487.2" lengthAdjust="spacingAndGlyphs">     /private/tmp/forvi-demo/shop/.claude/worktrees/agent </text>
+<text x="1120.4" y="364.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="383.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="616.4" y="383.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="624.8" y="383.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="633.2" y="383.0" fill="#d6dbe1" textLength="487.2" lengthAdjust="spacingAndGlyphs">     -3 (deleted), running)                               </text>
+<text x="1120.4" y="383.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="402.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="616.4" y="402.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="624.8" y="402.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="641.6" y="402.0" fill="#7f7f7f" textLength="33.6" lengthAdjust="spacingAndGlyphs">  • </text>
+<text x="675.2" y="402.0" fill="#d6dbe1" textLength="445.2" lengthAdjust="spacingAndGlyphs">repository evidence: was inside worktree shop        </text>
+<text x="1120.4" y="402.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="421.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="616.4" y="421.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="624.8" y="421.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="1120.4" y="421.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="440.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="616.4" y="440.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="624.8" y="440.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="641.6" y="440.0" fill="#00cdcd" font-weight="700" textLength="84.0" lengthAdjust="spacingAndGlyphs">WHAT TO DO</text>
+<text x="1120.4" y="440.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="459.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="616.4" y="459.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="624.8" y="459.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="641.6" y="459.0" fill="#00cdcd" textLength="33.6" lengthAdjust="spacingAndGlyphs">  → </text>
+<text x="675.2" y="459.0" fill="#d6dbe1" textLength="445.2" lengthAdjust="spacingAndGlyphs">verify the retired stack before removing it manually </text>
+<text x="1120.4" y="459.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="478.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="616.4" y="478.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="624.8" y="478.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="1120.4" y="478.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="497.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="616.4" y="497.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="624.8" y="497.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="1120.4" y="497.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="516.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="616.4" y="516.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="624.8" y="516.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="1120.4" y="516.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="535.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="616.4" y="535.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="624.8" y="535.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="1120.4" y="535.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="554.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="616.4" y="554.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="624.8" y="554.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="1120.4" y="554.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="573.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="616.4" y="573.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="624.8" y="573.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="1120.4" y="573.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="592.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="616.4" y="592.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="624.8" y="592.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="1120.4" y="592.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="611.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="616.4" y="611.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="624.8" y="611.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="1120.4" y="611.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="630.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="616.4" y="630.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="624.8" y="630.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="1120.4" y="630.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="649.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="616.4" y="649.0" fill="#00cdcd" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="624.8" y="649.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="1120.4" y="649.0" fill="#7f7f7f" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="20.0" y="668.0" fill="#00cdcd" textLength="604.8" lengthAdjust="spacingAndGlyphs">╰──────────────────────────────────────────────────────────────────────╯</text>
+<text x="624.8" y="668.0" fill="#7f7f7f" textLength="504.0" lengthAdjust="spacingAndGlyphs">╰──────────────────────────────────────────────────────────╯</text>
+<text x="20.0" y="687.0" fill="#00cdcd" font-weight="700" textLength="25.2" lengthAdjust="spacingAndGlyphs"> ↑↓</text>
+<text x="45.2" y="687.0" fill="#7f7f7f" textLength="50.4" lengthAdjust="spacingAndGlyphs"> move </text>
+<text x="95.6" y="687.0" fill="#00cdcd" font-weight="700" textLength="16.8" lengthAdjust="spacingAndGlyphs"> ⇥</text>
+<text x="112.4" y="687.0" fill="#7f7f7f" textLength="50.4" lengthAdjust="spacingAndGlyphs"> pane </text>
+<text x="162.8" y="687.0" fill="#00cdcd" font-weight="700" textLength="16.8" lengthAdjust="spacingAndGlyphs"> ⏎</text>
+<text x="179.6" y="687.0" fill="#7f7f7f" textLength="75.6" lengthAdjust="spacingAndGlyphs"> inspect </text>
+<text x="255.2" y="687.0" fill="#00cdcd" font-weight="700" textLength="16.8" lengthAdjust="spacingAndGlyphs"> /</text>
+<text x="272.0" y="687.0" fill="#7f7f7f" textLength="67.2" lengthAdjust="spacingAndGlyphs"> filter </text>
+<text x="339.2" y="687.0" fill="#00cdcd" font-weight="700" textLength="16.8" lengthAdjust="spacingAndGlyphs"> s</text>
+<text x="356.0" y="687.0" fill="#7f7f7f" textLength="84.0" lengthAdjust="spacingAndGlyphs"> severity </text>
+<text x="440.0" y="687.0" fill="#00cdcd" font-weight="700" textLength="16.8" lengthAdjust="spacingAndGlyphs"> r</text>
+<text x="456.8" y="687.0" fill="#7f7f7f" textLength="75.6" lengthAdjust="spacingAndGlyphs"> refresh </text>
+<text x="532.4" y="687.0" fill="#00cdcd" font-weight="700" textLength="16.8" lengthAdjust="spacingAndGlyphs"> ?</text>
+<text x="549.2" y="687.0" fill="#7f7f7f" textLength="50.4" lengthAdjust="spacingAndGlyphs"> help </text>
+<text x="599.6" y="687.0" fill="#00cdcd" font-weight="700" textLength="16.8" lengthAdjust="spacingAndGlyphs"> q</text>
+<text x="616.4" y="687.0" fill="#7f7f7f" textLength="50.4" lengthAdjust="spacingAndGlyphs"> quit </text>
 </g>
 </svg>

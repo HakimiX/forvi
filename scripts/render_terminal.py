@@ -206,8 +206,9 @@ def main():
         s = Session([a.bin, "tui"], a.cols, a.rows)
         s.pump(3.0)
         frames = [s.snapshot()]
-        for _ in range(3):
-            s.send(b"j")
+        # The worktree inspector first, then the findings with evidence.
+        for key in (b"2", b"j", b"j"):
+            s.send(key)
             s.pump(0.6)
             frames.append(s.snapshot())
         s.send(b"q")

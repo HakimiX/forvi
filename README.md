@@ -28,7 +28,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/assets/tui.svg" alt="The Forvi dashboard: three worktrees, two errors (a port held by another worktree and a shared database) and two leftovers from a deleted agent worktree, with evidence for the selected finding" width="880">
+  <img src="docs/assets/tui.svg" alt="The Forvi dashboard: three worktrees, two errors (a port held by another worktree and a shared database) and two leftovers from a deleted agent worktree; the Details pane shows the selected worktree, then the evidence for each finding" width="880">
 </p>
 <p align="center"><sub>A real session, recorded from <a href="scripts/demo.sh"><code>scripts/demo.sh</code></a> with <a href="scripts/render_terminal.py"><code>scripts/render_terminal.py</code></a>.</sub></p>
 

@@ -58,7 +58,7 @@ fn sev_style(s: Severity) -> Style {
     match s {
         Severity::Error => fg(Color::Red).bold(),
         Severity::Warning => fg(Color::Yellow).bold(),
-        Severity::Info => fg(Color::Blue),
+        Severity::Info => muted(),
     }
 }
 
