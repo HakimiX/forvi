@@ -1,62 +1,92 @@
-# forvi
-Detect problems in development environments with multiple worktrees and AI agents
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-dark.svg">
+    <img src="docs/assets/banner-light.svg" alt="forvi — Know which worktree owns what." width="530">
+  </picture>
+</p>
 
-Imagine three branches running simultaneously. One accidentally points to another branch’s database, another has taken over a port, and an old container is still running. Your tool makes those relationships visible.
+<p align="center">
+  <strong>Detect problems in development environments with multiple worktrees and AI agents.</strong><br>
+  A fast, read-only check that every Git worktree has its own ports, database and Docker Compose stack.
+</p>
 
-First release:
-- A small configuration file describes each worktree’s expected ports, database and Docker Compose project.
-- The tool compares those expectations with configuration and running resources.
-- A TUI shows ownership, conflicts and resources whose worktree no longer exists.
-- A doctor command produces the same findings as plain text or JSON for scripts and agents.
+<p align="center">
+  <a href="https://github.com/HakimiX/forvi/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/HakimiX/forvi/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://github.com/HakimiX/forvi/releases"><img alt="Release" src="https://img.shields.io/github/v/release/HakimiX/forvi?include_prereleases&sort=semver"></a>
+  <img alt="Rust 1.88+" src="https://img.shields.io/badge/rust-1.88%2B-orange?logo=rust">
+  <img alt="macOS on Apple Silicon" src="https://img.shields.io/badge/macOS-Apple%20Silicon-lightgrey?logo=apple">
+  <a href="LICENSE"><img alt="MIT licence" src="https://img.shields.io/badge/license-MIT-blue"></a>
+</p>
 
-Worktrunk already documents separate ports and databases per worktree. Your opportunity is to verify that the isolation is configured correctly and explain discrepancies, potentially through an integration with existing worktree tools.
+<p align="center">
+  <a href="#quickstart">Quickstart</a> ·
+  <a href="#what-forvi-catches">What it catches</a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="docs/rules.md">Rules</a> ·
+  <a href="docs/configuration.md">Configuration</a> ·
+  <a href="docs/benchmarks.md">Benchmarks</a>
+</p>
+
+<p align="center">
+  <img src="docs/assets/tui.svg" alt="The Forvi dashboard: three worktrees, two errors (a port held by another worktree and a shared database) and two leftovers from a deleted agent worktree, with evidence for the selected finding" width="880">
+</p>
+<p align="center"><sub>A real session, recorded from <a href="scripts/demo.sh"><code>scripts/demo.sh</code></a> with <a href="scripts/render_terminal.py"><code>scripts/render_terminal.py</code></a>.</sub></p>
 
 ---
 
-Forvi is a fast, **read-only** terminal tool for macOS. For every registered worktree of a Git repository, it checks:
+Imagine three branches running simultaneously. One accidentally points to another branch’s database, another has taken over a port, and an old container is still running. Forvi makes those relationships visible.
 
-- **Ports:** duplicate port assignments, and listeners held by another worktree's process.
-- **PostgreSQL targets:** two worktrees pointing at the same database. Forvi never connects to it.
-- **Docker Compose projects:** duplicate or mismatched project names, and containers left behind by deleted worktrees.
-- **Leftovers:** listening processes and containers whose worktree no longer exists.
+Developers and AI coding agents increasingly work on several branches of one repository at once, each in its own worktree. A copied `.env`, a reused database or a dev server started in the wrong directory silently breaks the isolation between them, and the symptoms look like ordinary bugs. Tools such as [Worktrunk](https://worktrunk.dev/tips-patterns/#per-worktree-services) already document separate ports and databases per worktree. Forvi verifies that the isolation is configured correctly and explains each discrepancy with evidence.
 
-Each finding states what was expected, what was observed, the evidence and how confident Forvi is. It also suggests a manual fix. Forvi never modifies Git, files, containers, processes or databases.
+## What Forvi catches
+
+| Situation | Finding |
+| --- | --- |
+| A dev server started in `app.payments` holds the port `app.auth` expects | `PORT_WRONG_OWNER`, with the holder's PID and working directory |
+| `app.auth`'s `.env` was copied from payments and points at its database | `DB_CROSS_WORKTREE`, without ever connecting to PostgreSQL |
+| Two worktrees resolve the same port or Compose project | `PORT_DUPLICATE`, `COMPOSE_DUPLICATE` |
+| An agent's worktree was deleted, but its server and containers keep running | `ORPHAN_PROCESS`, `ORPHAN_CONTAINER` |
+| Worktrees share one `.env` through a symlink or hardlink | `ENV_FILE_SHARED` |
+| A probe failed or timed out | `COLLECTOR_UNAVAILABLE` and exit code 3, never a false all-clear |
+
+The [rule reference](docs/rules.md) lists all 22 codes.
+
+## Features
+
+- **Zero per-worktree setup.** One `.forvi.toml` says *which* env keys hold ports, the database URL and the Compose project. The values come from each worktree's own env files, so new worktrees are checked automatically.
+- **Evidence, not guesses.** Each finding shows what was expected, what was observed, where each value came from and how confident Forvi is. Unknown ownership stays unknown.
+- **Read-only and safe.** Forvi never modifies Git, files, containers or processes, and never connects to a database. It runs no repository scripts, and keeps credentials out of every output.
+- **For people and agents.** Use the live terminal dashboard, readable text, or versioned JSON with stable exit codes for CI and coding agents.
+- **Fast and small.** A full scan takes about 23 ms on an Apple M4, from a 2.5 MB native binary with no runtime dependencies.
 
 ## Install
 
 **Requirements:** macOS 14 or later on Apple Silicon, and Git 2.36 or later. Docker (Desktop, OrbStack or Colima) is optional; Forvi needs it only for Compose checks.
 
-### Release binary
-
-Download `forvi-<version>-aarch64-apple-darwin.tar.gz` and its `.sha256` file from [Releases](https://github.com/HakimiX/forvi/releases), then:
+**Release binary.** Download `forvi-<version>-aarch64-apple-darwin.tar.gz` and its `.sha256` file from [Releases](https://github.com/HakimiX/forvi/releases), then:
 
 ```sh
 shasum -a 256 -c forvi-*-aarch64-apple-darwin.tar.gz.sha256
 tar xzf forvi-*-aarch64-apple-darwin.tar.gz
-install -m 755 forvi-*-aarch64-apple-darwin/forvi /usr/local/bin/forvi
+mkdir -p ~/.local/bin && install -m 755 forvi-*-aarch64-apple-darwin/forvi ~/.local/bin/
 ```
 
-The binary is not notarised. If you downloaded it with a browser and macOS blocks it, clear the quarantine flag: `xattr -d com.apple.quarantine /usr/local/bin/forvi`.
+Make sure `~/.local/bin` is on your `PATH`. The binary is not notarised. If you downloaded it with a browser and macOS blocks it, clear the quarantine flag: `xattr -d com.apple.quarantine ~/.local/bin/forvi`.
 
-### From source
-
-Requires Rust 1.88 or later:
+**From source** (Rust 1.88 or later):
 
 ```sh
 cargo install --git https://github.com/HakimiX/forvi --locked
 ```
 
-A Homebrew tap is planned.
-
 ## Quickstart
 
-From any worktree of your repository:
-
 ```sh
-forvi init      # writes a commented .forvi.toml in the primary worktree
+cd ~/dev/app        # any worktree of your repository
+forvi init          # writes a commented .forvi.toml in the primary worktree
 ```
 
-Uncomment the resources your worktrees use. A typical setup reads the port and database URL from each worktree's own `.env`:
+Uncomment what your worktrees use. A typical setup reads the port, database URL and Compose project from each worktree's `.env`:
 
 ```toml
 version = 1
@@ -68,149 +98,153 @@ env = "PORT"
 
 [database]
 env = "DATABASE_URL"
+
+[compose]            # COMPOSE_PROJECT_NAME comes from the same .env
 ```
 
-Then run a diagnostic:
+Then check every worktree at once:
 
 ```sh
-forvi doctor
+forvi doctor        # readable report
+forvi               # live dashboard: ↑↓/jk navigate, Tab switch pane, / filter, r refresh, ? help, q quit
 ```
 
-The run below shows a payments dev server holding auth's port, and both worktrees sharing one database:
+<details>
+<summary><strong>Example report</strong>: the environment from <code>scripts/demo.sh</code></summary>
 
 ```text
-Forvi | 3 worktrees | 2 errors | 0 warnings | 0 unverified | complete
+Forvi | 3 worktrees | 2 errors | 2 warnings | 0 unverified | complete
 
-ERROR   PORT_WRONG_OWNER         app.auth, app.payments  listener:127.0.0.1:3001
-        Expected: owned by app.auth
-        Observed: owned by app.payments
-        Evidence: PORT in .env:1 (app.auth)
-        Evidence: listener 127.0.0.1:3001 Tcp4, bound by PID 85475 node cwd=/dev/app.payments
-        Evidence: holder PID 85475 node cwd=/dev/app.payments (confirmed)
+ERROR   PORT_WRONG_OWNER         shop.auth, shop.payments  listener:127.0.0.1:3101
+        Expected: owned by shop.auth
+        Observed: owned by shop.payments
+        Evidence: PORT in .env:1 (shop.auth)
+        Evidence: listener 127.0.0.1:3101 Tcp4, bound by PID 96667 nc cwd=/private/tmp/forvi-demo/shop.payments
+        Evidence: holder PID 96667 nc cwd=/private/tmp/forvi-demo/shop.payments (confirmed)
         Confidence: Inferred
-        Action: another worktree is serving port 3001; check its port configuration
+        Action: another worktree is serving port 3101; check its port configuration
 
-ERROR   DB_CROSS_WORKTREE        app.auth, app.payments  db:local:5432/payments
+ERROR   DB_CROSS_WORKTREE        shop.auth, shop.payments  db:local:5432/shop_payments
         Expected: a database not used by another worktree
-        Observed: localhost:5432/payments
-        Evidence: DATABASE_URL in .env:2 (app.auth)
-        Evidence: DATABASE_URL in .env:2 (app.payments)
+        Observed: localhost:5432/shop_payments
+        Evidence: DATABASE_URL in .env:2 (shop.auth)
+        Evidence: DATABASE_URL in .env:2 (shop.payments)
         Confidence: Confirmed
         Action: point each worktree's database URL at its own database before starting the app
 
-INFO    PORT_IDLE                app.payments  port:3002
+WARN    ORPHAN_CONTAINER         container:shop-agent-3-db-1
+        Observed: Compose working directory /private/tmp/forvi-demo/shop/.claude/worktrees/agent-3 no longer exists
+        Evidence: container shop-agent-3-db-1 (project shop-agent-3, working dir /private/tmp/forvi-demo/shop/.claude/worktrees/agent-3 (deleted), running)
+        Evidence: repository evidence: was inside worktree shop
+        Confidence: Inferred
+        Action: verify the retired stack before removing it manually
 
-Coverage: git complete · config complete · env complete · ports complete · docker complete (optional)
+WARN    ORPHAN_PROCESS           listener:127.0.0.1:3103
+        Observed: working directory /private/tmp/forvi-demo/shop/.claude/worktrees/agent-3 no longer exists
+        Evidence: listener 127.0.0.1:3103 Tcp4, bound by PID 96668 nc cwd=/private/tmp/forvi-demo/shop/.claude/worktrees/agent-3 (deleted)
+        Evidence: repository evidence: was inside worktree shop
+        Confidence: Inferred
+        Action: verify the leftover process and stop it manually
+
+INFO    PORT_IDLE                shop  port:3100
+INFO    PORT_IDLE                shop.payments  port:3102
+
+Coverage: git complete · config complete · env complete · ports complete — read with nettop (netstat table incomplete) · docker complete
 ```
 
-Credentials in `DATABASE_URL` never appear in any output. New worktrees are picked up automatically, so creating one never requires editing `.forvi.toml`.
+The database password in each `.env` (`s3cret`) appears nowhere in the output.
+</details>
 
-For the live dashboard, run `forvi` (or `forvi tui`) in a terminal. It refreshes every 5 seconds without blocking input. Keys: `↑↓`/`jk` navigate, `Tab` switch pane, `/` filter, `r` refresh, `?` help, `q` quit.
+Try it without touching your own repositories: `scripts/demo.sh up`, then `cd /tmp/forvi-demo/shop && forvi`, then `scripts/demo.sh down`.
 
-## Usage
+## Examples
 
-| Command | Behaviour |
-| --- | --- |
-| `forvi` | Open the dashboard in a terminal; otherwise run a text diagnostic |
-| `forvi init` | Write a documented starter config in the primary worktree; never overwrites |
-| `forvi doctor` | Run one diagnostic and print a readable report |
-| `forvi doctor --json` | Emit the same report as versioned JSON ([schema](schema/report-v1.schema.json), [examples](schema/examples)) |
-| `forvi doctor --strict` | Treat warnings as failures; combinable with `--json` |
-| `forvi tui` | Open the dashboard; fails clearly without a TTY |
+**Gate an agent or CI job.** Exit codes are stable: `0` clean, `1` errors, `2` invalid configuration, `3` incomplete scan.
 
-Global options: `--config PATH` (default `.forvi.toml` in the primary worktree; required for bare repositories) and `--repo PATH` (default: the current directory).
+```sh
+forvi doctor --json --strict > forvi-report.json   # warnings fail too
+```
 
-| Exit code | Meaning |
-| --- | --- |
-| 0 | Complete scan, no errors (warnings allowed unless `--strict`) |
-| 1 | Complete scan with errors, or warnings in strict mode |
-| 2 | Invalid invocation or configuration, or fatal failure |
-| 3 | Incomplete scan; the findings found so far are still reported |
+**Check before starting a dev server**, so a worktree never starts on another one's port or database:
 
-When several apply, the precedence is 2 > 3 > 1 > 0. JSON output is deterministic and contains no ANSI codes or secrets, so agents and CI scripts can rely on it.
+```sh
+forvi doctor --strict && npm run dev
+```
 
-## Configuration
+**Parallel agent worktrees.** Claude Code and similar tools create worktrees under `.claude/worktrees/`. They are checked like any other worktree. Exclude scratch ones from expectations while keeping their resources attributed:
 
-One repository-wide `.forvi.toml` in the primary worktree describes **how** worktrees obtain their resources. The **values** come from each worktree's own env files. [`examples/forvi.toml`](examples/forvi.toml) is a complete, commented example.
+```toml
+exclude = [".claude/worktrees/scratch-*"]
+```
 
-| Key | Purpose |
-| --- | --- |
-| `env_files` | Env files read in each worktree, in order; later files override earlier ones (default `[".env"]`). Literal dotenv only: no expansion, no command execution. |
-| `[[ports]]` | A named port read from `env`, with an optional `bind` address. Ports are exclusive across worktrees. |
-| `[database]` | The env key holding a `postgres://` or `postgresql://` URL. |
-| `[compose]` | Enables Compose checks. The primary project comes from `COMPOSE_PROJECT_NAME`; `extra_projects` patterns (`{project}-*`) name secondary stacks. |
-| `[[pin]]` | Optional static expectations for one worktree (`path`, `ports`, `database`, `compose_project`). |
-| `shared_ports`, `shared_databases`, `shared_compose_projects` | Resources several worktrees use on purpose. Top-level keys must appear before the first `[table]`. |
-| `exclude` | Worktree globs with no expectations. These worktrees are still shown, and their resources are still attributed to them. |
-| `worktree_roots` | Globs for where this repository's worktrees live, used as evidence for leftovers outside the primary worktree. |
+**Intentionally shared services.** Declare a shared Redis or database so it is not reported as a conflict:
 
-Forvi validates unknown keys, types, port ranges, globs, env key names and Compose names, and reports all errors at once with `file:line:col`.
+```toml
+shared_ports = [6379]
+shared_databases = [{ host = "localhost", port = 5432, name = "shared" }]
+```
 
-## Rule reference
+The [configuration reference](docs/configuration.md) covers pins, secondary Compose stacks, `worktree_roots` and validation.
 
-| Code | Severity | Meaning |
-| --- | --- | --- |
-| `PORT_DUPLICATE` | error | Two or more claims on one non-shared port |
-| `PORT_CONFIG_MISMATCH` | error | A worktree's env value contradicts its pin |
-| `PORT_WRONG_OWNER` | error | A worktree's port is held by another worktree's confirmed process or Compose stack |
-| `DB_DUPLICATE` | error | Two worktrees pin the same non-shared database |
-| `DB_CROSS_WORKTREE` | error | A worktree's database URL targets another worktree's database |
-| `DB_TARGET_MISMATCH` | error | A worktree's database URL contradicts its pin |
-| `COMPOSE_DUPLICATE` | error | Two worktrees resolve the same Compose project, or one project runs from two worktrees |
-| `COMPOSE_PROJECT_MISMATCH` | error | A Compose project contradicts its pin, or a worktree runs another worktree's project |
-| `PORT_OWNER_SUSPECTED` | warning | As `PORT_WRONG_OWNER`, but the evidence is weak, ambiguous or unconfirmed |
-| `PORT_OWNER_UNKNOWN` | warning | A worktree's port is held by a listener whose owner is unknown |
-| `COMPOSE_OWNER_SUSPECTED` | warning | A container of a claimed project runs from outside every worktree, or matches several |
-| `COMPOSE_OWNER_UNKNOWN` | warning | A container's working directory is inaccessible |
-| `ORPHAN_CONTAINER` | warning | A container's Compose working directory was deleted, and repository evidence links it to this repository |
-| `ORPHAN_SUSPECTED` | warning | A container without a working directory matches a stale pin's project |
-| `ORPHAN_PROCESS` | warning | A listening process runs from a deleted worktree directory |
-| `ENV_FILE_SHARED` | warning | Worktrees share an env file, or one resolves outside its worktree (symlink or hardlink) |
-| `CONFIG_VALUE_UNVERIFIED` | warning | An env value is missing, interpolated, malformed or cannot be verified |
-| `WORKTREE_STALE` | warning | A pin points at an unregistered path, or a worktree is prunable |
-| `COLLECTOR_UNAVAILABLE` | warning | A required probe failed, timed out or was not permitted |
-| `PORT_IDLE` | info | Nothing listens on a worktree's port; this is not a failure |
-| `WORKTREE_LOCKED` | info | A worktree is locked |
-| `SHARED_RESOURCE` | info | A declared shared resource is in use |
+## How it works
 
-## Security model
+```mermaid
+flowchart LR
+    G[git worktree list] --> S
+    E[each worktree's env files] --> S
+    N[listening sockets<br/>netstat or nettop, lsof] --> S
+    D[Docker containers<br/>local socket only] --> S
+    S[(immutable snapshot)] --> R[pure rules] --> P[report]
+    P --> T[TUI]
+    P --> X[text]
+    P --> J[JSON]
+```
 
-- Read-only. Forvi never runs SQL, opens network connections or sends telemetry, and it never needs root.
-- Forvi never executes repository scripts, dotenv contents, Compose interpolation or commands from the config. It invokes system tools by absolute path and with argument arrays, never through a shell. It skips executables from relative `PATH` entries and from inside a worktree.
-- Docker is used only through verified local Unix-socket endpoints.
-- Process environments are never read. Secrets are redacted where they are collected, and terminal control characters in untrusted data are sanitised.
+1. **Collect.** Collectors run concurrently under one 5-second deadline. Each reports its coverage as `complete`, `partial` or `unavailable`.
+2. **Attribute.** Forvi attributes resources only with evidence: a listener's confirmed holder process and its working directory, or Compose labels corroborated by paths. It never guesses from names. Docker Desktop proxies are never assigned to a branch.
+3. **Evaluate.** Pure rules turn the snapshot into findings, with one finding per root cause and deterministic ordering.
+4. **Report.** The TUI, text and JSON outputs all render the same report.
 
-## Known limitations
-
-- **Platform:** v1 supports macOS on Apple Silicon only. On other systems, OS probes report "unsupported OS".
-- **Resources:** only TCP listeners, PostgreSQL TCP URLs and Docker Compose. Socket, multi-host and container-network database URLs are reported as unverified.
-- **Holder confirmation sees only your own processes.** Other users' sockets and launchd socket-activated listeners stay unknown, never guessed.
-- **Env files, not runtime environments.** Forvi checks the declared files, not what a running process loaded (shell exports, direnv, mise, process managers). A clean report means no conflict was found within completed checks, not guaranteed runtime isolation.
-- All loopback hosts count as one database endpoint, although `localhost` (`::1`) and `127.0.0.1` can reach different servers.
-- Schema-level database isolation (`?options=-csearch_path`, Prisma `?schema=`) is not modelled. Declare such databases shared.
-- Stopped containers' intended port bindings are not inspected. While the Docker engine is stopped, orphaned stopped containers are invisible.
-- Podman Compose labels and host-networked containers are not recognised.
-- Leftover detection covers *listening* processes only. A process whose cwd subdirectory was deleted inside a live worktree is reported as `ORPHAN_PROCESS`.
-- The `netstat` layout is verified on macOS 26.4. Other versions rely on header-driven parsing and the CI contract check.
-
-The full list with rationale is in [`docs/architecture.md`](docs/architecture.md) §14.
+Forvi is written in Rust with seven direct dependencies. All `unsafe` code is confined to one small module for macOS process APIs. The [architecture](docs/architecture.md) covers the data model, the security boundaries and the decisions behind each component.
 
 ## Performance
 
-On an Apple M5 Max (macOS 26.4), a 10-worktree, 30-port scan takes p95 107 ms, or 208 ms with 30 containers. The release binary is 2.5 MB and Forvi itself uses at most 7.4 MiB RSS. The method, reproduction script and full results are in [`docs/benchmarks.md`](docs/benchmarks.md). Measurements on the M4 reference host are still pending.
+Measured on an Apple M4 Mac mini with 16 GB (macOS 27.2) with `scripts/bench.sh`: 10 worktrees, 30 resolved ports, 30 warm runs.
 
-## Development
+| | Target | Measured p95 |
+| --- | --- | --- |
+| Startup | 50 ms | 5.1 ms |
+| Full scan, no Compose checks | 500 ms | 22.9 ms |
+| Full scan + 30 containers (loaded host) | 1.5 s | 205 ms |
+| Rule evaluation, 100 worktrees / ~1,200 resources | 20 ms | 3.0 ms |
+| Peak memory | 40 MiB | 5.1 MiB |
 
-```sh
-cargo fmt --check
-cargo clippy --all-targets --all-features -- -D warnings
-cargo test --locked
-cargo deny check
-FORVI_IT_DOCKER=1 cargo test --locked --test it_docker   # needs Docker
-FORVI_E2E=1 cargo test --locked --test e2e_demo         # PRD §11 demo, needs Docker
-```
+The binary is 2.5 MB. The [benchmarks](docs/benchmarks.md) give hosts, load and methodology.
 
-The design is documented in [`docs/architecture.md`](docs/architecture.md), and the test strategy and acceptance criteria in [`docs/testing.md`](docs/testing.md). The MSRV is Rust 1.88.
+## Platform support and limitations
+
+- **macOS 14 or later on Apple Silicon.** Verified on macOS 26.4 and 27.2. Linux and Intel Macs are not supported in v0.1; their OS probes report "unsupported OS".
+- **Docker:** verified with Docker Desktop. OrbStack and Colima are expected to work through the same local socket but are not yet verified.
+- **Your processes only.** Holder confirmation sees processes of the invoking user. Other users' sockets and launchd-activated listeners stay unknown, never guessed.
+- **Files, not runtime environments.** Forvi checks the declared env files, not what a running process loaded from its shell, direnv or a process manager. A clean report means no conflict was found within completed checks.
+- **Local TCP resources only:** TCP listeners, PostgreSQL TCP URLs and Docker Compose. Schema-level database isolation and Podman labels are not modelled.
+
+The [full list](docs/architecture.md#14-known-limitations) explains each limitation.
+
+## Documentation
+
+| | |
+| --- | --- |
+| [Configuration](docs/configuration.md) | `.forvi.toml`, env files, resources, validation |
+| [Rules and output](docs/rules.md) | Rule codes, evidence, coverage, exit codes, JSON schema |
+| [Architecture](docs/architecture.md) | Design, data model, security, limitations |
+| [Testing](docs/testing.md) | Strategy, property tests, release gates |
+| [Benchmarks](docs/benchmarks.md) | Reference measurements and how to reproduce them |
+| [Roadmap](docs/roadmap.md) | Progress, risks and what comes next |
+
+## Contributing
+
+Bug reports with `forvi doctor --json` output are especially useful; remove anything you consider private first. See [CONTRIBUTING.md](CONTRIBUTING.md) for the development setup and quality gates, and [SECURITY.md](SECURITY.md) to report a vulnerability.
 
 ## License
 

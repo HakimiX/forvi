@@ -23,6 +23,8 @@ jobs:
           set -euo pipefail
           version="$(cargo metadata --no-deps --format-version 1 --locked | python3 -c 'import json,sys; print(json.load(sys.stdin)["packages"][0]["version"])')"
           test "${GITHUB_REF_NAME}" = "v${version}" || { echo "tag ${GITHUB_REF_NAME} does not match Cargo.toml version ${version}"; exit 1; }
+      - name: Check the release notes exist
+        run: test -s "docs/releases/${GITHUB_REF_NAME}.md"
       - run: cargo test --locked
       - run: cargo build --release --locked --target aarch64-apple-darwin
       - name: Package and verify
@@ -42,6 +44,7 @@ jobs:
           draft: true
           prerelease: ${{ contains(github.ref_name, '-') }}
           fail_on_unmatched_files: true
+          body_path: docs/releases/${{ github.ref_name }}.md
           files: |
             forvi-*.tar.gz
             forvi-*.tar.gz.sha256
