@@ -109,8 +109,9 @@ Verified for `0.2.0` on macOS 26.4 (Apple M5 Max), with the other engines runnin
 | Docker Desktop 4.75 (Engine 29.5.2) | pass | pass | skipped: not forwarded |
 | OrbStack 2.2.5 (Engine 29.8.2) | pass | pass | pass |
 | Colima 0.10.3, Lima 2.3.0, `ssh` forwarder (Engine 29.5.2) | pass | pass | pass |
+| Colima 0.10.3, Lima 2.3.0, `grpc` forwarder (Engine 29.5.2) | pass | pass | pass |
 
-Colima's `grpc` forwarder and OrbStack's large chunked replies are covered by captured fixtures and a manual run (architecture §7.6.1). Docker Desktop 4.99 on macOS 27.2 (nettop listener path) was checked with the release binary and one published Compose port.
+OrbStack's chunked replies above ~16 KiB are covered by a captured fixture and a manual run with 40 containers (architecture §7.6.1). Docker Desktop 4.99 on macOS 27.2 (nettop listener path) was checked with the release binary and one published Compose port.
 
 ## 7. End-to-end demonstration (release gate)
 
